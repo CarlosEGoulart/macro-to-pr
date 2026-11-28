@@ -6,5 +6,6 @@
 | #4 | `004-criar-projeto/spec.md` | `implementada` | — |
 | #5 | `005-criar-demanda/spec.md` | `implementada` | US03 com frontend (login, menu e apiService reutilizados) + testes e2e backend |
 | #26 | `026-entrar-jwt-roles/spec.md` | `implementada` | — |
+| #6 | `006-gerar-plano-de-tarefas/spec.md` | `rascunho` | US04 — Gerar Plano de Tarefas |
 
 Estados: `rascunho` · `aprovada` · `implementada` · `bloqueada`
