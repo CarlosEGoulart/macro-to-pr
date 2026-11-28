@@ -756,3 +756,327 @@ describe('Demands (e2e) - POST /demands/:id/plans', () => {
     fetchSpy.mockRestore();
   });
 });
+
+describe('Demands (e2e) - GET /demands/:id/plans', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let projectId: string;
+  let otherDeveloperId: string;
+  let otherProjectId: string;
+
+  const GITHUB_ACCOUNT_GET_PLANS_ID = '00000000-0000-0000-0000-000000000600';
+  const GITHUB_ACCOUNT_GET_PLANS_OUT_ID = '00000000-0000-0000-0000-000000000601';
+
+  const DEMAND_PLAN_ID = '00000000-0000-0000-0000-000000000700';
+  const PLAN_GENERATED_ID = '00000000-0000-0000-0000-000000000701';
+  const PLAN_REJECTED_ID = '00000000-0000-0000-0000-000000000702';
+  const TASK_1_ID = '00000000-0000-0000-0000-000000000710';
+  const TASK_2_ID = '00000000-0000-0000-0000-000000000711';
+  const TASK_3_ID = '00000000-0000-0000-0000-000000000712';
+
+  beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule, JwtModule.register({ secret: process.env.JWT_SECRET })],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    prisma = moduleFixture.get(PrismaService);
+    await app.init();
+
+    const jwtServiceLocal = moduleFixture.get(JwtService);
+    jwtService = jwtServiceLocal;
+
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_GET_PLANS_ID } });
+    await prisma.gitHubAccount.create({
+      data: {
+        id: GITHUB_ACCOUNT_GET_PLANS_ID,
+        githubUserId: 'gh-e2e-get-plans-user',
+        githubLogin: 'e2egetplans',
+        accessToken: 'ghp_e2e_get_plans_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    await prisma.developer.deleteMany({ where: { email: 'dev-get-plans@test.com' } });
+    const developer = await prisma.developer.create({
+      data: {
+        email: 'dev-get-plans@test.com',
+        name: 'Dev Get Plans Teste',
+        githubAccountId: GITHUB_ACCOUNT_GET_PLANS_ID,
+      },
+    });
+    developerId = developer.id;
+
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_GET_PLANS_ID } });
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: GITHUB_ACCOUNT_GET_PLANS_ID,
+        name: 'repo-get-plans',
+        fullName: 'owner/repo-get-plans',
+        url: 'https://github.com/owner/repo-get-plans',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    await prisma.project.deleteMany({ where: { developerId } });
+    const project = await prisma.project.create({
+      data: {
+        name: 'Projeto Get Plans',
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+    projectId = project.id;
+
+    // Outro desenvolvedor com seu próprio projeto (cenário NFR01)
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_GET_PLANS_OUT_ID } });
+    await prisma.gitHubAccount.create({
+      data: {
+        id: GITHUB_ACCOUNT_GET_PLANS_OUT_ID,
+        githubUserId: 'gh-e2e-get-plans-out-user',
+        githubLogin: 'e2egetplansout',
+        accessToken: 'ghp_e2e_get_plans_out_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    await prisma.developer.deleteMany({ where: { email: 'dev-get-plans-out@test.com' } });
+    const otherDeveloper = await prisma.developer.create({
+      data: {
+        email: 'dev-get-plans-out@test.com',
+        name: 'Dev Get Plans Outro Teste',
+        githubAccountId: GITHUB_ACCOUNT_GET_PLANS_OUT_ID,
+      },
+    });
+    otherDeveloperId = otherDeveloper.id;
+
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_GET_PLANS_OUT_ID } });
+    const otherRepository = await prisma.repository.create({
+      data: {
+        githubAccountId: GITHUB_ACCOUNT_GET_PLANS_OUT_ID,
+        name: 'repo-get-plans-out',
+        fullName: 'owner/repo-get-plans-out',
+        url: 'https://github.com/owner/repo-get-plans-out',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    await prisma.project.deleteMany({ where: { developerId: otherDeveloperId } });
+    const otherProject = await prisma.project.create({
+      data: {
+        name: 'Projeto Get Plans Outro',
+        developerId: otherDeveloperId,
+        repositoryId: otherRepository.id,
+      },
+    });
+    otherProjectId = otherProject.id;
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterAll(async () => {
+    try {
+      await prisma.taskDependency.deleteMany({ where: {} });
+    } catch {
+      // ignore
+    }
+    try {
+      await prisma.task.deleteMany({ where: {} });
+    } catch {
+      // ignore
+    }
+    try {
+      await prisma.taskPlan.deleteMany({ where: {} });
+    } catch {
+      // ignore
+    }
+    try {
+      await prisma.demand.deleteMany({ where: {} });
+    } catch {
+      // ignore
+    }
+    try {
+      await prisma.project.deleteMany({ where: { developerId } });
+    } catch {
+      // ignore
+    }
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_GET_PLANS_ID } });
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_GET_PLANS_ID } });
+    await prisma.developer.deleteMany({ where: { email: 'dev-get-plans@test.com' } });
+    try {
+      await prisma.project.deleteMany({ where: { developerId: otherDeveloperId } });
+    } catch {
+      // ignore
+    }
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_GET_PLANS_OUT_ID } });
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_GET_PLANS_OUT_ID } });
+    await prisma.developer.deleteMany({ where: { email: 'dev-get-plans-out@test.com' } });
+    await app.close();
+  });
+
+  it('deve listar os planos da demanda incluindo rejeitados com token válido → 200 (CA4)', async () => {
+    // Cria a demanda pertencente ao desenvolvedor autenticado
+    await prisma.demand.create({
+      data: {
+        id: DEMAND_PLAN_ID,
+        title: 'Demanda para listar planos',
+        description: 'Descrição da demanda para listar planos.',
+        type: 'feature',
+        priority: 'high',
+        projectId,
+        status: 'AwaitingPlanApproval',
+      },
+    });
+
+    // Plano Gerado com 2 tarefas (uma com dependência da outra)
+    await prisma.taskPlan.create({
+      data: {
+        id: PLAN_GENERATED_ID,
+        demandId: DEMAND_PLAN_ID,
+        status: 'Generated',
+      },
+    });
+    await prisma.task.create({
+      data: {
+        id: TASK_1_ID,
+        title: 'Tarefa 01 - Analisar requisitos',
+        description: 'Analisar os requisitos.',
+        demandId: DEMAND_PLAN_ID,
+        planId: PLAN_GENERATED_ID,
+        status: 'Pending',
+        order: 1,
+      },
+    });
+    await prisma.task.create({
+      data: {
+        id: TASK_2_ID,
+        title: 'Tarefa 02 - Implementar funcionalidade',
+        description: 'Implementar a funcionalidade.',
+        demandId: DEMAND_PLAN_ID,
+        planId: PLAN_GENERATED_ID,
+        status: 'Pending',
+        order: 2,
+      },
+    });
+    await prisma.taskDependency.create({
+      data: {
+        taskId: TASK_2_ID,
+        dependsOnTaskId: TASK_1_ID,
+      },
+    });
+
+    // Plano Rejeitado com 1 tarefa (deve aparecer no histórico)
+    await prisma.taskPlan.create({
+      data: {
+        id: PLAN_REJECTED_ID,
+        demandId: DEMAND_PLAN_ID,
+        status: 'Rejected',
+        rejectionReason: 'Escopo insuficiente.',
+      },
+    });
+    await prisma.task.create({
+      data: {
+        id: TASK_3_ID,
+        title: 'Tarefa 03 - Tarefa do plano rejeitado',
+        description: 'Tarefa do plano rejeitado.',
+        demandId: DEMAND_PLAN_ID,
+        planId: PLAN_REJECTED_ID,
+        status: 'Pending',
+        order: 1,
+      },
+    });
+
+    const response = await request(app.getHttpServer())
+      .get(`/demands/${DEMAND_PLAN_ID}/plans`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    const body = (response.body.data ?? response.body) as Array<{
+      id: string;
+      demandId: string;
+      status: string;
+      rejectionReason?: string;
+      tasks: Array<{
+        id: string;
+        title: string;
+        status: string;
+        order: number;
+        dependencies: Array<{ dependsOnTaskId: string }>;
+      }>;
+    }>;
+
+    expect(Array.isArray(body)).toBe(true);
+    expect(body.length).toBe(2);
+
+    // Ambos os planos (Gerado e Rejeitado) devem aparecer
+    const statuses = body.map((p) => p.status).sort();
+    expect(statuses).toEqual(['Generated', 'Rejected']);
+
+    const planGenerated = body.find((p) => p.id === PLAN_GENERATED_ID);
+    expect(planGenerated).toBeDefined();
+    expect(planGenerated!.tasks.length).toBe(2);
+    expect(planGenerated!.tasks.every((t) => t.status === 'Pending')).toBe(true);
+
+    // CA2: dependências representadas
+    const task2 = planGenerated!.tasks.find((t) => t.id === TASK_2_ID);
+    expect(task2).toBeDefined();
+    expect(task2!.dependencies).toHaveLength(1);
+    expect(task2!.dependencies[0].dependsOnTaskId).toBe(TASK_1_ID);
+
+    const planRejected = body.find((p) => p.id === PLAN_REJECTED_ID);
+    expect(planRejected).toBeDefined();
+    expect(planRejected!.rejectionReason).toBe('Escopo insuficiente.');
+    expect(planRejected!.tasks.length).toBe(1);
+  });
+
+  it('deve retornar 401 quando GET /demands/:id/plans é chamado sem token (ID9)', async () => {
+    await request(app.getHttpServer())
+      .get(`/demands/${DEMAND_PLAN_ID}/plans`)
+      .expect(401);
+  });
+
+  it('deve retornar 404 quando a demanda não existe', async () => {
+    const naoExiste = '00000000-0000-0000-0000-000000000999';
+    await request(app.getHttpServer())
+      .get(`/demands/${naoExiste}/plans`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(404);
+  });
+
+  it('deve retornar 403 quando a demanda pertence a outro desenvolvedor (NFR01)', async () => {
+    // Cria demanda própria do outro desenvolvedor
+    const otherDemand = await prisma.demand.create({
+      data: {
+        title: 'Demanda de outro dev',
+        description: 'Descrição da demanda alheia.',
+        type: 'feature',
+        priority: 'high',
+        projectId: otherProjectId,
+        status: 'Draft',
+      },
+    });
+
+    // O desenvolvedor autenticado (não dono) tenta listar planos → 403 (NFR01)
+    await request(app.getHttpServer())
+      .get(`/demands/${otherDemand.id}/plans`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(403);
+
+    // Limpeza dos recursos criados neste teste
+    await prisma.taskPlan.deleteMany({ where: { demandId: otherDemand.id } });
+    await prisma.task.deleteMany({ where: { demandId: otherDemand.id } });
+    await prisma.demand.delete({ where: { id: otherDemand.id } });
+  });
+});

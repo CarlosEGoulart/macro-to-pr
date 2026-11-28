@@ -7,7 +7,7 @@ import { CreateDemandDto } from './dto/create-demand.dto.js';
 import { DemandsRepository } from './demands.repository.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
 import { TaskPlanService } from './task-plan.service.js';
-import { GeneratePlanResponseDto } from './dto/task-plan.dto.js';
+import { GeneratePlanResponseDto, TaskPlanResponseDto } from './dto/task-plan.dto.js';
 
 @Injectable()
 export class DemandsService {
@@ -78,5 +78,26 @@ export class DemandsService {
     }
 
     return { plan: taskPlan } as GeneratePlanResponseDto;
+  }
+
+  async getPlansByDemand(demandId: string, developerId: string) {
+    // 1. A demanda deve existir.
+    const demand = await this.demandsRepository.findDemandByIdAndDeveloper(
+      demandId,
+      developerId,
+    );
+    if (!demand) {
+      throw new NotFoundException('Demanda não encontrada.');
+    }
+
+    // NFR01: a demanda deve pertencer ao desenvolvedor autenticado.
+    if (!demand.project || demand.project.developerId !== developerId) {
+      throw new ForbiddenException(
+        'Você não tem permissão para listar os planos desta demanda.',
+      );
+    }
+
+    // 2. Lista os planos da demanda (incluindo rejeitados).
+    return this.demandsRepository.findTaskPlansByDemand(demandId) as unknown as TaskPlanResponseDto[];
   }
 }

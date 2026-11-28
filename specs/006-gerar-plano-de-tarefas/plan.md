@@ -37,7 +37,7 @@
   - Teste primeiro: e2e `POST /demands/:id/plans` com demanda válida em `Draft` do desenvolvedor autenticado → 201, retorna `TaskPlan` com uma ou mais `Task` e dependências (via `TaskPlanService`); demanda não em `Draft` → 400 (informações insuficientes); sem token → 401; demanda inexistente → 404; demanda pertencente a outro desenvolvedor → 403 (NFR01); nenhuma `ExecutionAttempt` é iniciada
   - Arquivos previstos: `apps/api/src/modules/demands/demands.controller.ts`, `apps/api/src/modules/demands/demands.service.ts`, `apps/api/src/modules/demands/demands.repository.ts`, `apps/api/src/modules/demands/demands.module.ts`, `apps/api/src/modules/demands/dto/` (novos DTOs de plano/tarefa), `apps/api/test/demands.e2e-spec.ts` (nova suíte). Endpoint documentado com Swagger (`@ApiBearerAuth`, `@ApiOperation`).
 
-- [ ] **Tarefa 4 — `GET /demands/:id/plans` no controller, service e repository (CA4, NFR01)**
+- [x] **Tarefa 4 — `GET /demands/:id/plans` no controller, service e repository (CA4, NFR01)**
   - Cobre: CA4, NFR01 (isolação de dados)
   - Teste primeiro: e2e `GET /demands/:id/plans` com token válido → 200 com lista de planos (incluindo rejeitados); sem token → 401; demanda inexistente → 404; demanda pertencente a outro desenvolvedor → 403 (NFR01)
   - Arquivos previstos: `apps/api/src/modules/demands/demands.controller.ts`, `apps/api/src/modules/demands/demands.service.ts`, `apps/api/src/modules/demands/demands.repository.ts`, `apps/api/test/demands.e2e-spec.ts` (adicionar suíte). Endpoint documentado com Swagger (`@ApiBearerAuth`, `@ApiOperation`).

@@ -102,6 +102,23 @@ export class DemandsRepository {
     });
   }
 
+  async findTaskPlansByDemand(demandId: string) {
+    return this.prisma.taskPlan.findMany({
+      where: { demandId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        tasks: {
+          orderBy: { order: 'asc' },
+          include: {
+            dependencies: {
+              select: { dependsOnTaskId: true },
+            },
+          },
+        },
+      },
+    });
+  }
+
   async createTaskPlanAndTasks(
     demandId: string,
     tasks: Array<{

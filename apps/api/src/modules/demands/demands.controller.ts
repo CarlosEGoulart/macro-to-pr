@@ -13,7 +13,10 @@ import { JwtAuthGuard } from '../../modules/auth/jwt-auth.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { DemandsService } from './demands.service.js';
 import { CreateDemandDto } from './dto/create-demand.dto.js';
-import { GeneratePlanResponseDto } from './dto/task-plan.dto.js';
+import {
+  GeneratePlanResponseDto,
+  TaskPlanResponseDto,
+} from './dto/task-plan.dto.js';
 
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -49,5 +52,20 @@ export class DemandsController {
   ): Promise<GeneratePlanResponseDto> {
     const developerId = userId;
     return this.demandsService.generatePlan(id, developerId);
+  }
+
+  @Get(':id/plans')
+  @ApiOperation({ summary: 'Lista os Planos de Tarefas de uma Demanda' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de planos de tarefas da demanda (incluindo rejeitados).',
+    type: [TaskPlanResponseDto],
+  })
+  async getPlansByDemand(
+    @Param('id') id: string,
+    @CurrentUser() userId: string,
+  ): Promise<TaskPlanResponseDto[]> {
+    const developerId = userId;
+    return this.demandsService.getPlansByDemand(id, developerId);
   }
 }
