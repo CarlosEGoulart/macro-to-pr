@@ -22,7 +22,7 @@
 
 ## Tarefas
 
-- [ ] **Tarefa 1 — Entidades `TaskPlan`, `Task`, `TaskDependency` no Prisma schema + migration**
+- [x] **Tarefa 1 — Entidades `TaskPlan`, `Task`, `TaskDependency` no Prisma schema + migration**
   - Cobre: CA1, CA2
   - Teste primeiro: não se aplica (mudança de schema; validada pelo teste e2e de `POST /demands/:id/plans` na Tarefa 2)
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/<timestamp>_create_task_plan/migration.sql`

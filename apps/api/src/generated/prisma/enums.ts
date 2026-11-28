@@ -46,3 +46,25 @@ export const PriorityDemand = {
 } as const
 
 export type PriorityDemand = (typeof PriorityDemand)[keyof typeof PriorityDemand]
+
+
+export const TaskPlanStatus = {
+  Generated: 'Generated',
+  Approved: 'Approved',
+  Rejected: 'Rejected'
+} as const
+
+export type TaskPlanStatus = (typeof TaskPlanStatus)[keyof typeof TaskPlanStatus]
+
+
+export const TaskStatus = {
+  Pending: 'Pending',
+  Eligible: 'Eligible',
+  Executing: 'Executing',
+  AwaitingReview: 'AwaitingReview',
+  AwaitingDecision: 'AwaitingDecision',
+  Approved: 'Approved',
+  Rejected: 'Rejected'
+} as const
+
+export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]

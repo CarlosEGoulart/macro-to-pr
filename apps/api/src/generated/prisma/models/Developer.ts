@@ -361,10 +361,6 @@ export type DeveloperScalarRelationFilter = {
   isNot?: Prisma.DeveloperWhereInput
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
 }

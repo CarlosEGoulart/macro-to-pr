@@ -215,6 +215,8 @@ export type DemandWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  taskPlans?: Prisma.TaskPlanListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }
 
 export type DemandOrderByWithRelationInput = {
@@ -228,6 +230,8 @@ export type DemandOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
+  taskPlans?: Prisma.TaskPlanOrderByRelationAggregateInput
+  tasks?: Prisma.TaskOrderByRelationAggregateInput
 }
 
 export type DemandWhereUniqueInput = Prisma.AtLeast<{
@@ -244,6 +248,8 @@ export type DemandWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  taskPlans?: Prisma.TaskPlanListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }, "id">
 
 export type DemandOrderByWithAggregationInput = {
@@ -286,6 +292,8 @@ export type DemandCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutDemandsInput
+  taskPlans?: Prisma.TaskPlanCreateNestedManyWithoutDemandInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutDemandInput
 }
 
 export type DemandUncheckedCreateInput = {
@@ -298,6 +306,8 @@ export type DemandUncheckedCreateInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskPlans?: Prisma.TaskPlanUncheckedCreateNestedManyWithoutDemandInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDemandInput
 }
 
 export type DemandUpdateInput = {
@@ -310,6 +320,8 @@ export type DemandUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutDemandsNestedInput
+  taskPlans?: Prisma.TaskPlanUpdateManyWithoutDemandNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutDemandNestedInput
 }
 
 export type DemandUncheckedUpdateInput = {
@@ -322,6 +334,8 @@ export type DemandUncheckedUpdateInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskPlans?: Prisma.TaskPlanUncheckedUpdateManyWithoutDemandNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutDemandNestedInput
 }
 
 export type DemandCreateManyInput = {
@@ -395,6 +409,11 @@ export type DemandMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type DemandScalarRelationFilter = {
+  is?: Prisma.DemandWhereInput
+  isNot?: Prisma.DemandWhereInput
+}
+
 export type DemandListRelationFilter = {
   every?: Prisma.DemandWhereInput
   some?: Prisma.DemandWhereInput
@@ -423,6 +442,34 @@ export type EnumDemandStatusFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type DemandCreateNestedOneWithoutTaskPlansInput = {
+  create?: Prisma.XOR<Prisma.DemandCreateWithoutTaskPlansInput, Prisma.DemandUncheckedCreateWithoutTaskPlansInput>
+  connectOrCreate?: Prisma.DemandCreateOrConnectWithoutTaskPlansInput
+  connect?: Prisma.DemandWhereUniqueInput
+}
+
+export type DemandUpdateOneRequiredWithoutTaskPlansNestedInput = {
+  create?: Prisma.XOR<Prisma.DemandCreateWithoutTaskPlansInput, Prisma.DemandUncheckedCreateWithoutTaskPlansInput>
+  connectOrCreate?: Prisma.DemandCreateOrConnectWithoutTaskPlansInput
+  upsert?: Prisma.DemandUpsertWithoutTaskPlansInput
+  connect?: Prisma.DemandWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DemandUpdateToOneWithWhereWithoutTaskPlansInput, Prisma.DemandUpdateWithoutTaskPlansInput>, Prisma.DemandUncheckedUpdateWithoutTaskPlansInput>
+}
+
+export type DemandCreateNestedOneWithoutTasksInput = {
+  create?: Prisma.XOR<Prisma.DemandCreateWithoutTasksInput, Prisma.DemandUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.DemandCreateOrConnectWithoutTasksInput
+  connect?: Prisma.DemandWhereUniqueInput
+}
+
+export type DemandUpdateOneRequiredWithoutTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.DemandCreateWithoutTasksInput, Prisma.DemandUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.DemandCreateOrConnectWithoutTasksInput
+  upsert?: Prisma.DemandUpsertWithoutTasksInput
+  connect?: Prisma.DemandWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DemandUpdateToOneWithWhereWithoutTasksInput, Prisma.DemandUpdateWithoutTasksInput>, Prisma.DemandUncheckedUpdateWithoutTasksInput>
 }
 
 export type DemandCreateNestedManyWithoutProjectInput = {
@@ -467,6 +514,142 @@ export type DemandUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.DemandScalarWhereInput | Prisma.DemandScalarWhereInput[]
 }
 
+export type DemandCreateWithoutTaskPlansInput = {
+  id?: string
+  title: string
+  description: string
+  type: $Enums.TypeDemand
+  priority: $Enums.PriorityDemand
+  status?: $Enums.DemandStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutDemandsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutDemandInput
+}
+
+export type DemandUncheckedCreateWithoutTaskPlansInput = {
+  id?: string
+  title: string
+  description: string
+  type: $Enums.TypeDemand
+  priority: $Enums.PriorityDemand
+  projectId: string
+  status?: $Enums.DemandStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDemandInput
+}
+
+export type DemandCreateOrConnectWithoutTaskPlansInput = {
+  where: Prisma.DemandWhereUniqueInput
+  create: Prisma.XOR<Prisma.DemandCreateWithoutTaskPlansInput, Prisma.DemandUncheckedCreateWithoutTaskPlansInput>
+}
+
+export type DemandUpsertWithoutTaskPlansInput = {
+  update: Prisma.XOR<Prisma.DemandUpdateWithoutTaskPlansInput, Prisma.DemandUncheckedUpdateWithoutTaskPlansInput>
+  create: Prisma.XOR<Prisma.DemandCreateWithoutTaskPlansInput, Prisma.DemandUncheckedCreateWithoutTaskPlansInput>
+  where?: Prisma.DemandWhereInput
+}
+
+export type DemandUpdateToOneWithWhereWithoutTaskPlansInput = {
+  where?: Prisma.DemandWhereInput
+  data: Prisma.XOR<Prisma.DemandUpdateWithoutTaskPlansInput, Prisma.DemandUncheckedUpdateWithoutTaskPlansInput>
+}
+
+export type DemandUpdateWithoutTaskPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTypeDemandFieldUpdateOperationsInput | $Enums.TypeDemand
+  priority?: Prisma.EnumPriorityDemandFieldUpdateOperationsInput | $Enums.PriorityDemand
+  status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutDemandsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutDemandNestedInput
+}
+
+export type DemandUncheckedUpdateWithoutTaskPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTypeDemandFieldUpdateOperationsInput | $Enums.TypeDemand
+  priority?: Prisma.EnumPriorityDemandFieldUpdateOperationsInput | $Enums.PriorityDemand
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutDemandNestedInput
+}
+
+export type DemandCreateWithoutTasksInput = {
+  id?: string
+  title: string
+  description: string
+  type: $Enums.TypeDemand
+  priority: $Enums.PriorityDemand
+  status?: $Enums.DemandStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutDemandsInput
+  taskPlans?: Prisma.TaskPlanCreateNestedManyWithoutDemandInput
+}
+
+export type DemandUncheckedCreateWithoutTasksInput = {
+  id?: string
+  title: string
+  description: string
+  type: $Enums.TypeDemand
+  priority: $Enums.PriorityDemand
+  projectId: string
+  status?: $Enums.DemandStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  taskPlans?: Prisma.TaskPlanUncheckedCreateNestedManyWithoutDemandInput
+}
+
+export type DemandCreateOrConnectWithoutTasksInput = {
+  where: Prisma.DemandWhereUniqueInput
+  create: Prisma.XOR<Prisma.DemandCreateWithoutTasksInput, Prisma.DemandUncheckedCreateWithoutTasksInput>
+}
+
+export type DemandUpsertWithoutTasksInput = {
+  update: Prisma.XOR<Prisma.DemandUpdateWithoutTasksInput, Prisma.DemandUncheckedUpdateWithoutTasksInput>
+  create: Prisma.XOR<Prisma.DemandCreateWithoutTasksInput, Prisma.DemandUncheckedCreateWithoutTasksInput>
+  where?: Prisma.DemandWhereInput
+}
+
+export type DemandUpdateToOneWithWhereWithoutTasksInput = {
+  where?: Prisma.DemandWhereInput
+  data: Prisma.XOR<Prisma.DemandUpdateWithoutTasksInput, Prisma.DemandUncheckedUpdateWithoutTasksInput>
+}
+
+export type DemandUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTypeDemandFieldUpdateOperationsInput | $Enums.TypeDemand
+  priority?: Prisma.EnumPriorityDemandFieldUpdateOperationsInput | $Enums.PriorityDemand
+  status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutDemandsNestedInput
+  taskPlans?: Prisma.TaskPlanUpdateManyWithoutDemandNestedInput
+}
+
+export type DemandUncheckedUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTypeDemandFieldUpdateOperationsInput | $Enums.TypeDemand
+  priority?: Prisma.EnumPriorityDemandFieldUpdateOperationsInput | $Enums.PriorityDemand
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskPlans?: Prisma.TaskPlanUncheckedUpdateManyWithoutDemandNestedInput
+}
+
 export type DemandCreateWithoutProjectInput = {
   id?: string
   title: string
@@ -476,6 +659,8 @@ export type DemandCreateWithoutProjectInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskPlans?: Prisma.TaskPlanCreateNestedManyWithoutDemandInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutDemandInput
 }
 
 export type DemandUncheckedCreateWithoutProjectInput = {
@@ -487,6 +672,8 @@ export type DemandUncheckedCreateWithoutProjectInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskPlans?: Prisma.TaskPlanUncheckedCreateNestedManyWithoutDemandInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDemandInput
 }
 
 export type DemandCreateOrConnectWithoutProjectInput = {
@@ -550,6 +737,8 @@ export type DemandUpdateWithoutProjectInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskPlans?: Prisma.TaskPlanUpdateManyWithoutDemandNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutDemandNestedInput
 }
 
 export type DemandUncheckedUpdateWithoutProjectInput = {
@@ -561,6 +750,8 @@ export type DemandUncheckedUpdateWithoutProjectInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskPlans?: Prisma.TaskPlanUncheckedUpdateManyWithoutDemandNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutDemandNestedInput
 }
 
 export type DemandUncheckedUpdateManyWithoutProjectInput = {
@@ -575,6 +766,44 @@ export type DemandUncheckedUpdateManyWithoutProjectInput = {
 }
 
 
+/**
+ * Count Type DemandCountOutputType
+ */
+
+export type DemandCountOutputType = {
+  taskPlans: number
+  tasks: number
+}
+
+export type DemandCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  taskPlans?: boolean | DemandCountOutputTypeCountTaskPlansArgs
+  tasks?: boolean | DemandCountOutputTypeCountTasksArgs
+}
+
+/**
+ * DemandCountOutputType without action
+ */
+export type DemandCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DemandCountOutputType
+   */
+  select?: Prisma.DemandCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DemandCountOutputType without action
+ */
+export type DemandCountOutputTypeCountTaskPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskPlanWhereInput
+}
+
+/**
+ * DemandCountOutputType without action
+ */
+export type DemandCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
 
 export type DemandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -587,6 +816,9 @@ export type DemandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   createdAt?: boolean
   updatedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  taskPlans?: boolean | Prisma.Demand$taskPlansArgs<ExtArgs>
+  tasks?: boolean | Prisma.Demand$tasksArgs<ExtArgs>
+  _count?: boolean | Prisma.DemandCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["demand"]>
 
 export type DemandSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -630,6 +862,9 @@ export type DemandSelectScalar = {
 export type DemandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "type" | "priority" | "projectId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["demand"]>
 export type DemandInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  taskPlans?: boolean | Prisma.Demand$taskPlansArgs<ExtArgs>
+  tasks?: boolean | Prisma.Demand$tasksArgs<ExtArgs>
+  _count?: boolean | Prisma.DemandCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DemandIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
@@ -642,6 +877,8 @@ export type $DemandPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Demand"
   objects: {
     project: Prisma.$ProjectPayload<ExtArgs>
+    taskPlans: Prisma.$TaskPlanPayload<ExtArgs>[]
+    tasks: Prisma.$TaskPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1048,6 +1285,8 @@ readonly fields: DemandFieldRefs;
 export interface Prisma__DemandClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  taskPlans<T extends Prisma.Demand$taskPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Demand$taskPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasks<T extends Prisma.Demand$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Demand$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1484,6 +1723,54 @@ export type DemandDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Demands to delete.
    */
   limit?: number
+}
+
+/**
+ * Demand.taskPlans
+ */
+export type Demand$taskPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskPlan
+   */
+  select?: Prisma.TaskPlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskPlan
+   */
+  omit?: Prisma.TaskPlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskPlanInclude<ExtArgs> | null
+  where?: Prisma.TaskPlanWhereInput
+  orderBy?: Prisma.TaskPlanOrderByWithRelationInput | Prisma.TaskPlanOrderByWithRelationInput[]
+  cursor?: Prisma.TaskPlanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskPlanScalarFieldEnum | Prisma.TaskPlanScalarFieldEnum[]
+}
+
+/**
+ * Demand.tasks
+ */
+export type Demand$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
 }
 
 /**
