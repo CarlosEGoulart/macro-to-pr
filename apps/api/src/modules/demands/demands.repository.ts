@@ -32,6 +32,29 @@ export class DemandsRepository {
     });
   }
 
+  async findDemandByIdAndDeveloper(id: string, developerId: string) {
+    return this.prisma.demand.findUnique({
+      where: { id },
+      include: { project: { select: { developerId: true } } },
+    });
+  }
+
+  async findTaskPlanById(planId: string) {
+    return this.prisma.taskPlan.findUnique({
+      where: { id: planId },
+      include: {
+        tasks: {
+          orderBy: { order: 'asc' },
+          include: {
+            dependencies: {
+              select: { dependsOnTaskId: true },
+            },
+          },
+        },
+      },
+    });
+  }
+
   async createTaskPlan(data: { demandId: string }) {
     return this.prisma.taskPlan.create({
       data: {

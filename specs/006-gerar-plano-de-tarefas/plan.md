@@ -32,7 +32,7 @@
   - Teste primeiro: unitário do serviço — mocka a chamada à API NVIDIA e verifica que o serviço monta a lista de tarefas com título, descrição, ordem e dependências entre si; trata erro da IA (timeout, resposta inválida, status não-200) lançando exceção de negócio informando que são necessárias informações adicionais (CA3)
   - Arquivos previstos: `apps/api/src/modules/demands/task-plan.service.ts` (novo), `apps/api/src/modules/demands/task-plan.service.spec.ts` (novo)
 
-- [ ] **Tarefa 3 — `POST /demands/:id/plans` no controller, service e repository (CA1, CA2, CA3)**
+- [x] **Tarefa 3 — `POST /demands/:id/plans` no controller, service e repository (CA1, CA2, CA3)**
   - Cobre: CA1, CA2, CA3, NFR01 (isolação de dados)
   - Teste primeiro: e2e `POST /demands/:id/plans` com demanda válida em `Draft` do desenvolvedor autenticado → 201, retorna `TaskPlan` com uma ou mais `Task` e dependências (via `TaskPlanService`); demanda não em `Draft` → 400 (informações insuficientes); sem token → 401; demanda inexistente → 404; demanda pertencente a outro desenvolvedor → 403 (NFR01); nenhuma `ExecutionAttempt` é iniciada
   - Arquivos previstos: `apps/api/src/modules/demands/demands.controller.ts`, `apps/api/src/modules/demands/demands.service.ts`, `apps/api/src/modules/demands/demands.repository.ts`, `apps/api/src/modules/demands/demands.module.ts`, `apps/api/src/modules/demands/dto/` (novos DTOs de plano/tarefa), `apps/api/test/demands.e2e-spec.ts` (nova suíte). Endpoint documentado com Swagger (`@ApiBearerAuth`, `@ApiOperation`).

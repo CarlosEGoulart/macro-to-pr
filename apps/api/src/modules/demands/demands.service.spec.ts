@@ -3,14 +3,19 @@ import { CreateDemandDto } from './dto/create-demand.dto.js';
 import { DemandsService } from './demands.service.js';
 import { DemandsRepository } from './demands.repository.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
+import { TaskPlanService } from './task-plan.service.js';
 import type { TypeDemand, PriorityDemand } from './dto/create-demand.dto.ts';
 
 const mockCreate = vi.fn();
 const mockFindDemandById = vi.fn();
+const mockFindDemandByIdAndDeveloper = vi.fn();
+const mockFindTaskPlanById = vi.fn();
 
 const mockDemandsRepository = {
   create: mockCreate,
   findDemandById: mockFindDemandById,
+  findDemandByIdAndDeveloper: mockFindDemandByIdAndDeveloper,
+  findTaskPlanById: mockFindTaskPlanById,
 } as unknown as DemandsRepository;
 
 const mockFindProjectByIdAndDeveloper = vi.fn();
@@ -19,12 +24,22 @@ const mockProjectsRepository = {
   findProjectByIdAndDeveloper: mockFindProjectByIdAndDeveloper,
 } as unknown as ProjectsRepository;
 
+const mockGeneratePlan = vi.fn();
+
+const mockTaskPlanService = {
+  generatePlan: mockGeneratePlan,
+} as unknown as TaskPlanService;
+
 describe('DemandsService', () => {
   let service: DemandsService;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    service = new DemandsService(mockDemandsRepository, mockProjectsRepository);
+    service = new DemandsService(
+      mockDemandsRepository,
+      mockProjectsRepository,
+      mockTaskPlanService,
+    );
   });
 
   describe('create', () => {
