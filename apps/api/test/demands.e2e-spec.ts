@@ -1080,3 +1080,292 @@ describe('Demands (e2e) - GET /demands/:id/plans', () => {
     await prisma.demand.delete({ where: { id: otherDemand.id } });
   });
 });
+
+describe('Demands (e2e) - PATCH /plans/:id/approve', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let projectId: string;
+  let otherDeveloperId: string;
+  let otherProjectId: string;
+
+  const GITHUB_ACCOUNT_APPROVE_ID = '00000000-0000-0000-0000-000000000800';
+  const GITHUB_ACCOUNT_APPROVE_OUT_ID = '00000000-0000-0000-0000-000000000801';
+
+  const DEMAND_APPROVE_ID = '00000000-0000-0000-0000-000000000810';
+  const PLAN_APPROVE_ID = '00000000-0000-0000-0000-000000000811';
+  const TASK_APPROVE_1_ID = '00000000-0000-0000-0000-000000000820';
+  const TASK_APPROVE_2_ID = '00000000-0000-0000-0000-000000000821';
+
+  beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule, JwtModule.register({ secret: process.env.JWT_SECRET })],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    prisma = moduleFixture.get(PrismaService);
+    await app.init();
+
+    const jwtServiceLocal = moduleFixture.get(JwtService);
+    jwtService = jwtServiceLocal;
+
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_APPROVE_ID } });
+    await prisma.gitHubAccount.create({
+      data: {
+        id: GITHUB_ACCOUNT_APPROVE_ID,
+        githubUserId: 'gh-e2e-approve-user',
+        githubLogin: 'e2eapprove',
+        accessToken: 'ghp_e2e_approve_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    await prisma.developer.deleteMany({ where: { email: 'dev-approve@test.com' } });
+    const developer = await prisma.developer.create({
+      data: {
+        email: 'dev-approve@test.com',
+        name: 'Dev Approve Teste',
+        githubAccountId: GITHUB_ACCOUNT_APPROVE_ID,
+      },
+    });
+    developerId = developer.id;
+
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_APPROVE_ID } });
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: GITHUB_ACCOUNT_APPROVE_ID,
+        name: 'repo-approve',
+        fullName: 'owner/repo-approve',
+        url: 'https://github.com/owner/repo-approve',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    await prisma.project.deleteMany({ where: { developerId } });
+    const project = await prisma.project.create({
+      data: {
+        name: 'Projeto Approve',
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+    projectId = project.id;
+
+    // Outro desenvolvedor com seu próprio projeto (cenário NFR01)
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_APPROVE_OUT_ID } });
+    await prisma.gitHubAccount.create({
+      data: {
+        id: GITHUB_ACCOUNT_APPROVE_OUT_ID,
+        githubUserId: 'gh-e2e-approve-out-user',
+        githubLogin: 'e2eapproveout',
+        accessToken: 'ghp_e2e_approve_out_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    await prisma.developer.deleteMany({ where: { email: 'dev-approve-out@test.com' } });
+    const otherDeveloper = await prisma.developer.create({
+      data: {
+        email: 'dev-approve-out@test.com',
+        name: 'Dev Approve Outro Teste',
+        githubAccountId: GITHUB_ACCOUNT_APPROVE_OUT_ID,
+      },
+    });
+    otherDeveloperId = otherDeveloper.id;
+
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_APPROVE_OUT_ID } });
+    const otherRepository = await prisma.repository.create({
+      data: {
+        githubAccountId: GITHUB_ACCOUNT_APPROVE_OUT_ID,
+        name: 'repo-approve-out',
+        fullName: 'owner/repo-approve-out',
+        url: 'https://github.com/owner/repo-approve-out',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    await prisma.project.deleteMany({ where: { developerId: otherDeveloperId } });
+    const otherProject = await prisma.project.create({
+      data: {
+        name: 'Projeto Approve Outro',
+        developerId: otherDeveloperId,
+        repositoryId: otherRepository.id,
+      },
+    });
+    otherProjectId = otherProject.id;
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterAll(async () => {
+    try {
+      await prisma.task.deleteMany({ where: {} });
+    } catch {
+      // ignore
+    }
+    try {
+      await prisma.taskPlan.deleteMany({ where: {} });
+    } catch {
+      // ignore
+    }
+    try {
+      await prisma.demand.deleteMany({ where: {} });
+    } catch {
+      // ignore
+    }
+    try {
+      await prisma.project.deleteMany({ where: { developerId } });
+    } catch {
+      // ignore
+    }
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_APPROVE_ID } });
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_APPROVE_ID } });
+    await prisma.developer.deleteMany({ where: { email: 'dev-approve@test.com' } });
+    try {
+      await prisma.project.deleteMany({ where: { developerId: otherDeveloperId } });
+    } catch {
+      // ignore
+    }
+    await prisma.repository.deleteMany({ where: { githubAccountId: GITHUB_ACCOUNT_APPROVE_OUT_ID } });
+    await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_APPROVE_OUT_ID } });
+    await prisma.developer.deleteMany({ where: { email: 'dev-approve-out@test.com' } });
+    await app.close();
+  });
+
+  it('deve aprovar o plano → 200, plano Approved, demanda PlanApproved, tarefas Eligible (CA4)', async () => {
+    // Cria a demanda pertencente ao desenvolvedor autenticado
+    await prisma.demand.create({
+      data: {
+        id: DEMAND_APPROVE_ID,
+        title: 'Demanda para aprovar plano',
+        description: 'Descrição da demanda para aprovar plano.',
+        type: 'feature',
+        priority: 'high',
+        projectId,
+        status: 'AwaitingPlanApproval',
+      },
+    });
+
+    // Plano Gerado com 2 tarefas em Pending
+    await prisma.taskPlan.create({
+      data: {
+        id: PLAN_APPROVE_ID,
+        demandId: DEMAND_APPROVE_ID,
+        status: 'Generated',
+      },
+    });
+    await prisma.task.create({
+      data: {
+        id: TASK_APPROVE_1_ID,
+        title: 'Tarefa 01 - Analisar requisitos',
+        description: 'Analisar os requisitos.',
+        demandId: DEMAND_APPROVE_ID,
+        planId: PLAN_APPROVE_ID,
+        status: 'Pending',
+        order: 1,
+      },
+    });
+    await prisma.task.create({
+      data: {
+        id: TASK_APPROVE_2_ID,
+        title: 'Tarefa 02 - Implementar funcionalidade',
+        description: 'Implementar a funcionalidade.',
+        demandId: DEMAND_APPROVE_ID,
+        planId: PLAN_APPROVE_ID,
+        status: 'Pending',
+        order: 2,
+      },
+    });
+
+    const response = await request(app.getHttpServer())
+      .patch(`/plans/${PLAN_APPROVE_ID}/approve`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    const body = (response.body.data ?? response.body) as {
+      plan: {
+        id: string;
+        demandId: string;
+        status: string;
+        approvedAt?: string;
+        tasks: Array<{
+          id: string;
+          status: string;
+        }>;
+      };
+    };
+
+    expect(body.plan).toBeDefined();
+    expect(body.plan.id).toBe(PLAN_APPROVE_ID);
+    expect(body.plan.status).toBe('Approved');
+    expect(body.plan.approvedAt).toBeDefined();
+    expect(body.plan.tasks.length).toBe(2);
+    expect(body.plan.tasks.every((t) => t.status === 'Eligible')).toBe(true);
+
+    // A demanda deve ter passado para PlanApproved
+    const demandAfter = await prisma.demand.findUnique({ where: { id: DEMAND_APPROVE_ID } });
+    expect(demandAfter).not.toBeNull();
+    expect(demandAfter!.status).toBe('PlanApproved');
+
+    // As tarefas devem estar em Eligible no banco
+    const tasksAfter = await prisma.task.findMany({ where: { planId: PLAN_APPROVE_ID } });
+    expect(tasksAfter.every((t) => t.status === 'Eligible')).toBe(true);
+  });
+
+  it('deve retornar 401 quando PATCH /plans/:id/approve é chamado sem token (ID9)', async () => {
+    await request(app.getHttpServer())
+      .patch(`/plans/${PLAN_APPROVE_ID}/approve`)
+      .expect(401);
+  });
+
+  it('deve retornar 404 quando o plano não existe', async () => {
+    const naoExiste = '00000000-0000-0000-0000-000000000999';
+    await request(app.getHttpServer())
+      .patch(`/plans/${naoExiste}/approve`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(404);
+  });
+
+  it('deve retornar 403 quando o plano pertence a outro desenvolvedor (NFR01)', async () => {
+    // Cria demanda própria do outro desenvolvedor
+    const otherDemand = await prisma.demand.create({
+      data: {
+        title: 'Demanda de outro dev para aprovar',
+        description: 'Descrição da demanda alheia.',
+        type: 'feature',
+        priority: 'high',
+        projectId: otherProjectId,
+        status: 'AwaitingPlanApproval',
+      },
+    });
+
+    const otherPlan = await prisma.taskPlan.create({
+      data: {
+        demandId: otherDemand.id,
+        status: 'Generated',
+      },
+    });
+
+    // O desenvolvedor autenticado (não dono) tenta aprovar o plano → 403 (NFR01)
+    await request(app.getHttpServer())
+      .patch(`/plans/${otherPlan.id}/approve`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(403);
+
+    // Limpeza dos recursos criados neste teste
+    await prisma.task.deleteMany({ where: { demandId: otherDemand.id } });
+    await prisma.taskPlan.deleteMany({ where: { demandId: otherDemand.id } });
+    await prisma.demand.delete({ where: { id: otherDemand.id } });
+  });
+});

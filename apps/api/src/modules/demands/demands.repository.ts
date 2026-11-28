@@ -43,6 +43,11 @@ export class DemandsRepository {
     return this.prisma.taskPlan.findUnique({
       where: { id: planId },
       include: {
+        demand: {
+          include: {
+            project: { select: { developerId: true } },
+          },
+        },
         tasks: {
           orderBy: { order: 'asc' },
           include: {
@@ -52,6 +57,49 @@ export class DemandsRepository {
           },
         },
       },
+    });
+  }
+
+  async approveTaskPlan(planId: string) {
+    return this.prisma.$transaction(async (prisma) => {
+      const plan = await prisma.taskPlan.findUnique({
+        where: { id: planId },
+        select: { demandId: true },
+      });
+      if (!plan) {
+        return null;
+      }
+
+      await prisma.taskPlan.update({
+        where: { id: planId },
+        data: {
+          status: TaskPlanStatus.Approved,
+          approvedAt: new Date(),
+        },
+      });
+
+      await prisma.demand.update({
+        where: { id: plan.demandId },
+        data: {
+          status: DemandStatus.PlanApproved,
+        },
+      });
+
+      await prisma.task.updateMany({
+        where: { planId },
+        data: {
+          status: TaskStatus.Eligible,
+        },
+      });
+
+      return prisma.taskPlan.findUnique({
+        where: { id: planId },
+        include: {
+          tasks: {
+            orderBy: { order: 'asc' },
+          },
+        },
+      });
     });
   }
 

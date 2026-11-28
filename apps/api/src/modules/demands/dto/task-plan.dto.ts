@@ -99,3 +99,10 @@ export class GeneratePlanResponseDto {
   @Type(() => TaskPlanResponseDto)
   plan: TaskPlanResponseDto;
 }
+
+export class ApprovePlanResponseDto {
+  @ApiProperty({ type: TaskPlanResponseDto })
+  @ValidateNested()
+  @Type(() => TaskPlanResponseDto)
+  plan: TaskPlanResponseDto;
+}

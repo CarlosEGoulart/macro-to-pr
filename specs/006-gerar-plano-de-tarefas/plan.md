@@ -42,7 +42,7 @@
   - Teste primeiro: e2e `GET /demands/:id/plans` com token válido → 200 com lista de planos (incluindo rejeitados); sem token → 401; demanda inexistente → 404; demanda pertencente a outro desenvolvedor → 403 (NFR01)
   - Arquivos previstos: `apps/api/src/modules/demands/demands.controller.ts`, `apps/api/src/modules/demands/demands.service.ts`, `apps/api/src/modules/demands/demands.repository.ts`, `apps/api/test/demands.e2e-spec.ts` (adicionar suíte). Endpoint documentado com Swagger (`@ApiBearerAuth`, `@ApiOperation`).
 
-- [ ] **Tarefa 5 — `PATCH /plans/:id/approve` no controller, service e repository (contrato US05)**
+- [x] **Tarefa 5 — `PATCH /plans/:id/approve` no controller, service e repository (contrato US05)**
   - Cobre: CA4 (aprovar plano)
   - Teste primeiro: e2e `PATCH /plans/:id/approve` com token válido → 200, plano vira `Approved`, `Demand` vira `PlanApproved`, tarefas viram `Eligible`; sem token → 401; plano inexistente → 404; plano de demanda de outro desenvolvedor → 403 (NFR01). Endpoint documentado com Swagger (`@ApiBearerAuth`, `@ApiOperation`).
   - Arquivos previstos: `apps/api/src/modules/demands/demands.controller.ts`, `apps/api/src/modules/demands/demands.service.ts`, `apps/api/src/modules/demands/demands.repository.ts`, `apps/api/test/demands.e2e-spec.ts` (adicionar suíte)
