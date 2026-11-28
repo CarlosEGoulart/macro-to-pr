@@ -27,7 +27,7 @@
   - Teste primeiro: não se aplica (mudança de schema; validada pelo teste e2e de `POST /demands/:id/plans` na Tarefa 2)
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/<timestamp>_create_task_plan/migration.sql`
 
-- [ ] **Tarefa 2 — `TaskPlanService`: integração com IA NVIDIA para gerar tarefas e dependências**
+- [x] **Tarefa 2 — `TaskPlanService`: integração com IA NVIDIA para gerar tarefas e dependências**
   - Cobre: CA1, CA2
   - Teste primeiro: unitário do serviço — mocka a chamada à API NVIDIA e verifica que o serviço monta a lista de tarefas com título, descrição, ordem e dependências entre si; trata erro da IA (timeout, resposta inválida, status não-200) lançando exceção de negócio informando que são necessárias informações adicionais (CA3)
   - Arquivos previstos: `apps/api/src/modules/demands/task-plan.service.ts` (novo), `apps/api/src/modules/demands/task-plan.service.spec.ts` (novo)

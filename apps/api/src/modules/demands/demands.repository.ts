@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { PriorityDemand, TypeDemand } from '../../generated/prisma/client.js';
+import {
+  DemandStatus,
+  PriorityDemand,
+  TaskPlanStatus,
+  TaskStatus,
+  TypeDemand,
+} from '../../generated/prisma/client.js';
 
 @Injectable()
 export class DemandsRepository {
@@ -23,6 +29,113 @@ export class DemandsRepository {
     return this.prisma.demand.findUnique({
       where: { id },
       include: { project: { include: { repository: true } } },
+    });
+  }
+
+  async createTaskPlan(data: { demandId: string }) {
+    return this.prisma.taskPlan.create({
+      data: {
+        demandId: data.demandId,
+        status: TaskPlanStatus.Generated,
+      },
+    });
+  }
+
+  async createTask(data: {
+    title: string;
+    description: string;
+    demandId: string;
+    planId: string;
+    order: number;
+  }) {
+    return this.prisma.task.create({
+      data: {
+        title: data.title,
+        description: data.description,
+        demandId: data.demandId,
+        planId: data.planId,
+        order: data.order,
+        status: TaskStatus.Pending,
+      },
+    });
+  }
+
+  async createTaskDependency(data: {
+    taskId: string;
+    dependsOnTaskId: string;
+  }) {
+    return this.prisma.taskDependency.create({
+      data: {
+        taskId: data.taskId,
+        dependsOnTaskId: data.dependsOnTaskId,
+      },
+    });
+  }
+
+  async updateDemandStatus(id: string, status: DemandStatus) {
+    return this.prisma.demand.update({
+      where: { id },
+      data: { status },
+    });
+  }
+
+  async createTaskPlanAndTasks(
+    demandId: string,
+    tasks: Array<{
+      title: string;
+      description: string;
+      order: number;
+      dependsOnTitles: string[];
+    }>,
+  ) {
+    return this.prisma.$transaction(async (prisma) => {
+      const plan = await prisma.taskPlan.create({
+        data: { demandId, status: TaskPlanStatus.Generated },
+      });
+
+      const createdTasks = await Promise.all(
+        tasks.map((t) =>
+          prisma.task.create({
+            data: {
+              title: t.title,
+              description: t.description,
+              demandId,
+              planId: plan.id,
+              order: t.order,
+              status: TaskStatus.Pending,
+            },
+          }),
+        ),
+      );
+
+      const titleToId = new Map(
+        tasks.map((t, i) => [t.title, createdTasks[i].id]),
+      );
+
+      const dependencyPromises: Promise<unknown>[] = [];
+      for (let i = 0; i < tasks.length; i++) {
+        for (const depTitle of tasks[i].dependsOnTitles) {
+          const dependsOnId = titleToId.get(depTitle);
+          if (dependsOnId) {
+            dependencyPromises.push(
+              prisma.taskDependency.create({
+                data: {
+                  taskId: createdTasks[i].id,
+                  dependsOnTaskId: dependsOnId,
+                },
+              }),
+            );
+          }
+        }
+      }
+      await Promise.all(dependencyPromises);
+
+      await prisma.demand.update({
+        where: { id: demandId },
+        data: { status: DemandStatus.AwaitingPlanApproval },
+      });
+
+      return { plan, tasks: createdTasks };
     });
   }
 }
