@@ -103,6 +103,43 @@ export class DemandsRepository {
     });
   }
 
+  async rejectTaskPlan(planId: string, rejectionReason: string) {
+    return this.prisma.$transaction(async (prisma) => {
+      const plan = await prisma.taskPlan.findUnique({
+        where: { id: planId },
+        select: { demandId: true },
+      });
+      if (!plan) {
+        return null;
+      }
+
+      await prisma.taskPlan.update({
+        where: { id: planId },
+        data: {
+          status: TaskPlanStatus.Rejected,
+          rejectionReason,
+          rejectedAt: new Date(),
+        },
+      });
+
+      await prisma.demand.update({
+        where: { id: plan.demandId },
+        data: {
+          status: DemandStatus.AwaitingNewPlan,
+        },
+      });
+
+      return prisma.taskPlan.findUnique({
+        where: { id: planId },
+        include: {
+          tasks: {
+            orderBy: { order: 'asc' },
+          },
+        },
+      });
+    });
+  }
+
   async createTaskPlan(data: { demandId: string }) {
     return this.prisma.taskPlan.create({
       data: {

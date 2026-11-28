@@ -106,3 +106,17 @@ export class ApprovePlanResponseDto {
   @Type(() => TaskPlanResponseDto)
   plan: TaskPlanResponseDto;
 }
+
+export class RejectPlanDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  rejectionReason: string;
+}
+
+export class RejectPlanResponseDto {
+  @ApiProperty({ type: TaskPlanResponseDto })
+  @ValidateNested()
+  @Type(() => TaskPlanResponseDto)
+  plan: TaskPlanResponseDto;
+}

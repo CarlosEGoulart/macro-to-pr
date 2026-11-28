@@ -12,6 +12,7 @@ import {
   GeneratePlanResponseDto,
   TaskPlanResponseDto,
   ApprovePlanResponseDto,
+  RejectPlanResponseDto,
 } from './dto/task-plan.dto.js';
 import { TaskPlanStatus } from '../../generated/prisma/client.js';
 
@@ -139,5 +140,42 @@ export class DemandsService {
     }
 
     return { plan: updated } as ApprovePlanResponseDto;
+  }
+
+  async rejectPlan(planId: string, developerId: string, rejectionReason: string) {
+    // 1. O plano deve existir (com demanda e projeto para verificar propriedade).
+    const taskPlan = await this.demandsRepository.findTaskPlanById(planId);
+    if (!taskPlan) {
+      throw new NotFoundException('Plano de tarefas não encontrado.');
+    }
+
+    // 2. NFR01: o plano deve pertencer ao desenvolvedor autenticado.
+    if (
+      !taskPlan.demand ||
+      !taskPlan.demand.project ||
+      taskPlan.demand.project.developerId !== developerId
+    ) {
+      throw new ForbiddenException(
+        'Você não tem permissão para rejeitar este plano.',
+      );
+    }
+
+    // 3. O plano deve estar em status Generated.
+    if (taskPlan.status !== TaskPlanStatus.Generated) {
+      throw new BadRequestException(
+        'Somente planos em status "Gerado" podem ser rejeitados.',
+      );
+    }
+
+    // 4. Rejeita em transação atômica (TaskPlan → Rejected, Demand → AwaitingNewPlan).
+    const updated = await this.demandsRepository.rejectTaskPlan(
+      planId,
+      rejectionReason,
+    );
+    if (!updated) {
+      throw new NotFoundException('Plano de tarefas não encontrado.');
+    }
+
+    return { plan: updated } as RejectPlanResponseDto;
   }
 }
