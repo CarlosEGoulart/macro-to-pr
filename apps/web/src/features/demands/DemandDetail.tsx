@@ -14,6 +14,7 @@
  */
 import { type CSSProperties, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Header } from '../layout/Header';
 import { Sidebar, defaultSidebarSections } from '../layout/Sidebar';
 import { apiService } from '../auth/apiService';
@@ -88,6 +89,27 @@ interface DemandView {
   taskCount: number;
   createdAt: string;
   tasks: DemandTask[];
+}
+
+// Resposta da API (GET /demands/:id/plans), envolta em { data } pelo interceptor.
+interface TaskPlanApi {
+  id: string;
+  demandId: string;
+  status: 'Generated' | 'Approved' | 'Rejected';
+  rejectionReason?: string | null;
+  createdAt: string;
+  tasks: Array<{
+    id: string;
+    title: string;
+    description: string;
+    demandId: string;
+    planId: string;
+    status: 'Pending' | 'Eligible' | 'Executing' | 'AwaitingReview' | 'AwaitingDecision' | 'Approved' | 'Rejected';
+    order: number;
+    createdAt: string;
+    updatedAt: string;
+    dependencies: Array<{ dependsOnTaskId: string }>;
+  }>;
 }
 
 // --- Labels -----------------------------------------------------------------
@@ -420,6 +442,368 @@ const actionsRowStyle: CSSProperties = {
   marginTop: 13,
 } as CSSProperties;
 
+// --- Estilos da aba Plano (Figma node 80:467, modo claro) -------------------
+const planoTabHeaderStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: tokens.sm,
+  marginBottom: tokens.xl,
+} as CSSProperties;
+
+const planoTabTitleStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontWeight: '600',
+  fontSize: 24,
+  color: tokens.texto,
+  margin: 0,
+  lineHeight: '1.2',
+} as CSSProperties;
+
+const planoTabSubtitleStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontSize: 16,
+  color: tokens.textoSuave,
+  margin: 0,
+  lineHeight: '1.5',
+} as CSSProperties;
+
+const planoCardStyle: CSSProperties = {
+  backgroundColor: tokens.superficieCard,
+  border: `1px solid rgba(107, 114, 128, 0.25)`,
+  borderRadius: 12,
+  padding: '24px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: tokens.xl,
+  width: '100%',
+} as CSSProperties;
+
+const planoCardHeaderStyle: CSSProperties = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'flex-start',
+  gap: tokens.md,
+} as CSSProperties;
+
+const planoNumberStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontWeight: '600',
+  fontSize: 18,
+  color: tokens.texto,
+  margin: 0,
+} as CSSProperties;
+
+const planoSubtitleStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontSize: 12,
+  color: tokens.textoSuave,
+  margin: 0,
+} as CSSProperties;
+
+const statusBadgeStylePlan: (bg: string, fg: string) => CSSProperties = (bg, fg) => ({
+  fontFamily: tokens.font,
+  fontWeight: '500',
+  fontSize: 11,
+  color: fg,
+  backgroundColor: bg,
+  borderRadius: 9999,
+  padding: '4px 8px',
+  lineHeight: '1',
+  whiteSpace: 'nowrap',
+  display: 'inline-flex',
+  alignItems: 'center',
+} as CSSProperties);
+
+const depSectionTitleStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontWeight: '600',
+  fontSize: 18,
+  color: tokens.texto,
+  margin: '0 0 12px 0',
+} as CSSProperties;
+
+const taskCardPlanStyle: CSSProperties = {
+  backgroundColor: tokens.superficieCard,
+  border: `1px solid rgba(107, 114, 128, 0.25)`,
+  borderRadius: 12,
+  padding: '16px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: tokens.xs,
+  width: '100%',
+} as CSSProperties;
+
+const taskRowPlanStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: tokens.sm,
+} as CSSProperties;
+
+const taskBadgePlanStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontWeight: '500',
+  fontSize: 12,
+  color: tokens.primaria,
+  backgroundColor: 'rgba(97, 100, 241, 0.1)',
+  borderRadius: 9999,
+  padding: '4px 8px',
+  lineHeight: '1',
+  whiteSpace: 'nowrap',
+  display: 'inline-flex',
+  alignItems: 'center',
+  flexShrink: 0,
+  marginTop: 1,
+} as CSSProperties;
+
+const taskTitlePlanStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontWeight: '600',
+  fontSize: 14,
+  color: tokens.texto,
+  margin: 0,
+  lineHeight: '1.4',
+} as CSSProperties;
+
+const taskDepLineStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontSize: 12,
+  color: tokens.textoSuave,
+  margin: 0,
+  lineHeight: '1.4',
+} as CSSProperties;
+
+const historicoTitleStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontWeight: '600',
+  fontSize: 14,
+  color: tokens.texto,
+  margin: '0 0 8px 0',
+} as CSSProperties;
+
+const historicoEntryStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontSize: 12,
+  color: tokens.textoSuave,
+  margin: '0 0 6px 0',
+  lineHeight: '1.4',
+} as CSSProperties;
+
+const acoesPlanoStyle: CSSProperties = {
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: tokens.sm,
+  marginTop: tokens.xl,
+} as CSSProperties;
+
+const btnRejeitarPlanoStyle: CSSProperties = {
+  backgroundColor: tokens.superficieCard,
+  border: `1px solid ${tokens.perigo}`,
+  color: tokens.perigo,
+  borderRadius: 8,
+  padding: '12px 16px',
+  height: 44,
+  fontFamily: tokens.font,
+  fontSize: 14,
+  fontWeight: '500',
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  lineHeight: '1',
+} as CSSProperties;
+
+const btnAprovarPlanoStyle: CSSProperties = {
+  backgroundColor: tokens.primaria,
+  color: '#FFFFFF',
+  border: 'none',
+  borderRadius: 8,
+  padding: '12px 16px',
+  height: 44,
+  fontFamily: tokens.font,
+  fontSize: 14,
+  fontWeight: '500',
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  lineHeight: '1',
+} as CSSProperties;
+
+// --- Componente PlanoTab ------------------------------------------------------
+interface PlanoTabProps {
+  demand: DemandView;
+  plans: TaskPlanApi[];
+  isLoading: boolean;
+  error: unknown;
+}
+
+function PlanoTab({ demand, plans, isLoading, error }: PlanoTabProps) {
+  const latestPlan = plans.length > 0 ? plans[0] : null;
+  const taskOrderById = new Map(latestPlan?.tasks.map((t) => [t.id, t.order]) ?? []);
+
+  if (isLoading) {
+    return (
+      <div style={{ padding: `${tokens.xl}px 0`, color: tokens.textoSuave, fontFamily: tokens.font }}>
+        Carregando planos da demanda…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ padding: `${tokens.xl}px 0`, color: tokens.perigo, fontFamily: tokens.font }}>
+        Não foi possível carregar os planos da demanda.
+      </div>
+    );
+  }
+
+  const planoNumber = latestPlan ? `Plano #${plans.length}` : 'Plano #1';
+  const statusLabel = latestPlan?.status === 'Generated' ? 'Gerado' : latestPlan?.status === 'Approved' ? 'Aprovado' : 'Rejeitado';
+
+  return (
+    <section style={{ fontFamily: tokens.font, color: tokens.texto }}>
+      <div style={planoTabHeaderStyle}>
+        <h2 role="heading" style={planoTabTitleStyle}>
+          Plano de Tarefas
+        </h2>
+        <p style={planoTabSubtitleStyle}>
+          Revise as Tarefas e suas dependências antes de autorizar a execução.
+        </p>
+      </div>
+
+      <div style={planoCardStyle} data-testid="plano-card">
+        <div style={planoCardHeaderStyle}>
+          <div>
+            <p role="heading" style={planoNumberStyle}>
+              {planoNumber}
+            </p>
+            <p style={planoSubtitleStyle}>Gerado para a Demanda atual</p>
+          </div>
+          {latestPlan && (
+            <p
+              role="status"
+              style={statusBadgeStylePlan('rgba(97, 100, 241, 0.1)', tokens.primaria)}
+            >
+              {statusLabel}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <p role="heading" style={depSectionTitleStyle}>
+            Estrutura de Dependências
+          </p>
+          {latestPlan?.tasks.length ? (
+            latestPlan.tasks.map((task) => (
+              <div key={task.id} style={taskCardPlanStyle}>
+                <div style={taskRowPlanStyle}>
+                  <span style={taskBadgePlanStyle}>
+                    {String(task.order).padStart(2, '0')}
+                  </span>
+                  <p style={taskTitlePlanStyle}>{task.title}</p>
+                </div>
+                <p style={taskDepLineStyle}>
+                  {task.dependencies.length === 0
+                    ? 'Sem dependências pendentes'
+                    : `Depende de: Tarefa ${String(
+                        task.dependencies
+                          .map((d) => taskOrderById.get(d.dependsOnTaskId))
+                          .filter(Boolean)
+                          .sort((a, b) => a! - b!)[0]
+                      ).padStart(2, '0')}`}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p style={taskDepLineStyle}>Nenhuma tarefa neste plano.</p>
+          )}
+        </div>
+
+        <div>
+          <p role="heading" style={historicoTitleStyle}>
+            Histórico de Planos
+          </p>
+          {plans.length ? (
+            plans.map((plan, idx) => {
+              const statusTxt = plan.status === 'Generated' ? 'Gerado · aguardando sua decisão' : 'Rejeitado · motivo registrado';
+              return (
+                <p key={plan.id} style={historicoEntryStyle}>
+                  Plano #{idx + 1} — {statusTxt}
+                </p>
+              );
+            })
+          ) : (
+            <p style={historicoEntryStyle}>Nenhum plano gerado ainda.</p>
+          )}
+        </div>
+
+        <div style={acoesPlanoStyle}>
+          {latestPlan && (
+            <>
+              <button
+                type="button"
+                role="button"
+                data-testid="btn-rejeitar-plano"
+                onClick={() => void apiService.rejectPlan(latestPlan.id)}
+                style={btnRejeitarPlanoStyle}
+              >
+                <span style={{ width: 16, height: 16, flexShrink: 0 }} aria-hidden="true">
+                  ❌
+                </span>
+                Rejeitar Plano
+              </button>
+              <button
+                type="button"
+                role="button"
+                data-testid="btn-aprovar-plano"
+                onClick={() => void apiService.approvePlan(latestPlan.id)}
+                style={btnAprovarPlanoStyle}
+              >
+                <span style={{ width: 16, height: 16, flexShrink: 0 }} aria-hidden="true">
+                  ✅
+                </span>
+                Aprovar Plano
+              </button>
+            </>
+          )}
+          {!latestPlan && (
+            <button
+              type="button"
+              role="button"
+              data-testid="btn-gerar-primeiro-plano"
+              onClick={() => void apiService.generatePlan(demand.id)}
+              style={btnAprovarPlanoStyle}
+            >
+              <span style={{ width: 16, height: 16, flexShrink: 0 }} aria-hidden="true">
+                ✨
+              </span>
+              Gerar primeiro plano
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Botão de gerar novo plano quando a Demanda está em AwaitingNewPlan */}
+      {demand.status === 'AwaitingNewPlan' && plans.length > 0 && (
+        <div style={acoesPlanoStyle}>
+          <button
+            type="button"
+            role="button"
+            data-testid="btn-gerar-novo-plano"
+            onClick={() => void apiService.generatePlan(demand.id)}
+            style={btnAprovarPlanoStyle}
+          >
+            <span style={{ width: 16, height: 16, flexShrink: 0 }} aria-hidden="true">
+              ✨
+            </span>
+            Gerar novo plano
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 // --- Painel lateral: Política de Créditos ------------------------------------
 const panelCardStyle: CSSProperties = {
   backgroundColor: tokens.superficieCard,
@@ -468,6 +852,16 @@ export function DemandDetail() {
   const navigate = useNavigate();
   const [demand, setDemand] = useState<DemandView | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'plano' | 'tarefas' | 'pull-request'>('tarefas');
+
+  const plansQuery = useQuery({
+    queryKey: ['plans', id],
+    queryFn: async () => {
+      const data = await apiService.getPlans(id!);
+      return data as TaskPlanApi[];
+    },
+    enabled: !!demand?.id,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -622,16 +1016,41 @@ export function DemandDetail() {
 
               {/* Tabs */}
               <div style={tabsContainerStyle}>
-                <p style={tabStyle}>Plano</p>
-                <p style={tabActiveStyle}>
+                <p
+                  role="tab"
+                  aria-selected={activeTab === 'plano'}
+                  style={activeTab === 'plano' ? tabActiveStyle : tabStyle}
+                  onClick={() => setActiveTab('plano')}
+                >
+                  Plano
+                </p>
+                <p
+                  role="tab"
+                  aria-selected={activeTab === 'tarefas'}
+                  style={activeTab === 'tarefas' ? tabActiveStyle : tabStyle}
+                  onClick={() => setActiveTab('tarefas')}
+                >
                   Tarefas
                   <span style={tabBadgeStyle}>{demand.taskCount}</span>
                 </p>
-                <p style={tabStyle}>Pull Request</p>
+                <p
+                  role="tab"
+                  aria-selected={activeTab === 'pull-request'}
+                  style={activeTab === 'pull-request' ? tabActiveStyle : tabStyle}
+                  onClick={() => setActiveTab('pull-request')}
+                >
+                  Pull Request
+                </p>
               </div>
 
+              {/* Conteúdo da aba Plano */}
+              {activeTab === 'plano' && (
+                <PlanoTab demand={demand} plans={plansQuery.data ?? []} isLoading={plansQuery.isLoading} error={plansQuery.error} />
+              )}
+
               {/* Seção de Tarefas */}
-              <div>
+              {activeTab === 'tarefas' && (
+                <div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: tokens.md, marginBottom: tokens.lg }}>
                   <h2 role="heading" style={sectionTitleStyle}>
                     Tarefas
@@ -810,6 +1229,7 @@ export function DemandDetail() {
                   );
                 })}
               </div>
+              )}
             </section>
 
             {/* Coluna direita: Política de Créditos */}

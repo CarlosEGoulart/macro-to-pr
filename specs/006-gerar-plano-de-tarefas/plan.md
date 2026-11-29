@@ -57,7 +57,7 @@
   - Teste primeiro: unitário `apiService` — cada método chama o endpoint correto com `Authorization: Bearer <token>` no header; base URL `http://localhost:3000`
   - Arquivos previstos: `apps/web/src/features/auth/apiService.ts`, `apps/web/src/features/auth/apiService.test.ts`
 
-- [ ] **Tarefa 8 — Frontend: aba "Plano" ativada em `DemandDetail.tsx` conforme protótipo Figma node 80:467**
+- [x] **Tarefa 8 — Frontend: aba "Plano" ativada em `DemandDetail.tsx` conforme protótipo Figma node 80:467**
   - Cobre: CA1, CA2, CA4
   - Teste primeiro: teste de componente — renderiza título "Plano de Tarefas", subtítulo, card do plano com badge "Gerado", estrutura de dependências (tarefas numeradas com badge, título, linha "Depende de: Tarefa X" ou "Sem dependências pendentes"), histórico de planos, botões "Rejeitar Plano" (fundo branco, borda `#dc2626`, texto `#dc2626`) e "Aprovar Plano" (fundo `#6164F1`, texto branco). Quando a Demanda está em `AwaitingNewPlan` (após rejeição), exibe botão para gerar novo Plano; quando em `Draft`, permite gerar o primeiro Plano.
   - Arquivos previstos: `apps/web/src/features/demands/DemandDetail.tsx` (ativar aba Plano + novo componente `PlanoTab` ou seção inline), `apps/web/src/features/demands/DemandDetail.test.tsx` (adicionar testes da aba Plano)
