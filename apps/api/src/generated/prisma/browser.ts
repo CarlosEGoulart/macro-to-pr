@@ -23,6 +23,21 @@ export * from './enums.ts';
  */
 export type Demand = Prisma.DemandModel
 /**
+ * Model TaskPlan
+ * 
+ */
+export type TaskPlan = Prisma.TaskPlanModel
+/**
+ * Model Task
+ * 
+ */
+export type Task = Prisma.TaskModel
+/**
+ * Model TaskDependency
+ * 
+ */
+export type TaskDependency = Prisma.TaskDependencyModel
+/**
  * Model Developer
  * 
  */

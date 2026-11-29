@@ -32,6 +32,19 @@ describe('Projects (e2e) - POST /projects', () => {
 
     const jwtService = moduleFixture.get(JwtService);
 
+    // Limpeza completa de todas as tabelas relacionadas, deixadas por outros testes de specs
+    // Ordem respeitando foreign keys: TaskDependency → Task → TaskPlan → Demand → Project → Repository → GitHubAccount → Developer
+    await prisma.$transaction(async (tx) => {
+      await tx.taskDependency.deleteMany({});
+      await tx.task.deleteMany({});
+      await tx.taskPlan.deleteMany({});
+      await tx.demand.deleteMany({});
+      await tx.project.deleteMany({});
+      await tx.repository.deleteMany({});
+      await tx.gitHubAccount.deleteMany({});
+      await tx.developer.deleteMany({});
+    });
+
     // Conta GitHub do desenvolvedor (simula a conta criada no fluxo OAuth)
     const GITHUB_ACCOUNT_ID = '00000000-0000-0000-0000-000000000100';
     await prisma.gitHubAccount.deleteMany({ where: { id: GITHUB_ACCOUNT_ID } });

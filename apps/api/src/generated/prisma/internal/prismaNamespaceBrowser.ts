@@ -52,6 +52,9 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Demand: 'Demand',
+  TaskPlan: 'TaskPlan',
+  Task: 'Task',
+  TaskDependency: 'TaskDependency',
   Developer: 'Developer',
   GitHubAccount: 'GitHubAccount',
   Repository: 'Repository',
@@ -87,6 +90,43 @@ export const DemandScalarFieldEnum = {
 } as const
 
 export type DemandScalarFieldEnum = (typeof DemandScalarFieldEnum)[keyof typeof DemandScalarFieldEnum]
+
+
+export const TaskPlanScalarFieldEnum = {
+  id: 'id',
+  demandId: 'demandId',
+  status: 'status',
+  rejectionReason: 'rejectionReason',
+  approvedAt: 'approvedAt',
+  rejectedAt: 'rejectedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TaskPlanScalarFieldEnum = (typeof TaskPlanScalarFieldEnum)[keyof typeof TaskPlanScalarFieldEnum]
+
+
+export const TaskScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  demandId: 'demandId',
+  planId: 'planId',
+  status: 'status',
+  order: 'order',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const TaskDependencyScalarFieldEnum = {
+  taskId: 'taskId',
+  dependsOnTaskId: 'dependsOnTaskId'
+} as const
+
+export type TaskDependencyScalarFieldEnum = (typeof TaskDependencyScalarFieldEnum)[keyof typeof TaskDependencyScalarFieldEnum]
 
 
 export const DeveloperScalarFieldEnum = {

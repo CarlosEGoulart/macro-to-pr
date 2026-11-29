@@ -95,7 +95,7 @@
 
 ---
 
-### US04 — Gerar Plano de Tarefas · `Must Have` · `M` · Status: `🟡 Ready`
+### US04 — Gerar Plano de Tarefas · `Must Have` · `M` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** gerar um Plano de Tarefas a partir de uma Demanda minha, **para que** o trabalho necessário seja decomposto em unidades menores e organizadas antes da execução.
 

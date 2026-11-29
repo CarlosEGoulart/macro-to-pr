@@ -9,6 +9,9 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Demand.ts'
+export type * from './models/TaskPlan.ts'
+export type * from './models/Task.ts'
+export type * from './models/TaskDependency.ts'
 export type * from './models/Developer.ts'
 export type * from './models/GitHubAccount.ts'
 export type * from './models/Repository.ts'

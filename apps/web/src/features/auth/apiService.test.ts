@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { apiService, API_BASE_URL } from './apiService';
+import { apiService, API_BASE_URL, ApiError } from './apiService';
 
 // jsdom não fornece localStorage por padrão. Mockamos aqui para este arquivo
 // ser autossuficiente (setupTests.ts apenas importa @testing-library/jest-dom).
@@ -160,5 +160,103 @@ describe('apiService — CA6: 401 limpa token e redireciona para login', () => {
 
     expect(localStorage.getItem('token')).toBeNull();
     expect(locationMock.href).toContain('/login');
+  });
+});
+
+describe('apiService — Plano de Tarefas (generatePlan, getPlans, approvePlan, rejectPlan)', () => {
+  beforeEach(() => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ id: 'plan-1', demandId: 'demand-1', status: 'Generated' }), { status: 200 }),
+    );
+    localStorage.setItem('token', 'token-plano-1');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  describe('generatePlan', () => {
+    it('chama POST /demands/:demandId/plans com Authorization: Bearer <token>', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+
+      await apiService.generatePlan('demand-1');
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE_URL}/demands/demand-1/plans`);
+      const init = fetchMock.mock.calls[0][1];
+      expect(init?.method).toBe('POST');
+      expect(authorizationDe(init)).toBe('Bearer token-plano-1');
+    });
+
+    it('lança ApiError quando a resposta não é ok', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock.mockResolvedValue(new Response(null, { status: 400 }));
+
+      await expect(apiService.generatePlan('demand-1')).rejects.toThrow(ApiError);
+    });
+  });
+
+  describe('getPlans', () => {
+    it('chama GET /demands/:demandId/plans com Authorization: Bearer <token>', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+
+      await apiService.getPlans('demand-1');
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE_URL}/demands/demand-1/plans`);
+      const init = fetchMock.mock.calls[0][1];
+      expect(init?.method).toBe('GET');
+      expect(authorizationDe(init)).toBe('Bearer token-plano-1');
+    });
+
+    it('lança ApiError quando a resposta não é ok', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock.mockResolvedValue(new Response(null, { status: 500 }));
+
+      await expect(apiService.getPlans('demand-1')).rejects.toThrow(ApiError);
+    });
+  });
+
+  describe('approvePlan', () => {
+    it('chama PATCH /plans/:planId/approve com Authorization: Bearer <token>', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+
+      await apiService.approvePlan('plan-1');
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE_URL}/plans/plan-1/approve`);
+      const init = fetchMock.mock.calls[0][1];
+      expect(init?.method).toBe('PATCH');
+      expect(authorizationDe(init)).toBe('Bearer token-plano-1');
+    });
+
+    it('lança ApiError quando a resposta não é ok', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock.mockResolvedValue(new Response(null, { status: 403 }));
+
+      await expect(apiService.approvePlan('plan-1')).rejects.toThrow(ApiError);
+    });
+  });
+
+  describe('rejectPlan', () => {
+    it('chama PATCH /plans/:planId/reject com Authorization: Bearer <token>', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+
+      await apiService.rejectPlan('plan-1');
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE_URL}/plans/plan-1/reject`);
+      const init = fetchMock.mock.calls[0][1];
+      expect(init?.method).toBe('PATCH');
+      expect(authorizationDe(init)).toBe('Bearer token-plano-1');
+    });
+
+    it('lança ApiError quando a resposta não é ok', async () => {
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock.mockResolvedValue(new Response(null, { status: 400 }));
+
+      await expect(apiService.rejectPlan('plan-1')).rejects.toThrow(ApiError);
+    });
   });
 });
