@@ -1068,15 +1068,20 @@ export function DemandDetail() {
     try {
       await apiService.rejectPlan(rejectingPlanId, rejectionReason.trim());
       handleCloseRejectionModal();
-    } catch {
-      // Erro tratado pelo apiService (ex.: 403 sem permissão — CA4).
-      // O modal permanece aberto para nova tentativa.
-      setRejectionError('Não foi possível rejeitar o plano. Tente novamente.');
+    } catch (err: unknown) {
+      const err = err as ApiError;
+      if (err.status === 403) {
+        setRejectionError('Você não tem permissão para rejeitar este plano.');
+      } else {
+        setRejectionError('Não foi possível rejeitar o plano. Tente novamente.');
+      }
     }
   };
 
   const handleApprovePlan = (planId: string) => {
-    void apiService.approvePlan(planId);
+    apiService.approvePlan(planId).catch(() => {
+      setRejectionError('Você não tem permissão para aprovar este plano.');
+    });
   };
 
   const plansQuery = useQuery({
