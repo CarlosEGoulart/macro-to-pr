@@ -239,4 +239,140 @@ export const apiService = {
     const { data } = await response.json();
     return data;
   },
+
+  /**
+   * Gera um Plano de Tarefas para a Demanda (POST /demands/:id/plans).
+   * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
+   * Lança ApiError quando a resposta não é ok (400, 401, 403, 404, etc.) ou erro de rede.
+   */
+  async generatePlan(demandId: string): Promise<unknown> {
+    let response: Response;
+    try {
+      response = await this.request(`/demands/${demandId}/plans`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+    } catch {
+      // Rede: a requisição falhou antes de obter resposta do servidor.
+      throw new ApiError(
+        'Erro de conexão com o servidor. Verifique sua internet e tente novamente.',
+        null,
+      );
+    }
+    if (!response.ok) {
+      let message: string;
+      try {
+        const body = await response.json();
+        message =
+          typeof body?.message === 'string'
+            ? body.message
+            : `Falha ao gerar Plano de Tarefas: ${response.status}`;
+      } catch {
+        message = `Falha ao gerar Plano de Tarefas: ${response.status}`;
+      }
+      throw new ApiError(message, response.status);
+    }
+    return response.json();
+  },
+
+  /**
+   * Lista os Planos de Tarefas de uma Demanda (GET /demands/:id/plans),
+   * incluindo históricos rejeitados, para exibir o "Histórico de Planos".
+   * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
+   * Lança ApiError quando a resposta não é ok ou erro de rede.
+   */
+  async getPlans(demandId: string): Promise<unknown> {
+    let response: Response;
+    try {
+      response = await this.request(`/demands/${demandId}/plans`, {
+        method: 'GET',
+      });
+    } catch {
+      throw new ApiError(
+        'Erro de conexão com o servidor. Verifique sua internet e tente novamente.',
+        null,
+      );
+    }
+    if (!response.ok) {
+      let message: string;
+      try {
+        const body = await response.json();
+        message =
+          typeof body?.message === 'string'
+            ? body.message
+            : `Falha ao buscar Planos: ${response.status}`;
+      } catch {
+        message = `Falha ao buscar Planos: ${response.status}`;
+      }
+      throw new ApiError(message, response.status);
+    }
+    return response.json();
+  },
+
+  /**
+   * Aprova um Plano de Tarefas (PATCH /plans/:id/approve).
+   * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
+   * Lança ApiError quando a resposta não é ok ou erro de rede.
+   */
+  async approvePlan(planId: string): Promise<unknown> {
+    let response: Response;
+    try {
+      response = await this.request(`/plans/${planId}/approve`, {
+        method: 'PATCH',
+      });
+    } catch {
+      throw new ApiError(
+        'Erro de conexão com o servidor. Verifique sua internet e tente novamente.',
+        null,
+      );
+    }
+    if (!response.ok) {
+      let message: string;
+      try {
+        const body = await response.json();
+        message =
+          typeof body?.message === 'string'
+            ? body.message
+            : `Falha ao aprovar Plano: ${response.status}`;
+      } catch {
+        message = `Falha ao aprovar Plano: ${response.status}`;
+      }
+      throw new ApiError(message, response.status);
+    }
+    return response.json();
+  },
+
+  /**
+   * Rejeita um Plano de Tarefas (PATCH /plans/:id/reject).
+   * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
+   * Lança ApiError quando a resposta não é ok ou erro de rede.
+   */
+  async rejectPlan(planId: string): Promise<unknown> {
+    let response: Response;
+    try {
+      response = await this.request(`/plans/${planId}/reject`, {
+        method: 'PATCH',
+      });
+    } catch {
+      throw new ApiError(
+        'Erro de conexão com o servidor. Verifique sua internet e tente novamente.',
+        null,
+      );
+    }
+    if (!response.ok) {
+      let message: string;
+      try {
+        const body = await response.json();
+        message =
+          typeof body?.message === 'string'
+            ? body.message
+            : `Falha ao rejeitar Plano: ${response.status}`;
+      } catch {
+        message = `Falha ao rejeitar Plano: ${response.status}`;
+      }
+      throw new ApiError(message, response.status);
+    }
+    return response.json();
+  },
 };

@@ -52,7 +52,7 @@
   - Teste primeiro: e2e `PATCH /plans/:id/reject` com token válido e motivo → 200, plano vira `Rejected` com `rejectionReason`, `Demand` muda para `AwaitingNewPlan` (não permanece `AwaitingPlanApproval`); sem motivo → 400 (RN02: motivo obrigatório); sem token → 401; plano inexistente → 404; plano de demanda de outro desenvolvedor → 403 (NFR01). Endpoint documentado com Swagger (`@ApiBearerAuth`, `@ApiOperation`).
   - Arquivos previstos: `apps/api/src/modules/demands/demands.controller.ts`, `apps/api/src/modules/demands/demands.service.ts`, `apps/api/src/modules/demands/demands.repository.ts`, `apps/api/test/demands.e2e-spec.ts` (adicionar suíte)
 
-- [ ] **Tarefa 7 — `apiService.ts`: métodos `generatePlan`, `getPlans`, `approvePlan`, `rejectPlan` (frontend)**
+- [x] **Tarefa 7 — `apiService.ts`: métodos `generatePlan`, `getPlans`, `approvePlan`, `rejectPlan` (frontend)**
   - Cobre: CA1, CA4
   - Teste primeiro: unitário `apiService` — cada método chama o endpoint correto com `Authorization: Bearer <token>` no header; base URL `http://localhost:3000`
   - Arquivos previstos: `apps/web/src/features/auth/apiService.ts`, `apps/web/src/features/auth/apiService.test.ts`
