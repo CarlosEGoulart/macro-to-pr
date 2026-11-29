@@ -346,13 +346,16 @@ export const apiService = {
   /**
    * Rejeita um Plano de Tarefas (PATCH /plans/:id/reject).
    * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
+   * O motivo da rejeição é obrigatório (RN02) e é enviado no corpo da requisição.
    * Lança ApiError quando a resposta não é ok ou erro de rede.
    */
-  async rejectPlan(planId: string): Promise<unknown> {
+  async rejectPlan(planId: string, rejectionReason: string): Promise<unknown> {
     let response: Response;
     try {
       response = await this.request(`/plans/${planId}/reject`, {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rejectionReason }),
       });
     } catch {
       throw new ApiError(
