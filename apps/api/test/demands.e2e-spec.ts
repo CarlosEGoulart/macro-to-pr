@@ -22,6 +22,7 @@ describe('Demands (e2e) - POST /demands', () => {
   let projectId: string;
   let otherDeveloperId: string;
   let otherProjectId: string;
+  let otherRepositoryId: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -34,8 +35,19 @@ describe('Demands (e2e) - POST /demands', () => {
 
     const jwtService = moduleFixture.get(JwtService);
 
+    // Limpeza completa de todas as tabelas relacionadas, ordem respeitando FKs
+    await prisma.$transaction(async (tx) => {
+      await tx.taskDependency.deleteMany({});
+      await tx.task.deleteMany({});
+      await tx.taskPlan.deleteMany({});
+      await tx.demand.deleteMany({});
+      await tx.project.deleteMany({});
+      await tx.repository.deleteMany({});
+      await tx.gitHubAccount.deleteMany({});
+      await tx.developer.deleteMany({});
+    });
+
     // Conta GitHub vinculada ao desenvolvedor (exige tabela GitHubAccount após migration add_github_account)
-    await prisma.gitHubAccount.deleteMany({ where: { id: '00000000-0000-0000-0000-000000000300' } });
     await prisma.gitHubAccount.create({
       data: {
         id: '00000000-0000-0000-0000-000000000300',
@@ -47,7 +59,6 @@ describe('Demands (e2e) - POST /demands', () => {
     });
 
     // Dados de seed (idempotentes entre rodadas)
-    await prisma.developer.deleteMany({ where: { email: 'dev-demand@test.com' } });
     const developer = await prisma.developer.create({
       data: {
         email: 'dev-demand@test.com',
@@ -57,7 +68,6 @@ describe('Demands (e2e) - POST /demands', () => {
     });
     developerId = developer.id;
 
-    await prisma.repository.deleteMany({ where: { githubAccountId: '00000000-0000-0000-0000-000000000300' } });
     const repository = await prisma.repository.create({
       data: {
         githubAccountId: '00000000-0000-0000-0000-000000000300',
@@ -71,7 +81,6 @@ describe('Demands (e2e) - POST /demands', () => {
     repositoryId = repository.id;
 
     // Projeto associado ao desenvolvedor e ao repositório
-    await prisma.project.deleteMany({ where: { developerId } });
     const project = await prisma.project.create({
       data: {
         name: 'Projeto Demand',
@@ -82,7 +91,6 @@ describe('Demands (e2e) - POST /demands', () => {
     projectId = project.id;
 
     // Outro desenvolvedor com seu próprio projeto (cenário de permissão CA3)
-    await prisma.gitHubAccount.deleteMany({ where: { id: '00000000-0000-0000-0000-000000000301' } });
     await prisma.gitHubAccount.create({
       data: {
         id: '00000000-0000-0000-0000-000000000301',
@@ -93,7 +101,6 @@ describe('Demands (e2e) - POST /demands', () => {
       },
     });
 
-    await prisma.developer.deleteMany({ where: { email: 'dev-other@test.com' } });
     const otherDeveloper = await prisma.developer.create({
       data: {
         email: 'dev-other@test.com',
@@ -103,8 +110,18 @@ describe('Demands (e2e) - POST /demands', () => {
     });
     otherDeveloperId = otherDeveloper.id;
 
-    await prisma.repository.deleteMany({ where: { githubAccountId: '00000000-0000-0000-0000-000000000301' } });
-    const otherRepository = await prisma.repository.create({
+    otherRepositoryId = (await prisma.repository.create({
+      data: {
+        githubAccountId: '00000000-0000-0000-0000-000000000301',
+        name: 'repo-other',
+        fullName: 'owner/repo-other',
+        url: 'https://github.com/owner/repo-other',
+        owner: 'owner',
+        private: false,
+      },
+    })).id;
+
+    await prisma.repository.create({
       data: {
         githubAccountId: '00000000-0000-0000-0000-000000000301',
         name: 'repo-other',
@@ -115,12 +132,11 @@ describe('Demands (e2e) - POST /demands', () => {
       },
     });
 
-    await prisma.project.deleteMany({ where: { developerId: otherDeveloperId } });
     const otherProject = await prisma.project.create({
       data: {
         name: 'Projeto Outro',
         developerId: otherDeveloperId,
-        repositoryId: otherRepository.id,
+        repositoryId: otherRepositoryId,
       },
     });
     otherProjectId = otherProject.id;
@@ -136,38 +152,17 @@ describe('Demands (e2e) - POST /demands', () => {
   });
 
   afterAll(async () => {
-    // Limpeza das tabelas envolvidas com tratamento de PrismaClientKnownRequestError
-    // (tabelas que podem não existir no RED)
-    try {
-      await prisma.demand.deleteMany({ where: {} });
-    } catch (error) {
-      const isTableNotFound =
-        error instanceof PrismaClientKnownRequestError &&
-        (error.message.includes('does not exist') ||
-          error.message.includes('undefined_table'));
-      if (!isTableNotFound) {
-        throw error;
-      }
-      // Tabela ainda não existe (RED) — ignora
-    }
-    try {
-      await prisma.project.deleteMany({ where: { developerId } });
-    } catch (error) {
-      const isTableNotFound =
-        error instanceof PrismaClientKnownRequestError &&
-        (error.message.includes('does not exist') ||
-          error.message.includes('undefined_table'));
-      if (!isTableNotFound) {
-        throw error;
-      }
-    }
-    await prisma.repository.deleteMany({ where: { githubAccountId: '00000000-0000-0000-0000-000000000300' } });
-    await prisma.developer.deleteMany({ where: { email: 'dev-demand@test.com' } });
-    await prisma.gitHubAccount.deleteMany({ where: { id: '00000000-0000-0000-0000-000000000300' } });
-    await prisma.project.deleteMany({ where: { developerId: otherDeveloperId } });
-    await prisma.repository.deleteMany({ where: { githubAccountId: '00000000-0000-0000-0000-000000000301' } });
-    await prisma.developer.deleteMany({ where: { email: 'dev-other@test.com' } });
-    await prisma.gitHubAccount.deleteMany({ where: { id: '00000000-0000-0000-0000-000000000301' } });
+    // Limpeza completa de todas as tabelas relacionadas, ordem respeitando FKs
+    await prisma.$transaction(async (tx) => {
+      await tx.taskDependency.deleteMany({});
+      await tx.task.deleteMany({});
+      await tx.taskPlan.deleteMany({});
+      await tx.demand.deleteMany({});
+      await tx.project.deleteMany({});
+      await tx.repository.deleteMany({});
+      await tx.gitHubAccount.deleteMany({});
+      await tx.developer.deleteMany({});
+    });
     await app.close();
   });
 
@@ -607,16 +602,20 @@ describe('Demands (e2e) - POST /demands/:id/plans', () => {
     fetchSpy.mockRestore();
 
     // Limpeza dos recursos criados neste teste (ordem respeitando FKs)
-    const tasksOfDemand = await prisma.task.findMany({
-      where: { demandId: demandId },
-      select: { id: true },
-    });
-    await prisma.taskDependency.deleteMany({
-      where: { taskId: { in: tasksOfDemand.map((t) => t.id) } },
-    });
-    await prisma.task.deleteMany({ where: { demandId: demandId } });
-    await prisma.taskPlan.deleteMany({ where: { demandId: demandId } });
-    await prisma.demand.delete({ where: { id: demandId } });
+    try {
+      const tasksOfDemand = await prisma.task.findMany({
+        where: { demandId: demandId },
+        select: { id: true },
+      });
+      await prisma.taskDependency.deleteMany({
+        where: { taskId: { in: tasksOfDemand.map((t) => t.id) } },
+      });
+      await prisma.task.deleteMany({ where: { demandId: demandId } });
+      await prisma.taskPlan.deleteMany({ where: { demandId: demandId } });
+      await prisma.demand.delete({ where: { id: demandId } });
+    } catch {
+      // Ignorar erros de FK ou registro não encontrado na limpeza
+    }
     await prisma.project.delete({ where: { id: projPlan.id } });
     await prisma.repository.delete({ where: { id: repoPlan.id } });
     await prisma.developer.delete({ where: { id: devPlan.id } });
