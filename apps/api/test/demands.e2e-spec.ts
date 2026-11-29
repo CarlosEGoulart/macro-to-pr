@@ -514,22 +514,56 @@ describe('Demands (e2e) - POST /demands/:id/plans', () => {
   it('deve gerar plano com tarefas e dependências para demanda em Draft (CA1, CA2)', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockNvidiaResponse);
 
+    // Cria recursos próprios isolados do beforeAll
+    const ghPlan = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: 'gh-e2e-plan-ca1-' + Date.now(),
+        githubLogin: 'e2eplan-ca1',
+        accessToken: 'ghp_e2e_plan_ca1',
+        scopes: 'repo user:email',
+      },
+    });
+    const devPlan = await prisma.developer.create({
+      data: {
+        email: `dev-plan-ca1-${Date.now()}@test.com`,
+        name: 'Dev Plan CA1',
+        githubAccountId: ghPlan.id,
+      },
+    });
+    const repoPlan = await prisma.repository.create({
+      data: {
+        githubAccountId: ghPlan.id,
+        name: 'repo-plan-ca1',
+        fullName: 'owner/repo-plan-ca1',
+        url: 'https://github.com/owner/repo-plan-ca1',
+        owner: 'owner',
+        private: false,
+      },
+    });
+    const projPlan = await prisma.project.create({
+      data: { name: 'Projeto Plan CA1', developerId: devPlan.id, repositoryId: repoPlan.id },
+    });
+    const tokenPlan = await jwtService.signAsync({
+      userId: devPlan.id,
+      email: devPlan.email,
+    });
+
     const created = await request(app.getHttpServer())
       .post('/demands')
-      .set('Authorization', `Bearer ${accessToken}`)
+      .set('Authorization', `Bearer ${tokenPlan}`)
       .send({
         title: 'Demanda para plano',
         description: 'Descrição da demanda para plano.',
         type: 'feature',
         priority: 'high',
-        projectId,
+        projectId: projPlan.id,
       })
       .expect(201);
     const demandId = (created.body.data ?? created.body).id;
 
     const response = await request(app.getHttpServer())
       .post(`/demands/${demandId}/plans`)
-      .set('Authorization', `Bearer ${accessToken}`)
+      .set('Authorization', `Bearer ${tokenPlan}`)
       .expect(201);
 
     const body = (response.body.data ?? response.body) as {
@@ -571,20 +605,70 @@ describe('Demands (e2e) - POST /demands/:id/plans', () => {
     expect(demandAfter!.status).toBe('AwaitingPlanApproval');
 
     fetchSpy.mockRestore();
+
+    // Limpeza dos recursos criados neste teste (ordem respeitando FKs)
+    const tasksOfDemand = await prisma.task.findMany({
+      where: { demandId: demandId },
+      select: { id: true },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { taskId: { in: tasksOfDemand.map((t) => t.id) } },
+    });
+    await prisma.task.deleteMany({ where: { demandId: demandId } });
+    await prisma.taskPlan.deleteMany({ where: { demandId: demandId } });
+    await prisma.demand.delete({ where: { id: demandId } });
+    await prisma.project.delete({ where: { id: projPlan.id } });
+    await prisma.repository.delete({ where: { id: repoPlan.id } });
+    await prisma.developer.delete({ where: { id: devPlan.id } });
+    await prisma.gitHubAccount.delete({ where: { id: ghPlan.id } });
   });
 
   it('deve retornar 400 quando a demanda não está em Draft (CA3)', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockNvidiaResponse);
 
+    // Cria recursos próprios isolados do beforeAll
+    const ghPlanCA3 = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: 'gh-e2e-plan-ca3-' + Date.now(),
+        githubLogin: 'e2eplan-ca3',
+        accessToken: 'ghp_e2e_plan_ca3',
+        scopes: 'repo user:email',
+      },
+    });
+    const devPlanCA3 = await prisma.developer.create({
+      data: {
+        email: `dev-plan-ca3-${Date.now()}@test.com`,
+        name: 'Dev Plan CA3',
+        githubAccountId: ghPlanCA3.id,
+      },
+    });
+    const repoPlanCA3 = await prisma.repository.create({
+      data: {
+        githubAccountId: ghPlanCA3.id,
+        name: 'repo-plan-ca3',
+        fullName: 'owner/repo-plan-ca3',
+        url: 'https://github.com/owner/repo-plan-ca3',
+        owner: 'owner',
+        private: false,
+      },
+    });
+    const projPlanCA3 = await prisma.project.create({
+      data: { name: 'Projeto Plan CA3', developerId: devPlanCA3.id, repositoryId: repoPlanCA3.id },
+    });
+    const tokenPlanCA3 = await jwtService.signAsync({
+      userId: devPlanCA3.id,
+      email: devPlanCA3.email,
+    });
+
     const created = await request(app.getHttpServer())
       .post('/demands')
-      .set('Authorization', `Bearer ${accessToken}`)
+      .set('Authorization', `Bearer ${tokenPlanCA3}`)
       .send({
         title: 'Demanda não draft',
         description: 'Descrição.',
         type: 'feature',
         priority: 'high',
-        projectId,
+        projectId: projPlanCA3.id,
       })
       .expect(201);
     const demandId = (created.body.data ?? created.body).id;
@@ -597,11 +681,19 @@ describe('Demands (e2e) - POST /demands/:id/plans', () => {
 
     await request(app.getHttpServer())
       .post(`/demands/${demandId}/plans`)
-      .set('Authorization', `Bearer ${accessToken}`)
+      .set('Authorization', `Bearer ${tokenPlanCA3}`)
       .expect(400);
 
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+
+    // Limpeza dos recursos criados neste teste (ordem respeitando FKs)
+    await prisma.taskPlan.deleteMany({ where: { demandId: demandId } });
+    await prisma.demand.delete({ where: { id: demandId } });
+    await prisma.project.delete({ where: { id: projPlanCA3.id } });
+    await prisma.repository.delete({ where: { id: repoPlanCA3.id } });
+    await prisma.developer.delete({ where: { id: devPlanCA3.id } });
+    await prisma.gitHubAccount.delete({ where: { id: ghPlanCA3.id } });
   });
 
   it('deve retornar 401 quando POST /demands/:id/plans é chamado sem token (ID9)', async () => {
