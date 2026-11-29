@@ -25,12 +25,12 @@
 
 ## Tarefas
 
-- [ ] **Tarefa 1 — `apiService.ts`: método `rejectPlan(planId, rejectionReason)` envia o motivo no corpo**
+- [x] **Tarefa 1 — `apiService.ts`: método `rejectPlan(planId, rejectionReason)` envia o motivo no corpo**
   - Cobre: CA2, RN02 (motivo obrigatório)
   - Teste primeiro: unitário `apiService` — verifica que `rejectPlan(planId, motivo)` envia `PATCH /plans/:id/reject` com corpo `{ rejectionReason: motivo }` e cabeçalho `Authorization: Bearer <token>`; testa erro 400 quando motivo não enviado pelo backend
   - Arquivos previstos: `apps/web/src/features/auth/apiService.ts`, `apps/web/src/features/auth/apiService.test.ts`
 
-- [ ] **Tarefa 2 — `DemandDetail.tsx`: ativar o botão "Rejeitar Plano" com modal de motivo**
+- [x] **Tarefa 2 — `DemandDetail.tsx`: ativar o botão "Rejeitar Plano" com modal de motivo**
   - Cobre: CA2, RN02 (motivo obrigatório), CA4 (rejeitar plano)
   - Teste primeiro: teste de componente — o botão "Rejeitar Plano" só aparece quando o plano está em status `Generated`; clicar no botão "Rejeitar Plano" abre modal com campo de texto obrigatório para o motivo; enviar motivo vazio exibe erro de validação e não chama `rejectPlan`; enviar motivo válido chama `rejectPlan(planId, motivo)` e o plano vira `Rejected` com o motivo; botão "Aprovar Plano" chama `approvePlan(planId)` sem motivo; quando não há plano, aparece botão "Gerar primeiro plano" chamando `generatePlan(demandId)`; quando a Demanda está em `AwaitingNewPlan`, aparece botão "Gerar novo plano" chamando `generatePlan(demandId)`
   - Arquivos previstos: `apps/web/src/features/demands/DemandDetail.tsx`, `apps/web/src/features/demands/DemandDetail.test.tsx`

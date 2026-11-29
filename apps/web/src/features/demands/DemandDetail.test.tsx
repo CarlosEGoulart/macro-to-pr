@@ -318,4 +318,135 @@ describe('DemandDetail — aba Plano', () => {
       expect(generateSpy).toHaveBeenCalledWith('dem-1');
     });
   });
+
+  // --- Novos testes da Tarefa 2 (fluxo de rejeição com motivo) ---
+
+  it('CA2/RN02 — o botão "Rejeitar Plano" só aparece quando o plano está em status Generated', async () => {
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_FROM_API);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_FROM_API);
+
+    renderWithRouter('/demands/dem-1');
+    await waitFor(() => {
+      expect(screen.getByText('Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Plano'));
+
+    // Plano Generated: ambos os botões aparecem
+    await waitFor(() => {
+      expect(screen.getByText('Rejeitar Plano')).toBeInTheDocument();
+      expect(screen.getByText('Aprovar Plano')).toBeInTheDocument();
+    });
+  });
+
+  it('CA2/RN02 — o botão "Rejeitar Plano" não aparece quando o plano já foi rejeitado', async () => {
+    const plansRejected = [
+      {
+        ...PLANS_FROM_API[0],
+        status: 'Rejected' as const,
+        rejectionReason: 'motivo qualquer',
+      },
+    ];
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_FROM_API);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(plansRejected);
+
+    renderWithRouter('/demands/dem-1');
+    await waitFor(() => {
+      expect(screen.getByText('Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Plano'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Plano de Tarefas')).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('Rejeitar Plano')).not.toBeInTheDocument();
+      expect(screen.queryByText('Aprovar Plano')).not.toBeInTheDocument();
+    });
+  });
+
+  it('CA2/RN02 — clicar "Rejeitar Plano" abre modal com campo de texto obrigatório para o motivo', async () => {
+    const rejectSpy = vi.spyOn(apiService, 'rejectPlan').mockResolvedValue({});
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_FROM_API);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_FROM_API);
+
+    renderWithRouter('/demands/dem-1');
+    await waitFor(() => {
+      expect(screen.getByText('Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Plano'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Rejeitar Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId('btn-rejeitar-plano'));
+
+    // Modal aberto com título, campo de motivo e botões
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('rejection-reason-input')).toBeInTheDocument();
+    });
+
+    // Enviar motivo vazio: exibe erro de validação e NÃO chama rejectPlan
+    fireEvent.click(screen.getByTestId('btn-confirmar-rejeicao'));
+    await waitFor(() => {
+      expect(screen.getByText(/O motivo da rejeição é obrigatório/i)).toBeInTheDocument();
+    });
+    expect(rejectSpy).not.toHaveBeenCalled();
+  });
+
+  it('CA2 — enviar motivo válido chama rejectPlan(planId, motivo)', async () => {
+    const rejectSpy = vi.spyOn(apiService, 'rejectPlan').mockResolvedValue({});
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_FROM_API);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_FROM_API);
+
+    renderWithRouter('/demands/dem-1');
+    await waitFor(() => {
+      expect(screen.getByText('Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Plano'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Rejeitar Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId('btn-rejeitar-plano'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    const motivoInput = screen.getByTestId('rejection-reason-input');
+    fireEvent.change(motivoInput, { target: { value: 'Descrição insuficiente para decompor em tarefas.' } });
+
+    fireEvent.click(screen.getByTestId('btn-confirmar-rejeicao'));
+    await waitFor(() => {
+      expect(rejectSpy).toHaveBeenCalledWith('plan-1', 'Descrição insuficiente para decompor em tarefas.');
+    });
+  });
+
+  it('CA1 — clicar "Aprovar Plano" chama approvePlan(planId) sem motivo', async () => {
+    const approveSpy = vi.spyOn(apiService, 'approvePlan').mockResolvedValue({});
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_FROM_API);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_FROM_API);
+
+    renderWithRouter('/demands/dem-1');
+    await waitFor(() => {
+      expect(screen.getByText('Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Plano'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Aprovar Plano')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId('btn-aprovar-plano'));
+
+    await waitFor(() => {
+      expect(approveSpy).toHaveBeenCalledWith('plan-1');
+    });
+  });
 });
