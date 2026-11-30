@@ -11,6 +11,19 @@ export class CreditsRepository {
     });
   }
 
+  async findCreditOrderByDeveloperAndPackage(
+    developerId: string,
+    packageId: string,
+  ) {
+    return this.prisma.creditOrder.findFirst({
+      where: {
+        developerId,
+        packageId,
+        status: 'AwaitingPayment',
+      },
+    });
+  }
+
   async createCreditOrder(data: {
     developerId: string;
     packageId: string;

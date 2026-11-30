@@ -27,6 +27,19 @@ export class CreditsService {
       );
     }
 
+    // Regra de borda: um desenvolvedor não pode ter vários pedidos
+    // "Aguardando pagamento" para o mesmo pacote.
+    const existingOrder =
+      await this.creditsRepository.findCreditOrderByDeveloperAndPackage(
+        developerId,
+        packageId,
+      );
+    if (existingOrder) {
+      throw new BadRequestException(
+        'Já existe um Pedido de créditos aguardando pagamento para este pacote.',
+      );
+    }
+
     // Cria o Pedido de créditos copiando creditsAmount e priceCents do pacote
     // (foto do preço no momento da criação), em status Aguardando pagamento.
     // O status usa o default do schema (AwaitingPayment).
