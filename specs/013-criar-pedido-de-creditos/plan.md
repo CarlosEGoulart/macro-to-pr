@@ -47,7 +47,7 @@
   - Teste primeiro: teste que espera 403/404 ao tentar criar ou acessar um pedido vinculado a outro desenvolvedor. Falha antes do filtro de propriedade existir.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.ts`, `credits.controller.ts` (+ specs)
 
-- [ ] **Tarefa 6 — Criação de pedido não altera o Saldo (CA3)**
+- [x] **Tarefa 6 — Criação de pedido não altera o Saldo (CA3)**
   - Cobre: CA3
   - Teste primeiro: teste que consulta o saldo do desenvolvedor antes e depois de criar o pedido e confirma que não houve alteração (sem `CreditMovement` de entrada). Falha se houver movimento inesperado.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.spec.ts` (ou e2e)

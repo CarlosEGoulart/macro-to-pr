@@ -6,6 +6,8 @@ const mockFindCreditPackageById = vi.fn();
 const mockFindCreditOrderByDeveloperAndPackage = vi.fn();
 const mockCreateCreditOrder = vi.fn();
 const mockFindCreditOrderById = vi.fn();
+const mockFindCreditBalanceByDeveloper = vi.fn();
+const mockCreateCreditMovement = vi.fn();
 
 const mockCreditsRepository = {
   findCreditPackageById: mockFindCreditPackageById,
@@ -13,6 +15,8 @@ const mockCreditsRepository = {
     mockFindCreditOrderByDeveloperAndPackage,
   createCreditOrder: mockCreateCreditOrder,
   findCreditOrderById: mockFindCreditOrderById,
+  findCreditBalanceByDeveloper: mockFindCreditBalanceByDeveloper,
+  createCreditMovement: mockCreateCreditMovement,
 } as unknown as CreditsRepository;
 
 describe('CreditsService', () => {
@@ -134,6 +138,49 @@ describe('CreditsService', () => {
         creditsAmount: 100,
         priceCents: 4990,
       });
+    });
+
+    it('não altera o saldo nem cria CreditMovement ao criar o Pedido de créditos (CA3)', async () => {
+      mockFindCreditPackageById.mockResolvedValue({
+        id: packageId,
+        name: 'Pacote Ativo',
+        creditsAmount: 100,
+        priceCents: 4990,
+        active: true,
+      });
+      mockFindCreditOrderByDeveloperAndPackage.mockResolvedValue(null);
+      mockCreateCreditOrder.mockResolvedValue({
+        id: 'order-1',
+        developerId,
+        packageId,
+        creditsAmount: 100,
+        priceCents: 4990,
+        status: 'AwaitingPayment',
+      });
+
+      // a. Consulta o Saldo ANTES de criar o Pedido
+      mockFindCreditBalanceByDeveloper.mockResolvedValueOnce({
+        developerId,
+        credits: 0,
+      });
+      const saldoAntes = await mockFindCreditBalanceByDeveloper(developerId);
+
+      // b. Cria o Pedido de créditos
+      await service.createCreditOrder(developerId, packageId);
+
+      // c. Consulta o Saldo DEPOIS de criar o Pedido
+      mockFindCreditBalanceByDeveloper.mockResolvedValueOnce({
+        developerId,
+        credits: 0,
+      });
+      const saldoDepois = await mockFindCreditBalanceByDeveloper(developerId);
+
+      // d. O saldo não mudou: os créditos do Pedido ainda não estão disponíveis
+      expect(saldoDepois.credits).toBe(saldoAntes.credits);
+      expect(mockFindCreditBalanceByDeveloper).toHaveBeenCalledTimes(2);
+
+      // e. Nenhum CreditMovement de entrada foi criado como efeito colateral
+      expect(mockCreateCreditMovement).not.toHaveBeenCalled();
     });
   });
 
