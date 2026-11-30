@@ -22,7 +22,7 @@
      que sozinho não prova nada mas destrava o próximo. Mais de 10 tarefas: divida a
      história em duas Issues. Toda tarefa começa pelo teste (RED). -->
 
-- [ ] **Tarefa 1 — Adicionar entidades de crédito ao Prisma schema e criar migration**
+- [x] **Tarefa 1 — Adicionar entidades de crédito ao Prisma schema e criar migration**
   - Cobre: suporte de dados a CA1–CA5 (CreditPackage, CreditOrder)
   - Teste primeiro: passo técnico, não prova sozinho; destrava a Tarefa 2 (sem schema não há endpoint)
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`)
