@@ -629,17 +629,104 @@ const btnAprovarPlanoStyle: CSSProperties = {
   lineHeight: '1',
 } as CSSProperties;
 
+const modalOverlayStyle: CSSProperties = {
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  width: '100vw',
+  height: '100vh',
+  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 50,
+} as CSSProperties;
+
+const modalCardStyle: CSSProperties = {
+  backgroundColor: tokens.superficieCard,
+  borderRadius: 12,
+  padding: tokens['2xl'],
+  width: 480,
+  boxSizing: 'border-box',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: tokens.lg,
+} as CSSProperties;
+
+const modalCloseStyle: CSSProperties = {
+  position: 'absolute',
+  top: tokens.xl,
+  right: tokens.xl,
+  backgroundColor: 'transparent',
+  border: 'none',
+  fontSize: 24,
+  color: tokens.textoSuave,
+  cursor: 'pointer',
+  lineHeight: 1,
+} as CSSProperties;
+
+const modalCancelStyle: CSSProperties = {
+  backgroundColor: 'transparent',
+  color: tokens.textoSuave,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 6,
+  padding: '8px 14px',
+  fontFamily: tokens.font,
+  fontWeight: '500',
+  fontSize: 14,
+  cursor: 'pointer',
+  marginLeft: tokens.sm,
+} as CSSProperties;
+
+const textareaStyle: CSSProperties = {
+  fontFamily: tokens.font,
+  fontSize: 14,
+  color: tokens.texto,
+  padding: '8px 10px',
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 6,
+  backgroundColor: tokens.superficieCard,
+  width: '100%',
+  boxSizing: 'border-box',
+  minHeight: 96,
+  resize: 'vertical',
+} as CSSProperties;
+
 // --- Componente PlanoTab ------------------------------------------------------
 interface PlanoTabProps {
   demand: DemandView;
   plans: TaskPlanApi[];
   isLoading: boolean;
   error: unknown;
+  rejectionModalOpen: boolean;
+  rejectionReason: string;
+  rejectionError: string | null;
+  rejectingPlanId: string | null;
+  onOpenRejectionModal: (planId: string) => void;
+  onCloseRejectionModal: () => void;
+  onChangeRejectionReason: (value: string) => void;
+  onSubmitRejection: () => void;
+  onApprovePlan: (planId: string) => void;
 }
 
-function PlanoTab({ demand, plans, isLoading, error }: PlanoTabProps) {
+function PlanoTab({
+  demand,
+  plans,
+  isLoading,
+  error,
+  rejectionModalOpen,
+  rejectionReason,
+  rejectionError,
+  rejectingPlanId,
+  onOpenRejectionModal,
+  onCloseRejectionModal,
+  onChangeRejectionReason,
+  onSubmitRejection,
+  onApprovePlan,
+}: PlanoTabProps) {
   const latestPlan = plans.length > 0 ? plans[0] : null;
   const taskOrderById = new Map(latestPlan?.tasks.map((t) => [t.id, t.order]) ?? []);
+  const planPodeSerDecidido = latestPlan?.status === 'Generated';
 
   if (isLoading) {
     return (
@@ -738,13 +825,13 @@ function PlanoTab({ demand, plans, isLoading, error }: PlanoTabProps) {
         </div>
 
         <div style={acoesPlanoStyle}>
-          {latestPlan && (
+          {latestPlan && planPodeSerDecidido && (
             <>
               <button
                 type="button"
                 role="button"
                 data-testid="btn-rejeitar-plano"
-                onClick={() => void apiService.rejectPlan(latestPlan.id)}
+                onClick={() => onOpenRejectionModal(latestPlan.id)}
                 style={btnRejeitarPlanoStyle}
               >
                 <span style={{ width: 16, height: 16, flexShrink: 0 }} aria-hidden="true">
@@ -756,7 +843,7 @@ function PlanoTab({ demand, plans, isLoading, error }: PlanoTabProps) {
                 type="button"
                 role="button"
                 data-testid="btn-aprovar-plano"
-                onClick={() => void apiService.approvePlan(latestPlan.id)}
+                onClick={() => onApprovePlan(latestPlan.id)}
                 style={btnAprovarPlanoStyle}
               >
                 <span style={{ width: 16, height: 16, flexShrink: 0 }} aria-hidden="true">
@@ -782,6 +869,100 @@ function PlanoTab({ demand, plans, isLoading, error }: PlanoTabProps) {
           )}
         </div>
       </div>
+
+      {/* Modal de motivo de rejeição (RN02: motivo obrigatório) */}
+      {rejectionModalOpen && rejectingPlanId && (
+        <section
+          style={modalOverlayStyle}
+          onClick={onCloseRejectionModal}
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            type="button"
+            aria-label="Fechar modal"
+            style={modalCloseStyle}
+            onClick={onCloseRejectionModal}
+          >
+            ✕
+          </button>
+          <section style={modalCardStyle} onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            <h2
+              role="heading"
+              style={{
+                fontFamily: tokens.font,
+                fontWeight: '700',
+                fontSize: 24,
+                color: tokens.texto,
+                margin: '0 0 16px 0',
+                lineHeight: '1.2',
+              }}
+            >
+              Rejeitar Plano de Tarefas
+            </h2>
+            <p style={planoTabSubtitleStyle}>
+              Informe o motivo da rejeição antes de confirmar.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <label
+                style={{
+                  fontFamily: tokens.font,
+                  fontWeight: '500',
+                  fontSize: 14,
+                  color: tokens.texto,
+                  margin: '0 0 6px 0',
+                }}
+              >
+                Motivo da rejeição
+              </label>
+              <textarea
+                data-testid="rejection-reason-input"
+                value={rejectionReason}
+                onChange={(e) => onChangeRejectionReason(e.target.value)}
+                placeholder="Descreva o motivo da rejeição"
+                style={textareaStyle}
+              />
+              {rejectionError && (
+                <span
+                  data-testid="rejection-error"
+                  style={{
+                    fontFamily: tokens.font,
+                    fontWeight: '400',
+                    fontSize: 12,
+                    color: tokens.perigo,
+                    margin: '4px 0 0 0',
+                  }}
+                >
+                  {rejectionError}
+                </span>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: tokens.sm, marginTop: tokens.sm }}>
+              <button
+                type="button"
+                role="button"
+                data-testid="btn-confirmar-rejeicao"
+                disabled={rejectionError !== null}
+                onClick={onSubmitRejection}
+                style={{
+                  ...btnAprovarPlanoStyle,
+                  padding: '8px 16px',
+                } as CSSProperties}
+              >
+                Rejeitar Plano
+              </button>
+              <button
+                type="button"
+                role="button"
+                onClick={onCloseRejectionModal}
+                style={modalCancelStyle as CSSProperties}
+              >
+                Cancelar
+              </button>
+            </div>
+          </section>
+        </section>
+      )}
 
       {/* Botão de gerar novo plano quando a Demanda está em AwaitingNewPlan */}
       {demand.status === 'AwaitingNewPlan' && plans.length > 0 && (
@@ -853,6 +1034,72 @@ export function DemandDetail() {
   const [demand, setDemand] = useState<DemandView | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'plano' | 'tarefas' | 'pull-request'>('tarefas');
+  const [rejectionModalOpen, setRejectionModalOpen] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectionError, setRejectionError] = useState<string | null>(null);
+  const [rejectingPlanId, setRejectingPlanId] = useState<string | null>(null);
+
+  const handleOpenRejectionModal = (planId: string) => {
+    setRejectingPlanId(planId);
+    setRejectionReason('');
+    setRejectionError(null);
+    setRejectionModalOpen(true);
+  };
+
+  const handleCloseRejectionModal = () => {
+    setRejectionModalOpen(false);
+    setRejectingPlanId(null);
+    setRejectionReason('');
+    setRejectionError(null);
+  };
+
+  const handleChangeRejectionReason = (value: string) => {
+    setRejectionReason(value);
+    if (rejectionError) setRejectionError(null);
+  };
+
+  const handleSubmitRejection = async () => {
+    if (!rejectionReason.trim()) {
+      setRejectionError('O motivo da rejeição é obrigatório.');
+      return;
+    }
+    if (!rejectingPlanId) return;
+    setRejectionError(null);
+    try {
+  const handleSubmitRejection = async () => {
+    if (!rejectionReason.trim()) {
+      setRejectionError('O motivo da rejeição é obrigatório.');
+      return;
+    }
+    if (!rejectingPlanId) return;
+    setRejectionError(null);
+    try {
+      await apiService.rejectPlan(rejectingPlanId, rejectionReason.trim());
+      handleCloseRejectionModal();
+    } catch (err: unknown) {
+      const apiErr = err as ApiError;
+      if (apiErr.status === 403) {
+        setRejectionError('Você não tem permissão para rejeitar este plano.');
+      } else {
+        setRejectionError('Não foi possível rejeitar o plano. Tente novamente.');
+      }
+    }
+  };
+
+  const handleApprovePlan = (planId: string) => {
+    apiService.approvePlan(planId).catch((err: unknown) => {
+      const apiErr = err as ApiError;
+      if (apiErr.status === 403) {
+        setRejectionError('Você não tem permissão para aprovar este plano.');
+        setRejectingPlanId(planId);
+        setRejectionModalOpen(true);
+      } else {
+        setRejectionError('Não foi possível aprovar o plano. Tente novamente.');
+        setRejectingPlanId(planId);
+        setRejectionModalOpen(true);
+      }
+    });
+  };
 
   const plansQuery = useQuery({
     queryKey: ['plans', id],
@@ -1045,7 +1292,21 @@ export function DemandDetail() {
 
               {/* Conteúdo da aba Plano */}
               {activeTab === 'plano' && (
-                <PlanoTab demand={demand} plans={plansQuery.data ?? []} isLoading={plansQuery.isLoading} error={plansQuery.error} />
+                <PlanoTab
+                  demand={demand}
+                  plans={plansQuery.data ?? []}
+                  isLoading={plansQuery.isLoading}
+                  error={plansQuery.error}
+                  rejectionModalOpen={rejectionModalOpen}
+                  rejectionReason={rejectionReason}
+                  rejectionError={rejectionError}
+                  rejectingPlanId={rejectingPlanId}
+                  onOpenRejectionModal={handleOpenRejectionModal}
+                  onCloseRejectionModal={handleCloseRejectionModal}
+                  onChangeRejectionReason={handleChangeRejectionReason}
+                  onSubmitRejection={handleSubmitRejection}
+                  onApprovePlan={handleApprovePlan}
+                />
               )}
 
               {/* Seção de Tarefas */}

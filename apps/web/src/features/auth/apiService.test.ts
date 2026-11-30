@@ -240,23 +240,29 @@ describe('apiService — Plano de Tarefas (generatePlan, getPlans, approvePlan, 
   });
 
   describe('rejectPlan', () => {
-    it('chama PATCH /plans/:planId/reject com Authorization: Bearer <token>', async () => {
+    it('chama PATCH /plans/:planId/reject com corpo { rejectionReason } e Authorization: Bearer <token>', async () => {
       const fetchMock = vi.mocked(globalThis.fetch);
 
-      await apiService.rejectPlan('plan-1');
+      await apiService.rejectPlan('plan-1', 'motivo-da-rejeicao');
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE_URL}/plans/plan-1/reject`);
       const init = fetchMock.mock.calls[0][1];
       expect(init?.method).toBe('PATCH');
       expect(authorizationDe(init)).toBe('Bearer token-plano-1');
+      expect((init?.headers as Headers | undefined)?.get('content-type')).toBe('application/json');
+      expect(JSON.parse(init?.body as string)).toEqual({
+        rejectionReason: 'motivo-da-rejeicao',
+      });
     });
 
-    it('lança ApiError quando a resposta não é ok', async () => {
+    it('lança ApiError quando o backend retorna 400 (ex.: motivo não enviado)', async () => {
       const fetchMock = vi.mocked(globalThis.fetch);
-      fetchMock.mockResolvedValue(new Response(null, { status: 400 }));
+      fetchMock.mockResolvedValue(
+        new Response(JSON.stringify({ message: 'rejectionReason é obrigatório' }), { status: 400 })
+      );
 
-      await expect(apiService.rejectPlan('plan-1')).rejects.toThrow(ApiError);
+      await expect(apiService.rejectPlan('plan-1', 'qualquer motivo')).rejects.toThrow(ApiError);
     });
   });
 });

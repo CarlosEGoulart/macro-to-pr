@@ -107,7 +107,7 @@
 
 ---
 
-### US05 — Aprovar ou rejeitar Plano de Tarefas · `Must Have` · `S` · Status: `🟡 Ready`
+### US05 — Aprovar ou rejeitar Plano de Tarefas · `Must Have` · `S` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** aprovar ou rejeitar um Plano de Tarefas gerado para minha Demanda, **para que** eu decida se o trabalho planejado pode seguir para execução.
 
