@@ -26,6 +26,7 @@ import { RolesGuard } from './common/guards/roles.guard.js';
 import { ProjectsModule } from './modules/projects/projects.module.js';
 import { DemandsModule } from './modules/demands/demands.module.js';
 import { NotionModule } from './modules/notion/notion.module.js';
+import { CreditsModule } from './modules/credits/credits.module.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { NotionModule } from './modules/notion/notion.module.js';
     ProjectsModule,
     DemandsModule,
     NotionModule,
+    CreditsModule,
   ],
   controllers: [AppController, AuthController],
   providers: [

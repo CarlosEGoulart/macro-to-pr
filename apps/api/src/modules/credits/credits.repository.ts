@@ -1,0 +1,29 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service.js';
+
+@Injectable()
+export class CreditsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findCreditPackageById(packageId: string) {
+    return this.prisma.creditPackage.findUnique({
+      where: { id: packageId },
+    });
+  }
+
+  async createCreditOrder(data: {
+    developerId: string;
+    packageId: string;
+    creditsAmount: number;
+    priceCents: number;
+  }) {
+    return this.prisma.creditOrder.create({
+      data: {
+        developerId: data.developerId,
+        packageId: data.packageId,
+        creditsAmount: data.creditsAmount,
+        priceCents: data.priceCents,
+      },
+    });
+  }
+}

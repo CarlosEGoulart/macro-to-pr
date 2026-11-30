@@ -27,7 +27,7 @@
   - Teste primeiro: passo técnico, não prova sozinho; destrava a Tarefa 2 (sem schema não há endpoint)
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`)
 
-- [ ] **Tarefa 2 — Endpoint POST /credit-orders cria pedido válido (CA1 + CA5)**
+- [x] **Tarefa 2 — Endpoint POST /credit-orders cria pedido válido (CA1 + CA5)**
   - Cobre: CA1 (pedido em `Aguardando pagamento`, créditos e preço copiados do pacote, saldo não alterado) e CA5 (pedido permanece aguardando, sem crédito, sem repetição automática de pagamento — garantido por design, sem webhook nesta issue)
   - Teste primeiro: teste de integração que posta um `packageId` válido, espera 201 com `status = Aguardando pagamento`, `creditsAmount` e `priceCents` iguais ao pacote, e confirma que nenhum `CreditMovement` foi criado (saldo inalterado). O teste falha antes de existir o endpoint.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.module.ts`, `credits.controller.ts`, `credits.service.ts`, `credits.repository.ts`, `dto/create-credit-order.dto.ts`, `dto/credit-order.response.dto.ts`

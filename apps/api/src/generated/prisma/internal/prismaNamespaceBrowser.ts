@@ -58,7 +58,9 @@ export const ModelName = {
   Developer: 'Developer',
   GitHubAccount: 'GitHubAccount',
   Repository: 'Repository',
-  Project: 'Project'
+  Project: 'Project',
+  CreditPackage: 'CreditPackage',
+  CreditOrder: 'CreditOrder'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -178,6 +180,33 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const CreditPackageScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  creditsAmount: 'creditsAmount',
+  priceCents: 'priceCents',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type CreditPackageScalarFieldEnum = (typeof CreditPackageScalarFieldEnum)[keyof typeof CreditPackageScalarFieldEnum]
+
+
+export const CreditOrderScalarFieldEnum = {
+  id: 'id',
+  developerId: 'developerId',
+  packageId: 'packageId',
+  creditsAmount: 'creditsAmount',
+  priceCents: 'priceCents',
+  status: 'status',
+  createdAt: 'createdAt',
+  paidAt: 'paidAt'
+} as const
+
+export type CreditOrderScalarFieldEnum = (typeof CreditOrderScalarFieldEnum)[keyof typeof CreditOrderScalarFieldEnum]
 
 
 export const SortOrder = {

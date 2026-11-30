@@ -199,6 +199,7 @@ export type DeveloperWhereInput = {
   githubAccountId?: Prisma.UuidNullableFilter<"Developer"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Developer"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
+  creditOrders?: Prisma.CreditOrderListRelationFilter
 }
 
 export type DeveloperOrderByWithRelationInput = {
@@ -210,6 +211,7 @@ export type DeveloperOrderByWithRelationInput = {
   githubAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   projects?: Prisma.ProjectOrderByRelationAggregateInput
+  creditOrders?: Prisma.CreditOrderOrderByRelationAggregateInput
 }
 
 export type DeveloperWhereUniqueInput = Prisma.AtLeast<{
@@ -224,6 +226,7 @@ export type DeveloperWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumRoleFilter<"Developer"> | $Enums.Role
   createdAt?: Prisma.DateTimeFilter<"Developer"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
+  creditOrders?: Prisma.CreditOrderListRelationFilter
 }, "id" | "email" | "githubAccountId">
 
 export type DeveloperOrderByWithAggregationInput = {
@@ -261,6 +264,7 @@ export type DeveloperCreateInput = {
   githubAccountId?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectCreateNestedManyWithoutDeveloperInput
+  creditOrders?: Prisma.CreditOrderCreateNestedManyWithoutDeveloperInput
 }
 
 export type DeveloperUncheckedCreateInput = {
@@ -272,6 +276,7 @@ export type DeveloperUncheckedCreateInput = {
   githubAccountId?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutDeveloperInput
+  creditOrders?: Prisma.CreditOrderUncheckedCreateNestedManyWithoutDeveloperInput
 }
 
 export type DeveloperUpdateInput = {
@@ -283,6 +288,7 @@ export type DeveloperUpdateInput = {
   githubAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUpdateManyWithoutDeveloperNestedInput
+  creditOrders?: Prisma.CreditOrderUpdateManyWithoutDeveloperNestedInput
 }
 
 export type DeveloperUncheckedUpdateInput = {
@@ -294,6 +300,7 @@ export type DeveloperUncheckedUpdateInput = {
   githubAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutDeveloperNestedInput
+  creditOrders?: Prisma.CreditOrderUncheckedUpdateManyWithoutDeveloperNestedInput
 }
 
 export type DeveloperCreateManyInput = {
@@ -379,6 +386,20 @@ export type DeveloperUpdateOneRequiredWithoutProjectsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DeveloperUpdateToOneWithWhereWithoutProjectsInput, Prisma.DeveloperUpdateWithoutProjectsInput>, Prisma.DeveloperUncheckedUpdateWithoutProjectsInput>
 }
 
+export type DeveloperCreateNestedOneWithoutCreditOrdersInput = {
+  create?: Prisma.XOR<Prisma.DeveloperCreateWithoutCreditOrdersInput, Prisma.DeveloperUncheckedCreateWithoutCreditOrdersInput>
+  connectOrCreate?: Prisma.DeveloperCreateOrConnectWithoutCreditOrdersInput
+  connect?: Prisma.DeveloperWhereUniqueInput
+}
+
+export type DeveloperUpdateOneRequiredWithoutCreditOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.DeveloperCreateWithoutCreditOrdersInput, Prisma.DeveloperUncheckedCreateWithoutCreditOrdersInput>
+  connectOrCreate?: Prisma.DeveloperCreateOrConnectWithoutCreditOrdersInput
+  upsert?: Prisma.DeveloperUpsertWithoutCreditOrdersInput
+  connect?: Prisma.DeveloperWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeveloperUpdateToOneWithWhereWithoutCreditOrdersInput, Prisma.DeveloperUpdateWithoutCreditOrdersInput>, Prisma.DeveloperUncheckedUpdateWithoutCreditOrdersInput>
+}
+
 export type DeveloperCreateWithoutProjectsInput = {
   id?: string
   email: string
@@ -387,6 +408,7 @@ export type DeveloperCreateWithoutProjectsInput = {
   role?: $Enums.Role
   githubAccountId?: string | null
   createdAt?: Date | string
+  creditOrders?: Prisma.CreditOrderCreateNestedManyWithoutDeveloperInput
 }
 
 export type DeveloperUncheckedCreateWithoutProjectsInput = {
@@ -397,6 +419,7 @@ export type DeveloperUncheckedCreateWithoutProjectsInput = {
   role?: $Enums.Role
   githubAccountId?: string | null
   createdAt?: Date | string
+  creditOrders?: Prisma.CreditOrderUncheckedCreateNestedManyWithoutDeveloperInput
 }
 
 export type DeveloperCreateOrConnectWithoutProjectsInput = {
@@ -423,6 +446,7 @@ export type DeveloperUpdateWithoutProjectsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   githubAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creditOrders?: Prisma.CreditOrderUpdateManyWithoutDeveloperNestedInput
 }
 
 export type DeveloperUncheckedUpdateWithoutProjectsInput = {
@@ -433,6 +457,67 @@ export type DeveloperUncheckedUpdateWithoutProjectsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   githubAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creditOrders?: Prisma.CreditOrderUncheckedUpdateManyWithoutDeveloperNestedInput
+}
+
+export type DeveloperCreateWithoutCreditOrdersInput = {
+  id?: string
+  email: string
+  name: string
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  githubAccountId?: string | null
+  createdAt?: Date | string
+  projects?: Prisma.ProjectCreateNestedManyWithoutDeveloperInput
+}
+
+export type DeveloperUncheckedCreateWithoutCreditOrdersInput = {
+  id?: string
+  email: string
+  name: string
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  githubAccountId?: string | null
+  createdAt?: Date | string
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutDeveloperInput
+}
+
+export type DeveloperCreateOrConnectWithoutCreditOrdersInput = {
+  where: Prisma.DeveloperWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeveloperCreateWithoutCreditOrdersInput, Prisma.DeveloperUncheckedCreateWithoutCreditOrdersInput>
+}
+
+export type DeveloperUpsertWithoutCreditOrdersInput = {
+  update: Prisma.XOR<Prisma.DeveloperUpdateWithoutCreditOrdersInput, Prisma.DeveloperUncheckedUpdateWithoutCreditOrdersInput>
+  create: Prisma.XOR<Prisma.DeveloperCreateWithoutCreditOrdersInput, Prisma.DeveloperUncheckedCreateWithoutCreditOrdersInput>
+  where?: Prisma.DeveloperWhereInput
+}
+
+export type DeveloperUpdateToOneWithWhereWithoutCreditOrdersInput = {
+  where?: Prisma.DeveloperWhereInput
+  data: Prisma.XOR<Prisma.DeveloperUpdateWithoutCreditOrdersInput, Prisma.DeveloperUncheckedUpdateWithoutCreditOrdersInput>
+}
+
+export type DeveloperUpdateWithoutCreditOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  githubAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUpdateManyWithoutDeveloperNestedInput
+}
+
+export type DeveloperUncheckedUpdateWithoutCreditOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  githubAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutDeveloperNestedInput
 }
 
 
@@ -442,10 +527,12 @@ export type DeveloperUncheckedUpdateWithoutProjectsInput = {
 
 export type DeveloperCountOutputType = {
   projects: number
+  creditOrders: number
 }
 
 export type DeveloperCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   projects?: boolean | DeveloperCountOutputTypeCountProjectsArgs
+  creditOrders?: boolean | DeveloperCountOutputTypeCountCreditOrdersArgs
 }
 
 /**
@@ -465,6 +552,13 @@ export type DeveloperCountOutputTypeCountProjectsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.ProjectWhereInput
 }
 
+/**
+ * DeveloperCountOutputType without action
+ */
+export type DeveloperCountOutputTypeCountCreditOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CreditOrderWhereInput
+}
+
 
 export type DeveloperSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -475,6 +569,7 @@ export type DeveloperSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   githubAccountId?: boolean
   createdAt?: boolean
   projects?: boolean | Prisma.Developer$projectsArgs<ExtArgs>
+  creditOrders?: boolean | Prisma.Developer$creditOrdersArgs<ExtArgs>
   _count?: boolean | Prisma.DeveloperCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["developer"]>
 
@@ -511,6 +606,7 @@ export type DeveloperSelectScalar = {
 export type DeveloperOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "avatarUrl" | "role" | "githubAccountId" | "createdAt", ExtArgs["result"]["developer"]>
 export type DeveloperInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   projects?: boolean | Prisma.Developer$projectsArgs<ExtArgs>
+  creditOrders?: boolean | Prisma.Developer$creditOrdersArgs<ExtArgs>
   _count?: boolean | Prisma.DeveloperCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DeveloperIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -520,6 +616,7 @@ export type $DeveloperPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "Developer"
   objects: {
     projects: Prisma.$ProjectPayload<ExtArgs>[]
+    creditOrders: Prisma.$CreditOrderPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -924,6 +1021,7 @@ readonly fields: DeveloperFieldRefs;
 export interface Prisma__DeveloperClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   projects<T extends Prisma.Developer$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Developer$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  creditOrders<T extends Prisma.Developer$creditOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Developer$creditOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1374,6 +1472,30 @@ export type Developer$projectsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ProjectScalarFieldEnum | Prisma.ProjectScalarFieldEnum[]
+}
+
+/**
+ * Developer.creditOrders
+ */
+export type Developer$creditOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CreditOrder
+   */
+  select?: Prisma.CreditOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CreditOrder
+   */
+  omit?: Prisma.CreditOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CreditOrderInclude<ExtArgs> | null
+  where?: Prisma.CreditOrderWhereInput
+  orderBy?: Prisma.CreditOrderOrderByWithRelationInput | Prisma.CreditOrderOrderByWithRelationInput[]
+  cursor?: Prisma.CreditOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CreditOrderScalarFieldEnum | Prisma.CreditOrderScalarFieldEnum[]
 }
 
 /**
