@@ -37,7 +37,7 @@
   - Teste primeiro: teste unitário do serviço que espera exceção (400/NotFound) quando `packageId` não existe ou `active = false`. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.ts` (+ spec)
 
-- [ ] **Tarefa 4 — Bloqueia segundo pedido `Aguardando pagamento` para mesmo desenvolvedor e pacote (decisão de borda)**
+- [x] **Tarefa 4 — Bloqueia segundo pedido `Aguardando pagamento` para mesmo desenvolvedor e pacote (decisão de borda)**
   - Cobre: regra de borda aceita pelo usuário (complementa CA1)
   - Teste primeiro: teste que espera erro quando já existe um `CreditOrder` em `Aguardando pagamento` para aquele `developerId` + `packageId`. Falha antes da validação existir.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.ts` (+ spec)
