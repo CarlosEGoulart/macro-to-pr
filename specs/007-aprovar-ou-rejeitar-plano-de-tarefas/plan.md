@@ -35,7 +35,7 @@
   - Teste primeiro: teste de componente — o botão "Rejeitar Plano" só aparece quando o plano está em status `Generated`; clicar no botão "Rejeitar Plano" abre modal com campo de texto obrigatório para o motivo; enviar motivo vazio exibe erro de validação e não chama `rejectPlan`; enviar motivo válido chama `rejectPlan(planId, motivo)` e o plano vira `Rejected` com o motivo; botão "Aprovar Plano" chama `approvePlan(planId)` sem motivo; quando não há plano, aparece botão "Gerar primeiro plano" chamando `generatePlan(demandId)`; quando a Demanda está em `AwaitingNewPlan`, aparece botão "Gerar novo plano" chamando `generatePlan(demandId)`
   - Arquivos previstos: `apps/web/src/features/demands/DemandDetail.tsx`, `apps/web/src/features/demands/DemandDetail.test.tsx`
 
-- [ ] **Tarefa 3 — Verificar e complementar testes e2e para aprovar/rejeitar plano**
+- [x] **Tarefa 3 — Verificar e complementar testes e2e para aprovar/rejeitar plano**
   - Cobre: CA1 (aprovar), CA2 (rejeitar com motivo), CA3 (não iniciar execução após aprovar), CA4 (isolação de dados)
   - Teste primeiro: e2e `PATCH /plans/:id/approve` — 200 com plano `Approved`, Demanda → `PlanApproved`, tarefas → `Eligible`; sem token → 401; plano inexistente → 404; outro desenvolvedor → 403; plano já aprovado → 400
   - Teste primeiro: e2e `PATCH /plans/:id/reject` — 200 com plano `Rejected` com `rejectionReason` persistido no objeto retornado, `Demand` muda para `AwaitingNewPlan`; sem motivo → 400 (RN02); sem token → 401; plano inexistente → 404; outro desenvolvedor → 403; plano já rejeitado → 400 (não pode rejeitar duas vezes)
