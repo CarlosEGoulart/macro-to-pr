@@ -1066,11 +1066,19 @@ export function DemandDetail() {
     if (!rejectingPlanId) return;
     setRejectionError(null);
     try {
+  const handleSubmitRejection = async () => {
+    if (!rejectionReason.trim()) {
+      setRejectionError('O motivo da rejeição é obrigatório.');
+      return;
+    }
+    if (!rejectingPlanId) return;
+    setRejectionError(null);
+    try {
       await apiService.rejectPlan(rejectingPlanId, rejectionReason.trim());
       handleCloseRejectionModal();
     } catch (err: unknown) {
-      const err = err as ApiError;
-      if (err.status === 403) {
+      const apiErr = err as ApiError;
+      if (apiErr.status === 403) {
         setRejectionError('Você não tem permissão para rejeitar este plano.');
       } else {
         setRejectionError('Não foi possível rejeitar o plano. Tente novamente.');
@@ -1079,8 +1087,17 @@ export function DemandDetail() {
   };
 
   const handleApprovePlan = (planId: string) => {
-    apiService.approvePlan(planId).catch(() => {
-      setRejectionError('Você não tem permissão para aprovar este plano.');
+    apiService.approvePlan(planId).catch((err: unknown) => {
+      const apiErr = err as ApiError;
+      if (apiErr.status === 403) {
+        setRejectionError('Você não tem permissão para aprovar este plano.');
+        setRejectingPlanId(planId);
+        setRejectionModalOpen(true);
+      } else {
+        setRejectionError('Não foi possível aprovar o plano. Tente novamente.');
+        setRejectingPlanId(planId);
+        setRejectionModalOpen(true);
+      }
     });
   };
 
