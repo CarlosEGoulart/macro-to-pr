@@ -32,7 +32,7 @@
   - Teste primeiro: teste de integração que posta um `packageId` válido, espera 201 com `status = Aguardando pagamento`, `creditsAmount` e `priceCents` iguais ao pacote, e confirma que nenhum `CreditMovement` foi criado (saldo inalterado). O teste falha antes de existir o endpoint.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.module.ts`, `credits.controller.ts`, `credits.service.ts`, `credits.repository.ts`, `dto/create-credit-order.dto.ts`, `dto/credit-order.response.dto.ts`
 
-- [ ] **Tarefa 3 — Pacote inexistente ou inativo impede a criação (CA2)**
+- [x] **Tarefa 3 — Pacote inexistente ou inativo impede a criação (CA2)**
   - Cobre: CA2
   - Teste primeiro: teste unitário do serviço que espera exceção (400/NotFound) quando `packageId` não existe ou `active = false`. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.ts` (+ spec)

@@ -1,6 +1,7 @@
 import {
   Injectable,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { CreditsRepository } from './credits.repository.js';
 
@@ -10,13 +11,19 @@ export class CreditsService {
 
   async createCreditOrder(developerId: string, packageId: string) {
     // Validação básica: o Pacote de créditos deve existir.
-    // (Validação completa de CA2 — pacote inativo — fica para a Tarefa 3.)
     const creditPackage = await this.creditsRepository.findCreditPackageById(
       packageId,
     );
     if (!creditPackage) {
       throw new NotFoundException(
         'Pacote de créditos não encontrado.',
+      );
+    }
+
+    // CA2: pacote inativo impede a criação do pedido.
+    if (!creditPackage.active) {
+      throw new BadRequestException(
+        'Pacote de créditos inativo. Escolha um pacote ativo.',
       );
     }
 
