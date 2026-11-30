@@ -1,7 +1,9 @@
 import {
   Controller,
+  Get,
   Post,
   Body,
+  Param,
   UseGuards,
   HttpCode,
   HttpStatus,
@@ -35,5 +37,19 @@ export class CreditsController {
       developerId,
       createCreditOrderDto.packageId,
     );
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Busca um Pedido de créditos pelo ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pedido de créditos encontrado.',
+    type: CreditOrderResponseDto,
+  })
+  async findOne(
+    @Param('id') id: string,
+    @CurrentUser() developerId: string,
+  ): Promise<CreditOrderResponseDto> {
+    return this.creditsService.getCreditOrder(id, developerId);
   }
 }

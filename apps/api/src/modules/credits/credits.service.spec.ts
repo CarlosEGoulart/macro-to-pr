@@ -5,11 +5,14 @@ import { CreditsRepository } from './credits.repository.js';
 const mockFindCreditPackageById = vi.fn();
 const mockFindCreditOrderByDeveloperAndPackage = vi.fn();
 const mockCreateCreditOrder = vi.fn();
+const mockFindCreditOrderById = vi.fn();
 
 const mockCreditsRepository = {
   findCreditPackageById: mockFindCreditPackageById,
-  findCreditOrderByDeveloperAndPackage: mockFindCreditOrderByDeveloperAndPackage,
+  findCreditOrderByDeveloperAndPackage:
+    mockFindCreditOrderByDeveloperAndPackage,
   createCreditOrder: mockCreateCreditOrder,
+  findCreditOrderById: mockFindCreditOrderById,
 } as unknown as CreditsRepository;
 
 describe('CreditsService', () => {
@@ -131,6 +134,58 @@ describe('CreditsService', () => {
         creditsAmount: 100,
         priceCents: 4990,
       });
+    });
+  });
+
+  describe('getCreditOrder', () => {
+    const developerId = 'dev-1';
+    const packageId = 'pkg-1';
+    const orderId = 'order-1';
+
+    it('deve lançar NotFoundException quando o pedido pertence a outro desenvolvedor (isolamento CA4)', async () => {
+      const outroDeveloperId = 'dev-2';
+      mockFindCreditOrderById.mockResolvedValue(null);
+
+      await expect(
+        service.getCreditOrder(orderId, outroDeveloperId),
+      ).rejects.toThrow(NotFoundException);
+
+      await expect(
+        service.getCreditOrder(orderId, outroDeveloperId),
+      ).rejects.toThrow(
+        'Pedido de créditos não encontrado ou você não tem permissão para acessá-lo.',
+      );
+
+      expect(mockFindCreditOrderById).toHaveBeenCalledWith(
+        orderId,
+        outroDeveloperId,
+      );
+    });
+
+    it('deve retornar o pedido quando ele pertence ao desenvolvedor autenticado', async () => {
+      mockFindCreditOrderById.mockResolvedValue({
+        id: orderId,
+        developerId,
+        packageId,
+        creditsAmount: 100,
+        priceCents: 4990,
+        status: 'AwaitingPayment',
+      });
+
+      const result = await service.getCreditOrder(orderId, developerId);
+
+      expect(result).toEqual({
+        id: orderId,
+        developerId,
+        packageId,
+        creditsAmount: 100,
+        priceCents: 4990,
+        status: 'AwaitingPayment',
+      });
+      expect(mockFindCreditOrderById).toHaveBeenCalledWith(
+        orderId,
+        developerId,
+      );
     });
   });
 });

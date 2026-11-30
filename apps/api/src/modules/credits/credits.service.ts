@@ -11,13 +11,10 @@ export class CreditsService {
 
   async createCreditOrder(developerId: string, packageId: string) {
     // Validação básica: o Pacote de créditos deve existir.
-    const creditPackage = await this.creditsRepository.findCreditPackageById(
-      packageId,
-    );
+    const creditPackage =
+      await this.creditsRepository.findCreditPackageById(packageId);
     if (!creditPackage) {
-      throw new NotFoundException(
-        'Pacote de créditos não encontrado.',
-      );
+      throw new NotFoundException('Pacote de créditos não encontrado.');
     }
 
     // CA2: pacote inativo impede a criação do pedido.
@@ -50,5 +47,21 @@ export class CreditsService {
       creditsAmount: creditPackage.creditsAmount,
       priceCents: creditPackage.priceCents,
     });
+  }
+
+  async getCreditOrder(id: string, developerId: string) {
+    // Isolamento de dados (CA4): só enxerga o pedido se ele pertencer ao
+    // desenvolvedor autenticado. O filtro por developerId é feito no repositório,
+    // então um pedido de outro desenvolvedor resulta em null.
+    const creditOrder = await this.creditsRepository.findCreditOrderById(
+      id,
+      developerId,
+    );
+    if (!creditOrder) {
+      throw new NotFoundException(
+        'Pedido de créditos não encontrado ou você não tem permissão para acessá-lo.',
+      );
+    }
+    return creditOrder;
   }
 }

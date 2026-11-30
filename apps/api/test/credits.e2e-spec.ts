@@ -24,7 +24,10 @@ describe('Credits (e2e) - POST /credit-orders', () => {
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule, JwtModule.register({ secret: process.env.JWT_SECRET })],
+      imports: [
+        AppModule,
+        JwtModule.register({ secret: process.env.JWT_SECRET }),
+      ],
     }).compile();
 
     app = moduleFixture.createNestApplication();
@@ -138,6 +141,57 @@ describe('Credits (e2e) - POST /credit-orders', () => {
     expect(orderInDb!.priceCents).toBe(4990);
     // Não há pagamento repetido automaticamente: o pedido permanece aguardando
     expect(orderInDb!.paidAt).toBeNull();
+  });
+
+  it('deve retornar 404 ao tentar acessar um Pedido de outro desenvolvedor (CA4)', async () => {
+    // Pacote próprio para evitar conflito com a regra de borda (um pedido
+    // "Aguardando pagamento" por desenvolvedor + pacote, já criado no teste CA1).
+    const pacote = await prisma.creditPackage.create({
+      data: {
+        name: 'Pacote Isolamento CA4',
+        creditsAmount: 50,
+        priceCents: 2990,
+        active: true,
+        sortOrder: 99,
+      },
+    });
+
+    // Outro desenvolvedor, com conta GitHub própria (githubAccountId é único)
+    const outroGitHubAccountId = '00000000-0000-0000-0000-000000000401';
+    await prisma.gitHubAccount.create({
+      data: {
+        id: outroGitHubAccountId,
+        githubUserId: 'gh-e2e-credit-user-2',
+        githubLogin: 'e2ecredit2',
+        accessToken: 'ghp_e2e_credit_token2',
+        scopes: 'repo user:email',
+      },
+    });
+    const outroDeveloper = await prisma.developer.create({
+      data: {
+        email: 'dev-other@test.com',
+        name: 'Dev Outro Teste',
+        githubAccountId: outroGitHubAccountId,
+      },
+    });
+    const outroAccessToken = await jwtService.signAsync({
+      userId: outroDeveloper.id,
+      email: outroDeveloper.email,
+    });
+
+    // Cria um Pedido como o desenvolvedor autenticado (developerId do token)
+    const createResponse = await request(app.getHttpServer())
+      .post('/credit-orders')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ packageId: pacote.id })
+      .expect(201);
+    const orderId = (createResponse.body.data ?? createResponse.body).id;
+
+    // O outro desenvolvedor tenta acessar o mesmo Pedido -> deve ser impedido
+    await request(app.getHttpServer())
+      .get(`/credit-orders/${orderId}`)
+      .set('Authorization', `Bearer ${outroAccessToken}`)
+      .expect(404);
   });
 
   it('deve retornar 401 quando POST /credit-orders é chamado sem token', async () => {

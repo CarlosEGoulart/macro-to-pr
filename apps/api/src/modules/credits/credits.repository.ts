@@ -24,6 +24,12 @@ export class CreditsRepository {
     });
   }
 
+  async findCreditOrderById(id: string, developerId: string) {
+    return this.prisma.creditOrder.findUnique({
+      where: { id, developerId },
+    });
+  }
+
   async createCreditOrder(data: {
     developerId: string;
     packageId: string;

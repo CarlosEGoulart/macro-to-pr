@@ -42,7 +42,7 @@
   - Teste primeiro: teste que espera erro quando já existe um `CreditOrder` em `Aguardando pagamento` para aquele `developerId` + `packageId`. Falha antes da validação existir.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.ts` (+ spec)
 
-- [ ] **Tarefa 5 — Isolamento de dados: pedido só para o dono (CA4)**
+- [x] **Tarefa 5 — Isolamento de dados: pedido só para o dono (CA4)**
   - Cobre: CA4
   - Teste primeiro: teste que espera 403/404 ao tentar criar ou acessar um pedido vinculado a outro desenvolvedor. Falha antes do filtro de propriedade existir.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.ts`, `credits.controller.ts` (+ specs)
