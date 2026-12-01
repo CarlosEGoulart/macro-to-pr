@@ -207,6 +207,11 @@ describe('Credits (e2e) - POST /credit-orders', () => {
     let pacoteInativo: { id: string };
 
     beforeAll(async () => {
+      // Isola o teste: remove qualquer pacote criado por describes anteriores
+      // (ex.: o 'Pacote Starter' do beforeAll externo) para garantir que apenas
+      // os pacotes criados aqui participem da listagem.
+      await prisma.creditPackage.deleteMany({});
+
       pacoteAtivo1 = await prisma.creditPackage.create({
         data: {
           name: 'Pacote Ativo 1',
