@@ -52,7 +52,7 @@
   - Teste primeiro: teste que consulta o saldo do desenvolvedor antes e depois de criar o pedido e confirma que não houve alteração (sem `CreditMovement` de entrada). Falha se houver movimento inesperado.
   - Arquivos previstos: `apps/api/src/modules/credits/credits.service.spec.ts` (ou e2e)
 
-- [ ] **Tarefa 7 — Frontend: apiService + tela de listar pacotes e confirmar compra**
+- [x] **Tarefa 7 — Frontend: apiService + tela de listar pacotes e confirmar compra**
   - Cobre: CA1 (fluxo ponta a ponta da escolha do pacote até a criação do pedido)
   - Teste primeiro: teste de componente/integração do front que simula escolha de pacote ativo e confirmação, esperando a chamada `POST /credit-orders` e o estado `Aguardando pagamento`. Falha antes do endpoint/frontend existirem.
   - Arquivos previstos: `apps/web/src/features/credits/apiService.ts` (ou reutilizar shared), `apps/web/src/features/credits/` (tela de compra), `apps/web/src/features/credits/*.test.tsx`
