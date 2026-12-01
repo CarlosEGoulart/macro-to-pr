@@ -195,7 +195,7 @@
 
 ---
 
-### US11 — Criar Pedido de Créditos · `Must Have` · `S` · Status: `🟡 Ready`
+### US11 — Criar Pedido de Créditos · `Must Have` · `S` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** criar um Pedido de créditos escolhendo um pacote disponível, **para que** eu possa iniciar a compra de créditos de execução.
 

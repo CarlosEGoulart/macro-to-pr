@@ -8,6 +8,6 @@
 | #26 | `026-entrar-jwt-roles/spec.md` | `implementada` | — |
 | #6 | `006-gerar-plano-de-tarefas/spec.md` | `implementada` | US04 — Gerar Plano de Tarefas |
 | #7 | `007-aprovar-ou-rejeitar-plano-de-tarefas/spec.md` | `implementada` | US05 — Aprovar ou rejeitar Plano de Tarefas |
-| #13 | `013-criar-pedido-de-creditos/spec.md` | `rascunho` | US11 — Criar Pedido de Créditos |
+| #13 | `013-criar-pedido-de-creditos/spec.md` | `implementada` | US11 — Criar Pedido de Créditos |
 
 Estados: `rascunho` · `aprovada` · `implementada` · `bloqueada`
