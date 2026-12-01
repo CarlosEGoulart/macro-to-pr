@@ -49,6 +49,10 @@ export class CreditsService {
     });
   }
 
+  async listCreditPackages() {
+    return this.creditsRepository.findActiveCreditPackages();
+  }
+
   async getCreditOrder(id: string, developerId: string) {
     // Isolamento de dados (CA4): só enxerga o pedido se ele pertencer ao
     // desenvolvedor autenticado. O filtro por developerId é feito no repositório,

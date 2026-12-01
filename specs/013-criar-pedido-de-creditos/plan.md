@@ -57,6 +57,11 @@
   - Teste primeiro: teste de componente/integração do front que simula escolha de pacote ativo e confirmação, esperando a chamada `POST /credit-orders` e o estado `Aguardando pagamento`. Falha antes do endpoint/frontend existirem.
   - Arquivos previstos: `apps/web/src/features/credits/apiService.ts` (ou reutilizar shared), `apps/web/src/features/credits/` (tela de compra), `apps/web/src/features/credits/*.test.tsx`
 
+- [x] **Tarefa 8 — Endpoint GET /credit-packages lista pacotes ativos (pendência P1 da auditoria final)**
+  - Cobre: requisito de US11 "escolher um pacote disponível" — backend que o frontend `listCreditPackages()` depende
+  - Teste primeiro: teste de integração que chama `GET /credit-packages`, espera 200 com lista de pacotes ativos (`active = true`), `creditsAmount`, `priceCents`, `sortOrder`, e confirma que pacotes inativos não aparecem. Falha antes do endpoint existir.
+  - Arquivos previstos: `apps/api/src/modules/credits/credits.controller.ts` (nova rota `GET /credit-packages`), `credits.service.ts` (`listCreditPackages`), `credits.repository.ts` (`findActiveCreditPackages`), `dto/credit-package.response.dto.ts`, `test/credits.e2e-spec.ts` (+ casos de `GET /credit-packages`)
+
 ## Critérios sem tarefa
 
 <!-- Precisa ficar vazio. Se sobrou critério aqui, falta tarefa. -->

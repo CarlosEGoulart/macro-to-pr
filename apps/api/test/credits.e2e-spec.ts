@@ -200,4 +200,96 @@ describe('Credits (e2e) - POST /credit-orders', () => {
       .send({ packageId })
       .expect(401);
   });
+
+  describe('GET /credit-packages', () => {
+    let pacoteAtivo1: { id: string };
+    let pacoteAtivo2: { id: string };
+    let pacoteInativo: { id: string };
+
+    beforeAll(async () => {
+      pacoteAtivo1 = await prisma.creditPackage.create({
+        data: {
+          name: 'Pacote Ativo 1',
+          creditsAmount: 100,
+          priceCents: 4990,
+          active: true,
+          sortOrder: 2,
+        },
+      });
+      pacoteAtivo2 = await prisma.creditPackage.create({
+        data: {
+          name: 'Pacote Ativo 2',
+          creditsAmount: 200,
+          priceCents: 9990,
+          active: true,
+          sortOrder: 1,
+        },
+      });
+      pacoteInativo = await prisma.creditPackage.create({
+        data: {
+          name: 'Pacote Inativo',
+          creditsAmount: 50,
+          priceCents: 2990,
+          active: false,
+          sortOrder: 3,
+        },
+      });
+    });
+
+    afterAll(async () => {
+      await prisma.creditPackage.delete({
+        where: { id: pacoteAtivo1.id },
+      });
+      await prisma.creditPackage.delete({
+        where: { id: pacoteAtivo2.id },
+      });
+      await prisma.creditPackage.delete({
+        where: { id: pacoteInativo.id },
+      });
+    });
+
+    it('deve listar apenas pacotes ativos, ordenados por sortOrder asc, com creditsAmount, priceCents, active e sortOrder', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/credit-packages')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200);
+
+      const body = response.body as {
+        data: Array<{
+          id: string;
+          name: string;
+          creditsAmount: number;
+          priceCents: number;
+          active: boolean;
+          sortOrder: number;
+        }>;
+      };
+
+      expect(body.data).toBeDefined();
+      expect(Array.isArray(body.data)).toBe(true);
+      expect(body.data).toHaveLength(2);
+
+      // Ordenados por sortOrder asc: Pacote Ativo 2 (sortOrder 1) antes de Pacote Ativo 1 (sortOrder 2)
+      expect(body.data[0].id).toBe(pacoteAtivo2.id);
+      expect(body.data[0].sortOrder).toBe(1);
+      expect(body.data[0].creditsAmount).toBe(200);
+      expect(body.data[0].priceCents).toBe(9990);
+      expect(body.data[0].active).toBe(true);
+
+      expect(body.data[1].id).toBe(pacoteAtivo1.id);
+      expect(body.data[1].sortOrder).toBe(2);
+      expect(body.data[1].creditsAmount).toBe(100);
+      expect(body.data[1].priceCents).toBe(4990);
+      expect(body.data[1].active).toBe(true);
+
+      // Pacote inativo não aparece na listagem
+      expect(body.data.some((p) => p.id === pacoteInativo.id)).toBe(false);
+    });
+
+    it('deve retornar 401 quando GET /credit-packages é chamado sem token', async () => {
+      await request(app.getHttpServer())
+        .get('/credit-packages')
+        .expect(401);
+    });
+  });
 });

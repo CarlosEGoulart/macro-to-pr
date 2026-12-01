@@ -45,4 +45,11 @@ export class CreditsRepository {
       },
     });
   }
+
+  async findActiveCreditPackages() {
+    return this.prisma.creditPackage.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: 'asc' },
+    });
+  }
 }
