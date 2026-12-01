@@ -121,6 +121,7 @@ model Developer {
   githubAccountId   String?  @unique @db.Uuid
   createdAt         DateTime      @default(now())
   projects          Project[]
+  creditOrders      CreditOrder[]
 }
 
 model GitHubAccount {
@@ -157,4 +158,34 @@ model Project {
   developer         Developer @relation(fields: [developerId], references: [id])
   repository        Repository @relation(fields: [repositoryId], references: [id])
   demands           Demand[]
+}
+
+enum CreditOrderStatus {
+  AwaitingPayment
+  Paid
+  NotPaid
+}
+
+model CreditPackage {
+  id            String        @id @default(uuid()) @db.Uuid
+  name          String
+  creditsAmount Int
+  priceCents    Int
+  active        Boolean       @default(true)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  creditOrders  CreditOrder[]
+}
+
+model CreditOrder {
+  id             String           @id @default(uuid()) @db.Uuid
+  developerId    String           @db.Uuid
+  packageId      String           @db.Uuid
+  creditsAmount  Int
+  priceCents     Int
+  status         CreditOrderStatus @default(AwaitingPayment)
+  createdAt      DateTime         @default(now())
+  paidAt         DateTime?
+  developer      Developer        @relation(fields: [developerId], references: [id])
+  package        CreditPackage    @relation(fields: [packageId], references: [id])
 }

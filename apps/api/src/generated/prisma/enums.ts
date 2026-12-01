@@ -68,3 +68,12 @@ export const TaskStatus = {
 } as const
 
 export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
+
+
+export const CreditOrderStatus = {
+  AwaitingPayment: 'AwaitingPayment',
+  Paid: 'Paid',
+  NotPaid: 'NotPaid'
+} as const
+
+export type CreditOrderStatus = (typeof CreditOrderStatus)[keyof typeof CreditOrderStatus]

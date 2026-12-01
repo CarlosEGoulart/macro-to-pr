@@ -331,6 +331,23 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumCreditOrderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CreditOrderStatus | Prisma.EnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCreditOrderStatusFilter<$PrismaModel> | $Enums.CreditOrderStatus
+}
+
+export type EnumCreditOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CreditOrderStatus | Prisma.EnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCreditOrderStatusWithAggregatesFilter<$PrismaModel> | $Enums.CreditOrderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCreditOrderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCreditOrderStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -655,6 +672,23 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBoolFilter<$PrismaModel>
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumCreditOrderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CreditOrderStatus | Prisma.EnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCreditOrderStatusFilter<$PrismaModel> | $Enums.CreditOrderStatus
+}
+
+export type NestedEnumCreditOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CreditOrderStatus | Prisma.EnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CreditOrderStatus[] | Prisma.ListEnumCreditOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCreditOrderStatusWithAggregatesFilter<$PrismaModel> | $Enums.CreditOrderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCreditOrderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCreditOrderStatusFilter<$PrismaModel>
 }
 
 

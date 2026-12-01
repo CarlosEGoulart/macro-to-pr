@@ -81,3 +81,13 @@ export type Repository = Prisma.RepositoryModel
  * 
  */
 export type Project = Prisma.ProjectModel
+/**
+ * Model CreditPackage
+ * 
+ */
+export type CreditPackage = Prisma.CreditPackageModel
+/**
+ * Model CreditOrder
+ * 
+ */
+export type CreditOrder = Prisma.CreditOrderModel

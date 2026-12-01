@@ -404,7 +404,9 @@ export const ModelName = {
   Developer: 'Developer',
   GitHubAccount: 'GitHubAccount',
   Repository: 'Repository',
-  Project: 'Project'
+  Project: 'Project',
+  CreditPackage: 'CreditPackage',
+  CreditOrder: 'CreditOrder'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "demand" | "taskPlan" | "task" | "taskDependency" | "developer" | "gitHubAccount" | "repository" | "project"
+    modelProps: "demand" | "taskPlan" | "task" | "taskDependency" | "developer" | "gitHubAccount" | "repository" | "project" | "creditPackage" | "creditOrder"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1018,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CreditPackage: {
+      payload: Prisma.$CreditPackagePayload<ExtArgs>
+      fields: Prisma.CreditPackageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CreditPackageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CreditPackageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>
+        }
+        findFirst: {
+          args: Prisma.CreditPackageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CreditPackageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>
+        }
+        findMany: {
+          args: Prisma.CreditPackageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>[]
+        }
+        create: {
+          args: Prisma.CreditPackageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>
+        }
+        createMany: {
+          args: Prisma.CreditPackageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CreditPackageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>[]
+        }
+        delete: {
+          args: Prisma.CreditPackageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>
+        }
+        update: {
+          args: Prisma.CreditPackageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>
+        }
+        deleteMany: {
+          args: Prisma.CreditPackageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CreditPackageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditPackageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>[]
+        }
+        upsert: {
+          args: Prisma.CreditPackageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditPackagePayload>
+        }
+        aggregate: {
+          args: Prisma.CreditPackageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCreditPackage>
+        }
+        groupBy: {
+          args: Prisma.CreditPackageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditPackageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CreditPackageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditPackageCountAggregateOutputType> | number
+        }
+      }
+    }
+    CreditOrder: {
+      payload: Prisma.$CreditOrderPayload<ExtArgs>
+      fields: Prisma.CreditOrderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CreditOrderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CreditOrderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>
+        }
+        findFirst: {
+          args: Prisma.CreditOrderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CreditOrderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>
+        }
+        findMany: {
+          args: Prisma.CreditOrderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>[]
+        }
+        create: {
+          args: Prisma.CreditOrderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>
+        }
+        createMany: {
+          args: Prisma.CreditOrderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CreditOrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>[]
+        }
+        delete: {
+          args: Prisma.CreditOrderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>
+        }
+        update: {
+          args: Prisma.CreditOrderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>
+        }
+        deleteMany: {
+          args: Prisma.CreditOrderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CreditOrderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditOrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>[]
+        }
+        upsert: {
+          args: Prisma.CreditOrderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditOrderPayload>
+        }
+        aggregate: {
+          args: Prisma.CreditOrderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCreditOrder>
+        }
+        groupBy: {
+          args: Prisma.CreditOrderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditOrderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CreditOrderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditOrderCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1156,6 +1306,33 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const CreditPackageScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  creditsAmount: 'creditsAmount',
+  priceCents: 'priceCents',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type CreditPackageScalarFieldEnum = (typeof CreditPackageScalarFieldEnum)[keyof typeof CreditPackageScalarFieldEnum]
+
+
+export const CreditOrderScalarFieldEnum = {
+  id: 'id',
+  developerId: 'developerId',
+  packageId: 'packageId',
+  creditsAmount: 'creditsAmount',
+  priceCents: 'priceCents',
+  status: 'status',
+  createdAt: 'createdAt',
+  paidAt: 'paidAt'
+} as const
+
+export type CreditOrderScalarFieldEnum = (typeof CreditOrderScalarFieldEnum)[keyof typeof CreditOrderScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1318,6 +1495,20 @@ export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'CreditOrderStatus'
+ */
+export type EnumCreditOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CreditOrderStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CreditOrderStatus[]'
+ */
+export type ListEnumCreditOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CreditOrderStatus[]'>
     
 
 
@@ -1493,6 +1684,8 @@ export type GlobalOmitConfig = {
   gitHubAccount?: Prisma.GitHubAccountOmit
   repository?: Prisma.RepositoryOmit
   project?: Prisma.ProjectOmit
+  creditPackage?: Prisma.CreditPackageOmit
+  creditOrder?: Prisma.CreditOrderOmit
 }
 
 /* Types for Logging */
