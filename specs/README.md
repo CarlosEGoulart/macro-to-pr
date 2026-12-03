@@ -9,6 +9,6 @@
 | #6 | `006-gerar-plano-de-tarefas/spec.md` | `implementada` | US04 — Gerar Plano de Tarefas |
 | #7 | `007-aprovar-ou-rejeitar-plano-de-tarefas/spec.md` | `implementada` | US05 — Aprovar ou rejeitar Plano de Tarefas |
 | #13 | `013-criar-pedido-de-creditos/spec.md` | `implementada` | US11 — Criar Pedido de Créditos |
-| #14 | `014-pagar-pedido-de-creditos/spec.md` | `rascunho` | US12 — Pagar Pedido de Créditos e receber créditos |
+| #14 | `014-pagar-pedido-de-creditos/spec.md` | `implementada` | US12 — Pagar Pedido de Créditos e receber créditos |
 
 Estados: `rascunho` · `aprovada` · `implementada` · `bloqueada`
