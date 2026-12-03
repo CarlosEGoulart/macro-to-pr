@@ -98,7 +98,7 @@
   - Teste primeiro: teste de componente/integração do front que simula retorno com sessão expirada e verifica redirecionamento para login + retomada automática do Pedido; teste que exibe notificação quando estado é `Não pago`. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/web/src/features/credits/` (tela de consulta/estado do Pedido, Card Payment Brick), `apps/web/src/features/credits/*.test.tsx`, rota `GET /pagamentos/configuracao` consumida pelo front.
 
-- [ ] **Tarefa 7 — Teste de regressão CA7 — saldo reflete compra após confirmação + máquina de estados no architecture.md**
+- [x] **Tarefa 7 — Teste de regressão CA7 — saldo reflete compra após confirmação + máquina de estados no architecture.md**
   - Cobre: CA7 (pagamento confirmado → Saldo reflete a compra); requisito de documentação "máquina de estados no `architecture.md`, com transições proibidas".
   - Teste primeiro: teste que confirma pagamento via webhook (cenários APRO/aprovado, OTHE/recusado, CONT/em análise) e verifica que o `CreditBalance` do desenvolvedor reflete os créditos do pacote apenas no caso aprovado. Falha antes da confirmação existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de saldo após pagamento), `docs/architecture.md` (máquina de estados do pedido).
