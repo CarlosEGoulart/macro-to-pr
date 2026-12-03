@@ -103,6 +103,21 @@
   - Teste primeiro: teste que confirma pagamento via webhook (cenários APRO/aprovado, OTHE/recusado, CONT/em análise) e verifica que o `CreditBalance` do desenvolvedor reflete os créditos do pacote apenas no caso aprovado. Falha antes da confirmação existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de saldo após pagamento), `docs/architecture.md` (máquina de estados do pedido).
 
+- [x] **Tarefa 8 — Criar .env.example com os nomes das variáveis de ambiente**
+  - Cobre: requisito do plan.md (Tarefa 2) "`.env.example` tem apenas os nomes" das variáveis `PAGAMENTO_ACCESS_TOKEN`, `PAGAMENTO_PUBLIC_KEY`, `PAGAMENTO_WEBHOOK_SECRET`.
+  - Teste primeiro: passo técnico, não prova sozinho; verifica que o arquivo existe e contém apenas os nomes das variáveis, sem valores. Falha antes do arquivo existir.
+  - Arquivos previstos: `.env.example` (raiz do repositório).
+
+- [ ] **Tarefa 9 — Alinhar nomes de variáveis de ambiente**
+  - Cobre: requisito de entrega "a Public Key chega à tela pela sua API" e consistência com `docs/architecture.md` seção 8 (`MERCADO_PAGO_*`).
+  - Teste primeiro: passo técnico, verifica que o código e a architecture.md usam o mesmo nome de variável para `PUBLIC_KEY` e `WEBHOOK_SECRET`. Falha antes do alinhamento.
+  - Arquivos previstos: `apps/api/src/modules/payments/payments.controller.ts`, `apps/api/src/modules/payments/payments.service.ts`, `docs/architecture.md`, `.env.example`.
+
+- [ ] **Tarefa 10 — Reexecutar auditoria final com SHA base correto**
+  - Cobre: requisito do `/utf-issue` Passo 4 — auditoria compara o diff inteiro da branch contra o `spec.md` original.
+  - Teste primeiro: passo técnico, não prova sozinho; verifica que o SHA base usado na auditoria é o commit inicial da branch antes de qualquer código da Issue. Falha antes da reauditoria.
+  - Arquivos previstos: nenhum arquivo de código (reexecução do `auditor-final` sobre o diff completo da branch).
+
 ## Critérios sem tarefa
 
 <!-- Precisa ficar vazio. Se sobrou critério aqui, falta tarefa. -->
