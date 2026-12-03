@@ -68,7 +68,7 @@
      Mais de 10 tarefas: a história é grande demais, divida em duas Issues.
      Toda tarefa começa pelo teste (RED), então toda tarefa cita o critério que prova. -->
 
-- [ ] **Tarefa 1 — Entidades Payment e external_reference no schema + migration**
+- [x] **Tarefa 1 — Entidades Payment e external_reference no schema + migration**
   - Cobre: suporte de dados a CA1–CA7; requisito de entrega "pedido e pagamento são entidades separadas, e o identificador do gateway está guardado".
   - Teste primeiro: passo técnico, não prova sozinho; destrava a Tarefa 2 (sem schema não há webhook nem cobrança).
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`).
