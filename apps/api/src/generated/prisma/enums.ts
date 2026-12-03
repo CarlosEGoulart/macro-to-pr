@@ -77,3 +77,19 @@ export const CreditOrderStatus = {
 } as const
 
 export type CreditOrderStatus = (typeof CreditOrderStatus)[keyof typeof CreditOrderStatus]
+
+
+export const PaymentStatus = {
+  AwaitingConfirmation: 'AwaitingConfirmation',
+  Confirmed: 'Confirmed',
+  NotApproved: 'NotApproved'
+} as const
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const Gateway = {
+  MercadoPago: 'MercadoPago'
+} as const
+
+export type Gateway = (typeof Gateway)[keyof typeof Gateway]

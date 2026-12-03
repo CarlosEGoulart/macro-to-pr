@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module.js';
 import request from 'supertest';
 import { JwtModule } from '@nestjs/jwt';
 import { vi } from 'vitest';
+import { GatewayService } from '../src/modules/payments/gateway.service.js';
 
 // Variáveis de ambiente exigidas para bootar a AppModule (JwtStrategy + PrismaClient)
 process.env.JWT_SECRET = 'test-secret-123456';
@@ -296,6 +297,182 @@ describe('Credits (e2e) - POST /credit-orders', () => {
     it('deve retornar 401 quando GET /credit-packages é chamado sem token', async () => {
       await request(app.getHttpServer())
         .get('/credit-packages')
+        .expect(401);
+    });
+  });
+
+  describe('POST /credit-orders/:id/pagamento', () => {
+    let paymentApp: INestApplication;
+    let paymentPrisma: PrismaService;
+    let orderId: string;
+    let outroAccessToken: string;
+
+    const gatewayMock = {
+      cobrar: vi.fn(),
+    };
+
+    beforeAll(async () => {
+      // Módulo próprio com o GatewayService substituído por um dublê,
+      // para não chamar o Mercado Pago nos testes e2e.
+      const moduleFixture: TestingModule = await Test.createTestingModule({
+        imports: [
+          AppModule,
+          JwtModule.register({ secret: process.env.JWT_SECRET }),
+        ],
+      })
+        .overrideProvider(GatewayService)
+        .useValue(gatewayMock)
+        .compile();
+
+      paymentApp = moduleFixture.createNestApplication();
+      paymentPrisma = moduleFixture.get(PrismaService);
+      await paymentApp.init();
+
+      // Cria um Pacote e um Pedido (Aguardando pagamento) do desenvolvedor
+      // autenticado (reusa developerId/accessToken do escopo externo).
+      const pacote = await paymentPrisma.creditPackage.create({
+        data: {
+          name: 'Pacote Pagamento',
+          creditsAmount: 100,
+          priceCents: 4990,
+          active: true,
+          sortOrder: 5,
+        },
+      });
+
+      const order = await paymentPrisma.creditOrder.create({
+        data: {
+          developerId,
+          packageId: pacote.id,
+          creditsAmount: 100,
+          priceCents: 4990,
+          status: 'AwaitingPayment',
+        },
+      });
+      orderId = order.id;
+
+      // Outro desenvolvedor (para teste de isolamento)
+      const outroGitHubAccountId =
+        '00000000-0000-0000-0000-000000000500';
+      await paymentPrisma.gitHubAccount.create({
+        data: {
+          id: outroGitHubAccountId,
+          githubUserId: 'gh-e2e-pagamento-outro',
+          githubLogin: 'e2epagoutro',
+          accessToken: 'ghp_e2e_pagamento_outro',
+          scopes: 'repo user:email',
+        },
+      });
+      const outroDeveloper = await paymentPrisma.developer.create({
+        data: {
+          email: 'dev-pagamento-outro@test.com',
+          name: 'Dev Pagamento Outro Teste',
+          githubAccountId: outroGitHubAccountId,
+        },
+      });
+      outroAccessToken = await jwtService.signAsync({
+        userId: outroDeveloper.id,
+        email: outroDeveloper.email,
+      });
+    });
+
+    afterAll(async () => {
+      await paymentPrisma.payment.deleteMany({});
+      await paymentPrisma.creditOrder.deleteMany({});
+      await paymentPrisma.creditPackage.deleteMany({
+        where: { name: 'Pacote Pagamento' },
+      });
+      await paymentPrisma.developer.deleteMany({
+        where: { email: 'dev-pagamento-outro@test.com' },
+      });
+      await paymentPrisma.gitHubAccount.deleteMany({
+        where: { githubUserId: 'gh-e2e-pagamento-outro' },
+      });
+      await paymentApp.close();
+    });
+
+    beforeEach(() => {
+      vi.clearAllMocks();
+      // O dublê devolve um status válido do PaymentStatus. A confirmação final
+      // (Confirmed/NotApproved) é feita pelo webhook na Tarefa 4; aqui o
+      // pagamento fica em AwaitingConfirmation.
+      gatewayMock.cobrar.mockResolvedValue({
+        id: 'gateway-payment-123',
+        status: 'AwaitingConfirmation',
+      });
+    });
+
+    it('deve devolver 201, criar Payment com gatewayPaymentId preenchido e usar transaction_amount do banco (não do corpo)', async () => {
+      const response = await request(paymentApp.getHttpServer())
+        .post(`/credit-orders/${orderId}/pagamento`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({
+          token: 'card-token-abc',
+          payment_method_id: 'visa',
+          identificação: '12345678900',
+          // transaction_amount NÃO é enviado pelo navegador; o servidor usa o
+          // valor do banco (priceCens do CreditOrder), comprovado abaixo.
+        })
+        .expect(201);
+
+      const body = response.body as {
+        data: {
+          id: string;
+          creditOrderId: string;
+          gatewayPaymentId: string;
+          amountCents: number;
+          status: string;
+        };
+      };
+
+      expect(body.data.id).toBeDefined();
+      expect(body.data.creditOrderId).toBe(orderId);
+      expect(body.data.gatewayPaymentId).toBe('gateway-payment-123');
+      // transaction_amount vem do banco (priceCents do CreditOrder = 4990),
+      // nunca do corpo da requisição (que enviava 999999)
+      expect(body.data.amountCents).toBe(4990);
+      expect(body.data.status).toBe('AwaitingConfirmation');
+
+      // Confirma no banco que o Payment foi criado com o valor do banco
+      const paymentInDb = await paymentPrisma.payment.findUnique({
+        where: { id: body.data.id },
+      });
+      expect(paymentInDb).not.toBeNull();
+      expect(paymentInDb!.gatewayPaymentId).toBe('gateway-payment-123');
+      expect(paymentInDb!.amountCents).toBe(4990);
+      expect(paymentInDb!.status).toBe('AwaitingConfirmation');
+
+      // O gateway foi chamado com a chave de idempotência = id do Payment
+      // (2º argumento) e o external_reference + transaction_amount no corpo
+      // (1º argumento).
+      expect(gatewayMock.cobrar).toHaveBeenCalledTimes(1);
+      const chamada = gatewayMock.cobrar.mock.calls[0][0];
+      const idempotencyKey = gatewayMock.cobrar.mock.calls[0][1];
+      expect(idempotencyKey).toBe(body.data.id);
+      expect(chamada.external_reference).toBe(orderId);
+      expect(chamada.transaction_amount).toBe(4990);
+    });
+
+    it('deve devolver 404 quando outro desenvolvedor tenta pagar o Pedido (isolamento)', async () => {
+      await request(paymentApp.getHttpServer())
+        .post(`/credit-orders/${orderId}/pagamento`)
+        .set('Authorization', `Bearer ${outroAccessToken}`)
+        .send({
+          token: 'card-token-abc',
+          payment_method_id: 'visa',
+          identificação: '12345678900',
+        })
+        .expect(404);
+    });
+
+    it('deve devolver 401 quando POST /credit-orders/:id/pagamento é chamado sem token', async () => {
+      await request(paymentApp.getHttpServer())
+        .post(`/credit-orders/${orderId}/pagamento`)
+        .send({
+          token: 'card-token-abc',
+          payment_method_id: 'visa',
+          identificação: '12345678900',
+        })
         .expect(401);
     });
   });

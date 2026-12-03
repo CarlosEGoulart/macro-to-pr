@@ -78,7 +78,7 @@
   - Teste primeiro: teste de integração que chama `GET /pagamentos/configuracao` com token válido, espera 200 com `publicKey` não vazia; sem token, espera 401. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/payments/payments.controller.ts`, `payments.module.ts`, DTO de resposta.
 
-- [ ] **Tarefa 3 — Endpoint POST /credit-orders/:id/pagamento cria pagamento e cobra o gateway**
+- [x] **Tarefa 3 — Endpoint POST /credit-orders/:id/pagamento cria pagamento e cobra o gateway**
   - Cobre: requisito central "o valor do pedido é calculado no servidor" (nunca o preço chega do navegador); "chave de idempotência na cobrança"; servidor recebe apenas `token`, `payment_method_id`, `identificação` do navegador; "a cobrança leva chave de idempotência e o external_reference com o id do pedido"; "a rota de cobrar exige login e só aceita o dono do pedido".
   - Teste primeiro: teste de integração que chama `POST /credit-orders/:id/pagamento` com token válido, espera 201 com `Payment` criado e `gatewayPaymentId` preenchido; confirma que `transaction_amount` veio do banco (não do corpo da requisição); teste com token de outro desenvolvedor, espera 403/404 (isolamento). Falha antes do endpoint existir.
   - Arquivos previstos: `apps/api/src/modules/payments/payments.controller.ts` (nova rota), `payments.service.ts` (método `cobrar`), `payments.repository.ts` (método `createPayment`), `GatewayService` (dublável), `credits.e2e-spec.ts` (+ casos de cobrança e isolamento).

@@ -45,6 +45,7 @@ export type CreditOrderMinAggregateOutputType = {
   status: $Enums.CreditOrderStatus | null
   createdAt: Date | null
   paidAt: Date | null
+  external_reference: string | null
 }
 
 export type CreditOrderMaxAggregateOutputType = {
@@ -56,6 +57,7 @@ export type CreditOrderMaxAggregateOutputType = {
   status: $Enums.CreditOrderStatus | null
   createdAt: Date | null
   paidAt: Date | null
+  external_reference: string | null
 }
 
 export type CreditOrderCountAggregateOutputType = {
@@ -67,6 +69,7 @@ export type CreditOrderCountAggregateOutputType = {
   status: number
   createdAt: number
   paidAt: number
+  external_reference: number
   _all: number
 }
 
@@ -90,6 +93,7 @@ export type CreditOrderMinAggregateInputType = {
   status?: true
   createdAt?: true
   paidAt?: true
+  external_reference?: true
 }
 
 export type CreditOrderMaxAggregateInputType = {
@@ -101,6 +105,7 @@ export type CreditOrderMaxAggregateInputType = {
   status?: true
   createdAt?: true
   paidAt?: true
+  external_reference?: true
 }
 
 export type CreditOrderCountAggregateInputType = {
@@ -112,6 +117,7 @@ export type CreditOrderCountAggregateInputType = {
   status?: true
   createdAt?: true
   paidAt?: true
+  external_reference?: true
   _all?: true
 }
 
@@ -210,6 +216,7 @@ export type CreditOrderGroupByOutputType = {
   status: $Enums.CreditOrderStatus
   createdAt: Date
   paidAt: Date | null
+  external_reference: string | null
   _count: CreditOrderCountAggregateOutputType | null
   _avg: CreditOrderAvgAggregateOutputType | null
   _sum: CreditOrderSumAggregateOutputType | null
@@ -244,6 +251,8 @@ export type CreditOrderWhereInput = {
   status?: Prisma.EnumCreditOrderStatusFilter<"CreditOrder"> | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFilter<"CreditOrder"> | Date | string
   paidAt?: Prisma.DateTimeNullableFilter<"CreditOrder"> | Date | string | null
+  external_reference?: Prisma.StringNullableFilter<"CreditOrder"> | string | null
+  payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
   developer?: Prisma.XOR<Prisma.DeveloperScalarRelationFilter, Prisma.DeveloperWhereInput>
   package?: Prisma.XOR<Prisma.CreditPackageScalarRelationFilter, Prisma.CreditPackageWhereInput>
 }
@@ -257,6 +266,8 @@ export type CreditOrderOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  external_reference?: Prisma.SortOrderInput | Prisma.SortOrder
+  payment?: Prisma.PaymentOrderByWithRelationInput
   developer?: Prisma.DeveloperOrderByWithRelationInput
   package?: Prisma.CreditPackageOrderByWithRelationInput
 }
@@ -273,6 +284,8 @@ export type CreditOrderWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumCreditOrderStatusFilter<"CreditOrder"> | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFilter<"CreditOrder"> | Date | string
   paidAt?: Prisma.DateTimeNullableFilter<"CreditOrder"> | Date | string | null
+  external_reference?: Prisma.StringNullableFilter<"CreditOrder"> | string | null
+  payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
   developer?: Prisma.XOR<Prisma.DeveloperScalarRelationFilter, Prisma.DeveloperWhereInput>
   package?: Prisma.XOR<Prisma.CreditPackageScalarRelationFilter, Prisma.CreditPackageWhereInput>
 }, "id">
@@ -286,6 +299,7 @@ export type CreditOrderOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  external_reference?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CreditOrderCountOrderByAggregateInput
   _avg?: Prisma.CreditOrderAvgOrderByAggregateInput
   _max?: Prisma.CreditOrderMaxOrderByAggregateInput
@@ -305,6 +319,7 @@ export type CreditOrderScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumCreditOrderStatusWithAggregatesFilter<"CreditOrder"> | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CreditOrder"> | Date | string
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CreditOrder"> | Date | string | null
+  external_reference?: Prisma.StringNullableWithAggregatesFilter<"CreditOrder"> | string | null
 }
 
 export type CreditOrderCreateInput = {
@@ -314,6 +329,8 @@ export type CreditOrderCreateInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
+  payment?: Prisma.PaymentCreateNestedOneWithoutCreditOrderInput
   developer: Prisma.DeveloperCreateNestedOneWithoutCreditOrdersInput
   package: Prisma.CreditPackageCreateNestedOneWithoutCreditOrdersInput
 }
@@ -327,6 +344,8 @@ export type CreditOrderUncheckedCreateInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
+  payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutCreditOrderInput
 }
 
 export type CreditOrderUpdateInput = {
@@ -336,6 +355,8 @@ export type CreditOrderUpdateInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payment?: Prisma.PaymentUpdateOneWithoutCreditOrderNestedInput
   developer?: Prisma.DeveloperUpdateOneRequiredWithoutCreditOrdersNestedInput
   package?: Prisma.CreditPackageUpdateOneRequiredWithoutCreditOrdersNestedInput
 }
@@ -349,6 +370,8 @@ export type CreditOrderUncheckedUpdateInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payment?: Prisma.PaymentUncheckedUpdateOneWithoutCreditOrderNestedInput
 }
 
 export type CreditOrderCreateManyInput = {
@@ -360,6 +383,7 @@ export type CreditOrderCreateManyInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
 }
 
 export type CreditOrderUpdateManyMutationInput = {
@@ -369,6 +393,7 @@ export type CreditOrderUpdateManyMutationInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CreditOrderUncheckedUpdateManyInput = {
@@ -380,6 +405,7 @@ export type CreditOrderUncheckedUpdateManyInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CreditOrderListRelationFilter = {
@@ -401,6 +427,7 @@ export type CreditOrderCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
+  external_reference?: Prisma.SortOrder
 }
 
 export type CreditOrderAvgOrderByAggregateInput = {
@@ -417,6 +444,7 @@ export type CreditOrderMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
+  external_reference?: Prisma.SortOrder
 }
 
 export type CreditOrderMinOrderByAggregateInput = {
@@ -428,11 +456,17 @@ export type CreditOrderMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
+  external_reference?: Prisma.SortOrder
 }
 
 export type CreditOrderSumOrderByAggregateInput = {
   creditsAmount?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+}
+
+export type CreditOrderScalarRelationFilter = {
+  is?: Prisma.CreditOrderWhereInput
+  isNot?: Prisma.CreditOrderWhereInput
 }
 
 export type CreditOrderCreateNestedManyWithoutDeveloperInput = {
@@ -523,6 +557,20 @@ export type EnumCreditOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.CreditOrderStatus
 }
 
+export type CreditOrderCreateNestedOneWithoutPaymentInput = {
+  create?: Prisma.XOR<Prisma.CreditOrderCreateWithoutPaymentInput, Prisma.CreditOrderUncheckedCreateWithoutPaymentInput>
+  connectOrCreate?: Prisma.CreditOrderCreateOrConnectWithoutPaymentInput
+  connect?: Prisma.CreditOrderWhereUniqueInput
+}
+
+export type CreditOrderUpdateOneRequiredWithoutPaymentNestedInput = {
+  create?: Prisma.XOR<Prisma.CreditOrderCreateWithoutPaymentInput, Prisma.CreditOrderUncheckedCreateWithoutPaymentInput>
+  connectOrCreate?: Prisma.CreditOrderCreateOrConnectWithoutPaymentInput
+  upsert?: Prisma.CreditOrderUpsertWithoutPaymentInput
+  connect?: Prisma.CreditOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CreditOrderUpdateToOneWithWhereWithoutPaymentInput, Prisma.CreditOrderUpdateWithoutPaymentInput>, Prisma.CreditOrderUncheckedUpdateWithoutPaymentInput>
+}
+
 export type CreditOrderCreateWithoutDeveloperInput = {
   id?: string
   creditsAmount: number
@@ -530,6 +578,8 @@ export type CreditOrderCreateWithoutDeveloperInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
+  payment?: Prisma.PaymentCreateNestedOneWithoutCreditOrderInput
   package: Prisma.CreditPackageCreateNestedOneWithoutCreditOrdersInput
 }
 
@@ -541,6 +591,8 @@ export type CreditOrderUncheckedCreateWithoutDeveloperInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
+  payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutCreditOrderInput
 }
 
 export type CreditOrderCreateOrConnectWithoutDeveloperInput = {
@@ -581,6 +633,7 @@ export type CreditOrderScalarWhereInput = {
   status?: Prisma.EnumCreditOrderStatusFilter<"CreditOrder"> | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFilter<"CreditOrder"> | Date | string
   paidAt?: Prisma.DateTimeNullableFilter<"CreditOrder"> | Date | string | null
+  external_reference?: Prisma.StringNullableFilter<"CreditOrder"> | string | null
 }
 
 export type CreditOrderCreateWithoutPackageInput = {
@@ -590,6 +643,8 @@ export type CreditOrderCreateWithoutPackageInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
+  payment?: Prisma.PaymentCreateNestedOneWithoutCreditOrderInput
   developer: Prisma.DeveloperCreateNestedOneWithoutCreditOrdersInput
 }
 
@@ -601,6 +656,8 @@ export type CreditOrderUncheckedCreateWithoutPackageInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
+  payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutCreditOrderInput
 }
 
 export type CreditOrderCreateOrConnectWithoutPackageInput = {
@@ -629,6 +686,70 @@ export type CreditOrderUpdateManyWithWhereWithoutPackageInput = {
   data: Prisma.XOR<Prisma.CreditOrderUpdateManyMutationInput, Prisma.CreditOrderUncheckedUpdateManyWithoutPackageInput>
 }
 
+export type CreditOrderCreateWithoutPaymentInput = {
+  id?: string
+  creditsAmount: number
+  priceCents: number
+  status?: $Enums.CreditOrderStatus
+  createdAt?: Date | string
+  paidAt?: Date | string | null
+  external_reference?: string | null
+  developer: Prisma.DeveloperCreateNestedOneWithoutCreditOrdersInput
+  package: Prisma.CreditPackageCreateNestedOneWithoutCreditOrdersInput
+}
+
+export type CreditOrderUncheckedCreateWithoutPaymentInput = {
+  id?: string
+  developerId: string
+  packageId: string
+  creditsAmount: number
+  priceCents: number
+  status?: $Enums.CreditOrderStatus
+  createdAt?: Date | string
+  paidAt?: Date | string | null
+  external_reference?: string | null
+}
+
+export type CreditOrderCreateOrConnectWithoutPaymentInput = {
+  where: Prisma.CreditOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.CreditOrderCreateWithoutPaymentInput, Prisma.CreditOrderUncheckedCreateWithoutPaymentInput>
+}
+
+export type CreditOrderUpsertWithoutPaymentInput = {
+  update: Prisma.XOR<Prisma.CreditOrderUpdateWithoutPaymentInput, Prisma.CreditOrderUncheckedUpdateWithoutPaymentInput>
+  create: Prisma.XOR<Prisma.CreditOrderCreateWithoutPaymentInput, Prisma.CreditOrderUncheckedCreateWithoutPaymentInput>
+  where?: Prisma.CreditOrderWhereInput
+}
+
+export type CreditOrderUpdateToOneWithWhereWithoutPaymentInput = {
+  where?: Prisma.CreditOrderWhereInput
+  data: Prisma.XOR<Prisma.CreditOrderUpdateWithoutPaymentInput, Prisma.CreditOrderUncheckedUpdateWithoutPaymentInput>
+}
+
+export type CreditOrderUpdateWithoutPaymentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  creditsAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developer?: Prisma.DeveloperUpdateOneRequiredWithoutCreditOrdersNestedInput
+  package?: Prisma.CreditPackageUpdateOneRequiredWithoutCreditOrdersNestedInput
+}
+
+export type CreditOrderUncheckedUpdateWithoutPaymentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  developerId?: Prisma.StringFieldUpdateOperationsInput | string
+  packageId?: Prisma.StringFieldUpdateOperationsInput | string
+  creditsAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type CreditOrderCreateManyDeveloperInput = {
   id?: string
   packageId: string
@@ -637,6 +758,7 @@ export type CreditOrderCreateManyDeveloperInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
 }
 
 export type CreditOrderUpdateWithoutDeveloperInput = {
@@ -646,6 +768,8 @@ export type CreditOrderUpdateWithoutDeveloperInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payment?: Prisma.PaymentUpdateOneWithoutCreditOrderNestedInput
   package?: Prisma.CreditPackageUpdateOneRequiredWithoutCreditOrdersNestedInput
 }
 
@@ -657,6 +781,8 @@ export type CreditOrderUncheckedUpdateWithoutDeveloperInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payment?: Prisma.PaymentUncheckedUpdateOneWithoutCreditOrderNestedInput
 }
 
 export type CreditOrderUncheckedUpdateManyWithoutDeveloperInput = {
@@ -667,6 +793,7 @@ export type CreditOrderUncheckedUpdateManyWithoutDeveloperInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CreditOrderCreateManyPackageInput = {
@@ -677,6 +804,7 @@ export type CreditOrderCreateManyPackageInput = {
   status?: $Enums.CreditOrderStatus
   createdAt?: Date | string
   paidAt?: Date | string | null
+  external_reference?: string | null
 }
 
 export type CreditOrderUpdateWithoutPackageInput = {
@@ -686,6 +814,8 @@ export type CreditOrderUpdateWithoutPackageInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payment?: Prisma.PaymentUpdateOneWithoutCreditOrderNestedInput
   developer?: Prisma.DeveloperUpdateOneRequiredWithoutCreditOrdersNestedInput
 }
 
@@ -697,6 +827,8 @@ export type CreditOrderUncheckedUpdateWithoutPackageInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payment?: Prisma.PaymentUncheckedUpdateOneWithoutCreditOrderNestedInput
 }
 
 export type CreditOrderUncheckedUpdateManyWithoutPackageInput = {
@@ -707,6 +839,7 @@ export type CreditOrderUncheckedUpdateManyWithoutPackageInput = {
   status?: Prisma.EnumCreditOrderStatusFieldUpdateOperationsInput | $Enums.CreditOrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  external_reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -720,6 +853,8 @@ export type CreditOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   status?: boolean
   createdAt?: boolean
   paidAt?: boolean
+  external_reference?: boolean
+  payment?: boolean | Prisma.CreditOrder$paymentArgs<ExtArgs>
   developer?: boolean | Prisma.DeveloperDefaultArgs<ExtArgs>
   package?: boolean | Prisma.CreditPackageDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["creditOrder"]>
@@ -733,6 +868,7 @@ export type CreditOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   createdAt?: boolean
   paidAt?: boolean
+  external_reference?: boolean
   developer?: boolean | Prisma.DeveloperDefaultArgs<ExtArgs>
   package?: boolean | Prisma.CreditPackageDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["creditOrder"]>
@@ -746,6 +882,7 @@ export type CreditOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   createdAt?: boolean
   paidAt?: boolean
+  external_reference?: boolean
   developer?: boolean | Prisma.DeveloperDefaultArgs<ExtArgs>
   package?: boolean | Prisma.CreditPackageDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["creditOrder"]>
@@ -759,10 +896,12 @@ export type CreditOrderSelectScalar = {
   status?: boolean
   createdAt?: boolean
   paidAt?: boolean
+  external_reference?: boolean
 }
 
-export type CreditOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "developerId" | "packageId" | "creditsAmount" | "priceCents" | "status" | "createdAt" | "paidAt", ExtArgs["result"]["creditOrder"]>
+export type CreditOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "developerId" | "packageId" | "creditsAmount" | "priceCents" | "status" | "createdAt" | "paidAt" | "external_reference", ExtArgs["result"]["creditOrder"]>
 export type CreditOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  payment?: boolean | Prisma.CreditOrder$paymentArgs<ExtArgs>
   developer?: boolean | Prisma.DeveloperDefaultArgs<ExtArgs>
   package?: boolean | Prisma.CreditPackageDefaultArgs<ExtArgs>
 }
@@ -778,6 +917,7 @@ export type CreditOrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $CreditOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CreditOrder"
   objects: {
+    payment: Prisma.$PaymentPayload<ExtArgs> | null
     developer: Prisma.$DeveloperPayload<ExtArgs>
     package: Prisma.$CreditPackagePayload<ExtArgs>
   }
@@ -790,6 +930,7 @@ export type $CreditOrderPayload<ExtArgs extends runtime.Types.Extensions.Interna
     status: $Enums.CreditOrderStatus
     createdAt: Date
     paidAt: Date | null
+    external_reference: string | null
   }, ExtArgs["result"]["creditOrder"]>
   composites: {}
 }
@@ -1184,6 +1325,7 @@ readonly fields: CreditOrderFieldRefs;
  */
 export interface Prisma__CreditOrderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  payment<T extends Prisma.CreditOrder$paymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CreditOrder$paymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   developer<T extends Prisma.DeveloperDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeveloperDefaultArgs<ExtArgs>>): Prisma.Prisma__DeveloperClient<runtime.Types.Result.GetResult<Prisma.$DeveloperPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   package<T extends Prisma.CreditPackageDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CreditPackageDefaultArgs<ExtArgs>>): Prisma.Prisma__CreditPackageClient<runtime.Types.Result.GetResult<Prisma.$CreditPackagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1223,6 +1365,7 @@ export interface CreditOrderFieldRefs {
   readonly status: Prisma.FieldRef<"CreditOrder", 'CreditOrderStatus'>
   readonly createdAt: Prisma.FieldRef<"CreditOrder", 'DateTime'>
   readonly paidAt: Prisma.FieldRef<"CreditOrder", 'DateTime'>
+  readonly external_reference: Prisma.FieldRef<"CreditOrder", 'String'>
 }
     
 
@@ -1621,6 +1764,25 @@ export type CreditOrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many CreditOrders to delete.
    */
   limit?: number
+}
+
+/**
+ * CreditOrder.payment
+ */
+export type CreditOrder$paymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
 }
 
 /**
