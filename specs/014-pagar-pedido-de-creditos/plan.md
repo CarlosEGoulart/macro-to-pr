@@ -93,7 +93,7 @@
   - Teste primeiro: teste de integração com dublê do `GatewayService` devolvendo `rejected`, espera `CreditOrder` em `NotPaid`, sem `CreditMovement` de entrada; dublê devolvendo `pending`, espera status inalterado. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/payments/payments.service.ts` (+ spec), `test/payments.e2e-spec.ts` (+ casos de recusado/em análise).
 
-- [ ] **Tarefa 6 — Frontend: Card Payment Brick, notificação Não pago, retomada automática após login**
+- [x] **Tarefa 6 — Frontend: Card Payment Brick, notificação Não pago, retomada automática após login**
   - Cobre: CA2 (confirmação ainda não recebida → `AwaitingPayment`, saldo inalterado), CA3 (sessão expirada → redireciona login, depois retoma o Pedido automaticamente), CA5 (notificação na tela quando o Pedido está em `Não pago`).
   - Teste primeiro: teste de componente/integração do front que simula retorno com sessão expirada e verifica redirecionamento para login + retomada automática do Pedido; teste que exibe notificação quando estado é `Não pago`. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/web/src/features/credits/` (tela de consulta/estado do Pedido, Card Payment Brick), `apps/web/src/features/credits/*.test.tsx`, rota `GET /pagamentos/configuracao` consumida pelo front.
