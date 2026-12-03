@@ -41,7 +41,7 @@ export class PaymentsController {
   })
   async configuracao(): Promise<PagamentoConfiguracaoResponseDto> {
     return {
-      publicKey: this.configService.get<string>('PAGAMENTO_PUBLIC_KEY') ?? '',
+      publicKey: this.configService.get<string>('MERCADO_PAGO_PUBLIC_KEY') ?? '',
     };
   }
 

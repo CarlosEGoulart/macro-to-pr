@@ -168,7 +168,7 @@ export class PaymentsService {
     // Manifesto exato: `id:[data.id];request-id:[x-request-id];ts:[ts];`
     const manifesto = `id:${dataId};request-id:${xRequestId ?? ''};ts:${ts};`;
 
-    const secret = this.configService.get<string>('PAGAMENTO_WEBHOOK_SECRET');
+    const secret = this.configService.get<string>('MERCADO_PAGO_WEBHOOK_SECRET');
     if (!secret) {
       throw new UnauthorizedException(
         'Segredo do webhook não configurado no servidor.',

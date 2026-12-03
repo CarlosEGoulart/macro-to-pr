@@ -108,7 +108,7 @@
   - Teste primeiro: passo técnico, não prova sozinho; verifica que o arquivo existe e contém apenas os nomes das variáveis, sem valores. Falha antes do arquivo existir.
   - Arquivos previstos: `.env.example` (raiz do repositório).
 
-- [ ] **Tarefa 9 — Alinhar nomes de variáveis de ambiente**
+- [x] **Tarefa 9 — Alinhar nomes de variáveis de ambiente**
   - Cobre: requisito de entrega "a Public Key chega à tela pela sua API" e consistência com `docs/architecture.md` seção 8 (`MERCADO_PAGO_*`).
   - Teste primeiro: passo técnico, verifica que o código e a architecture.md usam o mesmo nome de variável para `PUBLIC_KEY` e `WEBHOOK_SECRET`. Falha antes do alinhamento.
   - Arquivos previstos: `apps/api/src/modules/payments/payments.controller.ts`, `apps/api/src/modules/payments/payments.service.ts`, `docs/architecture.md`, `.env.example`.
