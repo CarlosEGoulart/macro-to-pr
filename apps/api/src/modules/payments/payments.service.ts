@@ -196,11 +196,17 @@ export class PaymentsService {
    * Executa o processamento atômico (Payment + CreditOrder) em transação Prisma.
    *
    * Idempotência: se já existe um Payment com o `gatewayPaymentId` do gateway
-   * e seu status já é `Confirmed`, a notificação é um duplicado e não gera
-   * efeitos colaterais (CA6).
+   * e seu status já é terminal (`Confirmed` ou `NotApproved`), a notificação é
+   * um duplicado e não gera efeitos colaterais (CA6).
    *
    * Máquina de estados (transições permitidas):
    * - `AwaitingConfirmation` → `Confirmed` (quando o gateway diz `approved`)
+   * - `AwaitingConfirmation` → `NotApproved` (quando o gateway diz `rejected`)
+   * - `pending` / `in_mediation` / `authorized`: não muda o status do
+   *   CreditOrder (permanece `AwaitingPayment`), sem crédito nem movimento.
+   *
+   * O status do Pedido é decidido pelo que o gateway disse ao servidor, nunca
+   * pelo navegador.
    *
    * @param pagamentoGateway - resultado da consulta ao gateway.
    * @param gatewayPaymentId - identificador do pagamento no gateway.
@@ -224,7 +230,8 @@ export class PaymentsService {
         };
       }
 
-      // Idempotência: se já está Confirmed, não duplica efeitos colaterais (CA6).
+      // Idempotência: se já está em estado terminal, não duplica efeitos
+      // colaterais (CA6).
       if (paymentExistente.status === PaymentStatus.Confirmed) {
         return {
           idempotente: true,
@@ -234,13 +241,65 @@ export class PaymentsService {
           creditOrderStatus: paymentExistente.creditOrder.status,
         };
       }
+      if (paymentExistente.status === PaymentStatus.NotApproved) {
+        return {
+          idempotente: true,
+          paymentId: paymentExistente.id,
+          creditOrderId: paymentExistente.creditOrderId,
+          paymentStatus: paymentExistente.status,
+          creditOrderStatus: paymentExistente.creditOrder.status,
+        };
+      }
 
-      // Só processa pagamentos aprovados pelo gateway.
-      if (pagamentoGateway.status !== 'approved') {
+      const gatewayStatus = pagamentoGateway.status;
+
+      // Pagamento recusado pelo gateway: Payment → NotApproved e
+      // CreditOrder → NotPaid, sem crédito ao saldo e sem movimento de
+      // entrada (CA5).
+      if (gatewayStatus === 'rejected') {
+        const paymentAtualizado = await tx.payment.update({
+          where: { id: paymentExistente.id },
+          data: { status: PaymentStatus.NotApproved },
+        });
+
+        const creditOrderAtualizado = await tx.creditOrder.update({
+          where: { id: paymentExistente.creditOrderId },
+          data: { status: 'NotPaid' as const },
+        });
+
+        return {
+          idempotente: false,
+          processado: true,
+          paymentId: paymentAtualizado.id,
+          creditOrderId: creditOrderAtualizado.id,
+          paymentStatus: paymentAtualizado.status,
+          creditOrderStatus: creditOrderAtualizado.status,
+          motivo: 'Pagamento recusado pelo gateway.',
+        };
+      }
+
+      // Pagamento em análise (pending / in_mediation / authorized): não muda
+      // o status do CreditOrder (permanece AwaitingPayment), sem crédito nem
+      // movimento. O pedido só passa a ser pago quando o gateway confirma ao
+      // servidor, nunca pelo navegador.
+      if (
+        gatewayStatus === 'pending' ||
+        gatewayStatus === 'in_mediation' ||
+        gatewayStatus === 'authorized'
+      ) {
         return {
           idempotente: false,
           processado: false,
-          motivo: `Pagamento não aprovado pelo gateway (status: ${pagamentoGateway.status}).`,
+          motivo: `Pagamento em análise pelo gateway (status: ${gatewayStatus}).`,
+        };
+      }
+
+      // Só processa pagamentos aprovados pelo gateway.
+      if (gatewayStatus !== 'approved') {
+        return {
+          idempotente: false,
+          processado: false,
+          motivo: `Pagamento não aprovado pelo gateway (status: ${gatewayStatus}).`,
         };
       }
 

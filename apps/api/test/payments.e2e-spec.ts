@@ -363,4 +363,90 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
     // (o dublê é chamado, mas a transação não duplica efeitos colaterais).
     expect(gatewayMock.buscarPagamento).toHaveBeenCalledTimes(2);
   });
+
+  it('deve devolver 200, marcar Payment como NotApproved e o Pedido como NotPaid, sem crédito ao saldo (CA5 - pagamento recusado)', async () => {
+    gatewayMock.buscarPagamento.mockResolvedValue({
+      id: GATEWAY_PAYMENT_ID,
+      status: 'rejected',
+    });
+
+    const { xSignature } = assinarNotificacao(GATEWAY_PAYMENT_ID, 'req-webhook-004');
+
+    const response = await request(webhookApp.getHttpServer())
+      .post(`/webhooks/mercadopago?data.id=${GATEWAY_PAYMENT_ID}`)
+      .set('x-signature', xSignature)
+      .set('x-request-id', 'req-webhook-004')
+      .send({})
+      .expect(200);
+
+    expect(response.body.data.received).toBe(true);
+
+    // Payment atualizado para NotApproved.
+    const payment = await webhookPrisma.payment.findUnique({
+      where: { gatewayPaymentId: GATEWAY_PAYMENT_ID },
+    });
+    expect(payment).not.toBeNull();
+    expect(payment!.status).toBe(PaymentStatus.NotApproved);
+
+    // Pedido atualizado para NotPaid (CA5: identificável como não pago).
+    const order = await webhookPrisma.creditOrder.findUnique({
+      where: { id: creditOrderId },
+    });
+    expect(order).not.toBeNull();
+    expect(order!.status).toBe('NotPaid');
+
+    // Nenhum saldo foi criado e nenhum movimento de entrada (CA5: nenhum crédito).
+    const balance = await webhookPrisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(balance).toBeNull();
+
+    const movements = await webhookPrisma.creditMovement.findMany({
+      where: { developerId, sourceId: creditOrderId },
+    });
+    expect(movements.length).toBe(0);
+  });
+
+  it('deve devolver 200 e manter o Pedido inalterado (AwaitingPayment) quando o pagamento está em análise (CA5 - pending)', async () => {
+    gatewayMock.buscarPagamento.mockResolvedValue({
+      id: GATEWAY_PAYMENT_ID,
+      status: 'pending',
+    });
+
+    const { xSignature } = assinarNotificacao(GATEWAY_PAYMENT_ID, 'req-webhook-005');
+
+    const response = await request(webhookApp.getHttpServer())
+      .post(`/webhooks/mercadopago?data.id=${GATEWAY_PAYMENT_ID}`)
+      .set('x-signature', xSignature)
+      .set('x-request-id', 'req-webhook-005')
+      .send({})
+      .expect(200);
+
+    expect(response.body.data.received).toBe(true);
+
+    // Payment inalterado (continua AwaitingConfirmation).
+    const payment = await webhookPrisma.payment.findUnique({
+      where: { gatewayPaymentId: GATEWAY_PAYMENT_ID },
+    });
+    expect(payment).not.toBeNull();
+    expect(payment!.status).toBe(PaymentStatus.AwaitingConfirmation);
+
+    // Pedido inalterado (permanece AwaitingPayment até o gateway confirmar ao servidor).
+    const order = await webhookPrisma.creditOrder.findUnique({
+      where: { id: creditOrderId },
+    });
+    expect(order).not.toBeNull();
+    expect(order!.status).toBe('AwaitingPayment');
+
+    // Nenhum saldo nem movimento de entrada (CA5: nenhum crédito enquanto não aprovado).
+    const balance = await webhookPrisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(balance).toBeNull();
+
+    const movements = await webhookPrisma.creditMovement.findMany({
+      where: { developerId, sourceId: creditOrderId },
+    });
+    expect(movements.length).toBe(0);
+  });
 });

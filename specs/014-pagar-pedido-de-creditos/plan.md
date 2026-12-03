@@ -88,7 +88,7 @@
   - Teste primeiro: teste automatizado que monta notificação assinada com HMAC-SHA256 (`ts=...,v1=...`) usando o segredo do `.env`, manifesto `id:[data.id];request-id:[x-request-id];ts:[ts];`, `data.id` na query string, comparação com `crypto.timingSafeEqual`; envia para o endpoint, espera `200`; teste com assinatura errada, espera `401`; teste chamando duas vezes com mesma notificação, espera nenhum efeito duplicado. Usa dublê do `GatewayService` que devolve `approved`. Falha antes do endpoint existir.
   - Arquivos previstos: `apps/api/src/modules/payments/payments.controller.ts` (nova rota pública com `@Public()`), `payments.service.ts` (método `processarWebhook`), `payments.repository.ts`, DTOs de webhook, `test/payments.e2e-spec.ts` (novo arquivo de teste do webhook).
 
-- [ ] **Tarefa 5 — Webhook trata pagamento não aprovado e em análise**
+- [x] **Tarefa 5 — Webhook trata pagamento não aprovado e em análise**
   - Cobre: CA5 (pagamento recusado → `CreditOrder` em `NotPaid`, nenhum crédito, identificável; pagamento em análise → não muda para pago); requisito de entrega "status do pedido decidido pelo que o gateway disse ao servidor, nunca pelo navegador".
   - Teste primeiro: teste de integração com dublê do `GatewayService` devolvendo `rejected`, espera `CreditOrder` em `NotPaid`, sem `CreditMovement` de entrada; dublê devolvendo `pending`, espera status inalterado. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/payments/payments.service.ts` (+ spec), `test/payments.e2e-spec.ts` (+ casos de recusado/em análise).
