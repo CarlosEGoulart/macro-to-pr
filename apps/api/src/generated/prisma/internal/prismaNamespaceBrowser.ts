@@ -61,7 +61,9 @@ export const ModelName = {
   Project: 'Project',
   CreditPackage: 'CreditPackage',
   CreditOrder: 'CreditOrder',
-  Payment: 'Payment'
+  Payment: 'Payment',
+  CreditBalance: 'CreditBalance',
+  CreditMovement: 'CreditMovement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -225,6 +227,29 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const CreditBalanceScalarFieldEnum = {
+  developerId: 'developerId',
+  amount: 'amount',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CreditBalanceScalarFieldEnum = (typeof CreditBalanceScalarFieldEnum)[keyof typeof CreditBalanceScalarFieldEnum]
+
+
+export const CreditMovementScalarFieldEnum = {
+  id: 'id',
+  developerId: 'developerId',
+  type: 'type',
+  amount: 'amount',
+  balanceAfter: 'balanceAfter',
+  source: 'source',
+  sourceId: 'sourceId',
+  createdAt: 'createdAt'
+} as const
+
+export type CreditMovementScalarFieldEnum = (typeof CreditMovementScalarFieldEnum)[keyof typeof CreditMovementScalarFieldEnum]
 
 
 export const SortOrder = {

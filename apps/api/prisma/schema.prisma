@@ -122,6 +122,8 @@ model Developer {
   createdAt         DateTime      @default(now())
   projects          Project[]
   creditOrders      CreditOrder[]
+  creditBalance     CreditBalance?
+  creditMovements   CreditMovement[]
 }
 
 model GitHubAccount {
@@ -215,4 +217,36 @@ model Payment {
   confirmedAt    DateTime?
 
   creditOrder CreditOrder @relation(fields: [creditOrderId], references: [id])
+}
+
+enum MovementType {
+  Credit
+  Debit
+}
+
+enum MovementSource {
+  CreditOrder
+  ExecutionAttempt
+  Refund
+}
+
+model CreditBalance {
+  developerId   String       @id @db.Uuid
+  amount        Int
+  updatedAt     DateTime     @updatedAt
+
+  developer     Developer    @relation(fields: [developerId], references: [id])
+}
+
+model CreditMovement {
+  id            String       @id @default(uuid()) @db.Uuid
+  developerId   String       @db.Uuid
+  type          MovementType
+  amount        Int
+  balanceAfter  Int
+  source        MovementSource
+  sourceId      String
+  createdAt     DateTime     @default(now())
+
+  developer     Developer    @relation(fields: [developerId], references: [id])
 }

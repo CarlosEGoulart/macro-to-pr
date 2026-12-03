@@ -433,6 +433,40 @@ export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonFilter<$PrismaModel>
 }
 
+export type EnumMovementTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementType | Prisma.EnumMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementTypeFilter<$PrismaModel> | $Enums.MovementType
+}
+
+export type EnumMovementSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementSource | Prisma.EnumMovementSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementSourceFilter<$PrismaModel> | $Enums.MovementSource
+}
+
+export type EnumMovementTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementType | Prisma.EnumMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementTypeWithAggregatesFilter<$PrismaModel> | $Enums.MovementType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMovementTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMovementTypeFilter<$PrismaModel>
+}
+
+export type EnumMovementSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementSource | Prisma.EnumMovementSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementSourceWithAggregatesFilter<$PrismaModel> | $Enums.MovementSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMovementSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMovementSourceFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -832,6 +866,40 @@ export type NestedJsonFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumMovementTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementType | Prisma.EnumMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementTypeFilter<$PrismaModel> | $Enums.MovementType
+}
+
+export type NestedEnumMovementSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementSource | Prisma.EnumMovementSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementSourceFilter<$PrismaModel> | $Enums.MovementSource
+}
+
+export type NestedEnumMovementTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementType | Prisma.EnumMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementType[] | Prisma.ListEnumMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementTypeWithAggregatesFilter<$PrismaModel> | $Enums.MovementType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMovementTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMovementTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumMovementSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MovementSource | Prisma.EnumMovementSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MovementSource[] | Prisma.ListEnumMovementSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMovementSourceWithAggregatesFilter<$PrismaModel> | $Enums.MovementSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMovementSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMovementSourceFilter<$PrismaModel>
 }
 
 

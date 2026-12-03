@@ -29,6 +29,16 @@ export interface GatewayCobrarDados {
 }
 
 /**
+ * Resultado da consulta de um pagamento junto ao gateway.
+ */
+export interface GatewayBuscarPagamentoResult {
+  /** Identificador do pagamento no gateway. */
+  id: string;
+  /** Status do pagamento retornado pelo gateway (ex.: approved, rejected, pending). */
+  status: string;
+}
+
+/**
  * Serviço de integração com o gateway de pagamento (Mercado Pago).
  *
  * É um provider injetável e dublável: em testes de integração ele é trocado
@@ -50,6 +60,23 @@ export class GatewayService {
     // com o access token de PAGAMENTO_ACCESS_TOKEN e cabeçalho X-Idempotency-Key.
     throw new Error(
       'GatewayService.cobrar não implementado: use um dublê em testes.',
+    );
+  }
+
+  /**
+   * Consulta o status de um pagamento já existente no gateway.
+   *
+   * Usado pelo webhook para confirmar o pagamento antes de atualizar o pedido.
+   *
+   * @param gatewayPaymentId - Identificador do pagamento no gateway.
+   */
+  async buscarPagamento(
+    _gatewayPaymentId: string,
+  ): Promise<GatewayBuscarPagamentoResult> {
+    // TODO #14: implementar chamada real ao Mercado Pago (GET /v1/payments/{id})
+    // com o access token de PAGAMENTO_ACCESS_TOKEN.
+    throw new Error(
+      'GatewayService.buscarPagamento não implementado: use um dublê em testes.',
     );
   }
 }

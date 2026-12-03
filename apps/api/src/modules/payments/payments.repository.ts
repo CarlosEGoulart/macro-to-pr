@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { PaymentStatus } from '../../generated/prisma/client.js';
+import {
+  PaymentStatus,
+  CreditOrderStatus,
+  MovementType,
+  MovementSource,
+} from '../../generated/prisma/client.js';
+import { PrismaClient } from '../../generated/prisma/client.js';
 
 @Injectable()
 export class PaymentsRepository {
@@ -71,5 +77,140 @@ export class PaymentsRepository {
       select: { email: true },
     });
     return developer?.email ?? null;
+  }
+
+  /**
+   * Busca um Payment pelo `gatewayPaymentId` (identificador do gateway).
+   *
+   * Usado para idempotência: se já existe um Payment com esse identificador,
+   * a notificação já foi processada e não deve gerar efeitos colaterais.
+   *
+   * @param tx - cliente Prisma opcional (para uso dentro de transação).
+   */
+  async findPaymentByGatewayPaymentId(
+    gatewayPaymentId: string,
+    tx: PrismaClient = this.prisma,
+  ) {
+    return tx.payment.findUnique({
+      where: { gatewayPaymentId },
+      include: { creditOrder: true },
+    });
+  }
+
+  /**
+   * Atualiza o status do Payment (ex.: para `Confirmed`) dentro de uma
+   * transação atômica.
+   *
+   * @param paymentId - ID do Payment.
+   * @param status - Novo status do Payment.
+   * @param tx - cliente Prisma opcional (para uso dentro de transação).
+   */
+  async updatePaymentStatus(
+    paymentId: string,
+    status: PaymentStatus,
+    tx: PrismaClient = this.prisma,
+  ) {
+    return tx.payment.update({
+      where: { id: paymentId },
+      data: { status },
+    });
+  }
+
+  /**
+   * Atualiza o status do CreditOrder (ex.: para `Paid`) dentro de uma
+   * transação atômica.
+   *
+   * @param creditOrderId - ID do Pedido de créditos.
+   * @param status - Novo status do Pedido.
+   * @param tx - cliente Prisma opcional (para uso dentro de transação).
+   */
+  async updateCreditOrderStatus(
+    creditOrderId: string,
+    status: CreditOrderStatus,
+    tx: PrismaClient = this.prisma,
+  ) {
+    return tx.creditOrder.update({
+      where: { id: creditOrderId },
+      data: { status },
+    });
+  }
+
+  /**
+   * Busca o CreditBalance de um desenvolvedor dentro de uma transação.
+   *
+   * @param developerId - ID do desenvolvedor.
+   * @param tx - cliente Prisma opcional (para uso dentro de transação).
+   */
+  async findCreditBalanceByDeveloper(
+    developerId: string,
+    tx: PrismaClient = this.prisma,
+  ) {
+    return tx.creditBalance.findUnique({
+      where: { developerId },
+    });
+  }
+
+  /**
+   * Cria ou atualiza o CreditBalance de um desenvolvedor, somando `amountCents`
+   * ao saldo atual. Retorna o saldo já atualizado.
+   *
+   * @param developerId - ID do desenvolvedor.
+   * @param amountCents - Valor a somar ao saldo.
+   * @param tx - cliente Prisma opcional (para uso dentro de transação).
+   */
+  async upsertCreditBalance(
+    developerId: string,
+    amountCents: number,
+    tx: PrismaClient = this.prisma,
+  ) {
+    const existente = await tx.creditBalance.findUnique({
+      where: { developerId },
+    });
+
+    if (existente) {
+      return tx.creditBalance.update({
+        where: { developerId },
+        data: {
+          amount: {
+            increment: amountCents,
+          },
+        },
+      });
+    }
+
+    return tx.creditBalance.create({
+      data: {
+        developerId,
+        amount: amountCents,
+      },
+    });
+  }
+
+  /**
+   * Cria um CreditMovement de entrada (tipo Credit) dentro de uma transação.
+   *
+   * @param developerId - ID do desenvolvedor.
+   * @param amount - Valor do movimento.
+   * @param balanceAfter - Saldo após o movimento.
+   * @param sourceId - ID da fonte (ex.: id do CreditOrder).
+   * @param tx - cliente Prisma opcional (para uso dentro de transação).
+   */
+  async createCreditMovement(
+    developerId: string,
+    amount: number,
+    balanceAfter: number,
+    sourceId: string,
+    tx: PrismaClient = this.prisma,
+  ) {
+    return tx.creditMovement.create({
+      data: {
+        developerId,
+        type: MovementType.Credit,
+        amount,
+        balanceAfter,
+        source: MovementSource.CreditOrder,
+        sourceId,
+      },
+    });
   }
 }

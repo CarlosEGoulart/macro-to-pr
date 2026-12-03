@@ -72,3 +72,13 @@ export type CreditOrder = Prisma.CreditOrderModel
  * 
  */
 export type Payment = Prisma.PaymentModel
+/**
+ * Model CreditBalance
+ * 
+ */
+export type CreditBalance = Prisma.CreditBalanceModel
+/**
+ * Model CreditMovement
+ * 
+ */
+export type CreditMovement = Prisma.CreditMovementModel

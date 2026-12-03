@@ -407,7 +407,9 @@ export const ModelName = {
   Project: 'Project',
   CreditPackage: 'CreditPackage',
   CreditOrder: 'CreditOrder',
-  Payment: 'Payment'
+  Payment: 'Payment',
+  CreditBalance: 'CreditBalance',
+  CreditMovement: 'CreditMovement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "demand" | "taskPlan" | "task" | "taskDependency" | "developer" | "gitHubAccount" | "repository" | "project" | "creditPackage" | "creditOrder" | "payment"
+    modelProps: "demand" | "taskPlan" | "task" | "taskDependency" | "developer" | "gitHubAccount" | "repository" | "project" | "creditPackage" | "creditOrder" | "payment" | "creditBalance" | "creditMovement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1241,6 +1243,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CreditBalance: {
+      payload: Prisma.$CreditBalancePayload<ExtArgs>
+      fields: Prisma.CreditBalanceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CreditBalanceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CreditBalanceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>
+        }
+        findFirst: {
+          args: Prisma.CreditBalanceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CreditBalanceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>
+        }
+        findMany: {
+          args: Prisma.CreditBalanceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>[]
+        }
+        create: {
+          args: Prisma.CreditBalanceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>
+        }
+        createMany: {
+          args: Prisma.CreditBalanceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CreditBalanceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>[]
+        }
+        delete: {
+          args: Prisma.CreditBalanceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>
+        }
+        update: {
+          args: Prisma.CreditBalanceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>
+        }
+        deleteMany: {
+          args: Prisma.CreditBalanceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CreditBalanceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditBalanceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>[]
+        }
+        upsert: {
+          args: Prisma.CreditBalanceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditBalancePayload>
+        }
+        aggregate: {
+          args: Prisma.CreditBalanceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCreditBalance>
+        }
+        groupBy: {
+          args: Prisma.CreditBalanceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditBalanceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CreditBalanceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditBalanceCountAggregateOutputType> | number
+        }
+      }
+    }
+    CreditMovement: {
+      payload: Prisma.$CreditMovementPayload<ExtArgs>
+      fields: Prisma.CreditMovementFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CreditMovementFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CreditMovementFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>
+        }
+        findFirst: {
+          args: Prisma.CreditMovementFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CreditMovementFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>
+        }
+        findMany: {
+          args: Prisma.CreditMovementFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>[]
+        }
+        create: {
+          args: Prisma.CreditMovementCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>
+        }
+        createMany: {
+          args: Prisma.CreditMovementCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CreditMovementCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>[]
+        }
+        delete: {
+          args: Prisma.CreditMovementDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>
+        }
+        update: {
+          args: Prisma.CreditMovementUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>
+        }
+        deleteMany: {
+          args: Prisma.CreditMovementDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CreditMovementUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditMovementUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>[]
+        }
+        upsert: {
+          args: Prisma.CreditMovementUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditMovementPayload>
+        }
+        aggregate: {
+          args: Prisma.CreditMovementAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCreditMovement>
+        }
+        groupBy: {
+          args: Prisma.CreditMovementGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditMovementGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CreditMovementCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditMovementCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1425,6 +1575,29 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const CreditBalanceScalarFieldEnum = {
+  developerId: 'developerId',
+  amount: 'amount',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CreditBalanceScalarFieldEnum = (typeof CreditBalanceScalarFieldEnum)[keyof typeof CreditBalanceScalarFieldEnum]
+
+
+export const CreditMovementScalarFieldEnum = {
+  id: 'id',
+  developerId: 'developerId',
+  type: 'type',
+  amount: 'amount',
+  balanceAfter: 'balanceAfter',
+  source: 'source',
+  sourceId: 'sourceId',
+  createdAt: 'createdAt'
+} as const
+
+export type CreditMovementScalarFieldEnum = (typeof CreditMovementScalarFieldEnum)[keyof typeof CreditMovementScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1663,6 +1836,34 @@ export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
 
 
 /**
+ * Reference to a field of type 'MovementType'
+ */
+export type EnumMovementTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MovementType'>
+    
+
+
+/**
+ * Reference to a field of type 'MovementType[]'
+ */
+export type ListEnumMovementTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MovementType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MovementSource'
+ */
+export type EnumMovementSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MovementSource'>
+    
+
+
+/**
+ * Reference to a field of type 'MovementSource[]'
+ */
+export type ListEnumMovementSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MovementSource[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1837,6 +2038,8 @@ export type GlobalOmitConfig = {
   creditPackage?: Prisma.CreditPackageOmit
   creditOrder?: Prisma.CreditOrderOmit
   payment?: Prisma.PaymentOmit
+  creditBalance?: Prisma.CreditBalanceOmit
+  creditMovement?: Prisma.CreditMovementOmit
 }
 
 /* Types for Logging */

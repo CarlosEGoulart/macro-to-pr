@@ -93,3 +93,20 @@ export const Gateway = {
 } as const
 
 export type Gateway = (typeof Gateway)[keyof typeof Gateway]
+
+
+export const MovementType = {
+  Credit: 'Credit',
+  Debit: 'Debit'
+} as const
+
+export type MovementType = (typeof MovementType)[keyof typeof MovementType]
+
+
+export const MovementSource = {
+  CreditOrder: 'CreditOrder',
+  ExecutionAttempt: 'ExecutionAttempt',
+  Refund: 'Refund'
+} as const
+
+export type MovementSource = (typeof MovementSource)[keyof typeof MovementSource]
