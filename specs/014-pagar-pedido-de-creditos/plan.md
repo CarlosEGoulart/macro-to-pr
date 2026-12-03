@@ -73,7 +73,7 @@
   - Teste primeiro: passo técnico, não prova sozinho; destrava a Tarefa 2 (sem schema não há webhook nem cobrança).
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`).
 
-- [ ] **Tarefa 2 — Rota GET /pagamentos/configuracao devolve a Public Key**
+- [x] **Tarefa 2 — Rota GET /pagamentos/configuracao devolve a Public Key**
   - Cobre: requisito de US12 "o formulário do gateway aparece dentro da sua página"; requisito de entrega "a Public Key chega à tela pela sua API".
   - Teste primeiro: teste de integração que chama `GET /pagamentos/configuracao` com token válido, espera 200 com `publicKey` não vazia; sem token, espera 401. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/payments/payments.controller.ts`, `payments.module.ts`, DTO de resposta.
