@@ -58,7 +58,7 @@
   - Teste primeiro: teste que confirma pagamento via webhook (cenário aprovado) e verifica que o `CreditBalance` do desenvolvedor reflete os créditos do pacote. Falha antes da confirmação existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de saldo após pagamento).
 
-- [ ] **Tarefa 6 — Teste de integração: histórico mostra movimentações (CA2, CA3, CA4)**
+- [x] **Tarefa 6 — Teste de integração: histórico mostra movimentações (CA2, CA3, CA4)**
   - Cobre: CA2, CA3, CA4; requisito de entrega "cada movimentação com origem, data, quantidade adicionada ou consumida".
   - Teste primeiro: teste que confirma pagamento via webhook e executa uma tarefa, depois consulta o histórico e verifica movimentações de entrada e saída corretas. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de histórico após pagamento e execução).

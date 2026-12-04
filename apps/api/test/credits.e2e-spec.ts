@@ -728,3 +728,210 @@ describe('Credits (e2e) - Saldo reflete a compra após confirmação (CA7)', () 
     expect(movements.length).toBe(0);
   });
 });
+
+describe('Credits (e2e) - Histórico mostra movimentações após pagamento e execução (CA2, CA3, CA4)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let developerId: string;
+  let accessToken: string;
+  let creditOrderId: string;
+  let creditPackageCreditsAmount: number;
+
+  const WEBHOOK_SECRET = 'test-webhook-secret-t6-12345';
+  const GATEWAY_PAYMENT_ID = 'gateway-payment-t6-123';
+
+  const gatewayMock = {
+    buscarPagamento: vi.fn(),
+  };
+
+  beforeAll(async () => {
+    process.env.MERCADO_PAGO_WEBHOOK_SECRET = WEBHOOK_SECRET;
+
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule, JwtModule.register({ secret: process.env.JWT_SECRET })],
+    })
+      .overrideProvider(GatewayService)
+      .useValue(gatewayMock)
+      .compile();
+
+    app = moduleFixture.createNestApplication();
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+    await app.init();
+
+    const developer = await prisma.developer.create({
+      data: {
+        email: 'dev-t6@test.com',
+        name: 'Dev T6 Teste',
+      },
+    });
+    developerId = developer.id;
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+
+    const creditPackage = await prisma.creditPackage.create({
+      data: {
+        name: 'Pacote T6',
+        creditsAmount: 100,
+        priceCents: 4990,
+        active: true,
+        sortOrder: 30,
+      },
+    });
+    creditPackageCreditsAmount = creditPackage.creditsAmount;
+
+    const creditOrder = await prisma.creditOrder.create({
+      data: {
+        developerId,
+        packageId: creditPackage.id,
+        creditsAmount: creditPackage.creditsAmount,
+        priceCents: creditPackage.priceCents,
+        status: 'AwaitingPayment',
+      },
+    });
+    creditOrderId = creditOrder.id;
+
+    await prisma.payment.create({
+      data: {
+        creditOrderId: creditOrder.id,
+        gateway: 'MercadoPago',
+        gatewayPaymentId: GATEWAY_PAYMENT_ID,
+        amountCents: creditPackage.priceCents,
+        status: PaymentStatus.AwaitingConfirmation,
+        payload: {},
+        signatureVerified: false,
+      },
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.creditMovement.deleteMany({ where: { developerId } });
+    await prisma.creditBalance.deleteMany({ where: { developerId } });
+    await prisma.payment.deleteMany({ where: { gatewayPaymentId: GATEWAY_PAYMENT_ID } });
+    await prisma.creditOrder.deleteMany({ where: { id: creditOrderId } });
+    await prisma.creditPackage.deleteMany({ where: { name: 'Pacote T6' } });
+    await prisma.developer.deleteMany({ where: { email: 'dev-t6@test.com' } });
+    await app.close();
+  });
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    // Reseta o estado entre os cenários: pagamento volta a aguardar confirmação,
+    // pedido volta a Aguardando pagamento, saldo e movimentos são limpos.
+    await prisma.payment.update({
+      where: { gatewayPaymentId: GATEWAY_PAYMENT_ID },
+      data: { status: PaymentStatus.AwaitingConfirmation, confirmedAt: null },
+    });
+    await prisma.creditOrder.update({
+      where: { id: creditOrderId },
+      data: { status: 'AwaitingPayment' as const },
+    });
+    await prisma.creditMovement.deleteMany({ where: { developerId } });
+    await prisma.creditBalance.deleteMany({ where: { developerId } });
+  });
+
+  /**
+   * Monta a assinatura HMAC-SHA256 de uma notificação do Mercado Pago.
+   * Manifesto: `id:[data.id];request-id:[x-request-id];ts:[ts];`
+   * x-signature: `ts=<ts>,v1=<hmac-sha256>`
+   */
+  function assinarNotificacao(dataId: string, xRequestId: string) {
+    const ts = String(Date.now());
+    const manifesto = `id:${dataId};request-id:${xRequestId};ts:${ts};`;
+    const crypto = require('crypto');
+    const v1 = crypto
+      .createHmac('sha256', WEBHOOK_SECRET)
+      .update(manifesto)
+      .digest('hex');
+    return { ts, v1, xSignature: `ts=${ts},v1=${v1}` };
+  }
+
+  it('deve listar movimentação de entrada (Pedido pago) e saída (execução de tarefa) no histórico, ordenadas por data decrescente (CA2, CA3, CA4)', async () => {
+    // 1. Confirma o pagamento via webhook aprovado -> movimentação de entrada do Pedido (CA3).
+    gatewayMock.buscarPagamento.mockResolvedValue({
+      id: GATEWAY_PAYMENT_ID,
+      status: 'approved',
+    });
+
+    const { xSignature } = assinarNotificacao(GATEWAY_PAYMENT_ID, 'req-t6-apro');
+
+    await request(app.getHttpServer())
+      .post(`/webhooks/mercadopago?data.id=${GATEWAY_PAYMENT_ID}`)
+      .set('x-signature', xSignature)
+      .set('x-request-id', 'req-t6-apro')
+      .send({})
+      .expect(200);
+
+    const payment = await prisma.payment.findUnique({
+      where: { gatewayPaymentId: GATEWAY_PAYMENT_ID },
+    });
+    expect(payment!.status).toBe(PaymentStatus.Confirmed);
+
+    const order = await prisma.creditOrder.findUnique({
+      where: { id: creditOrderId },
+    });
+    expect(order!.status).toBe('Paid');
+
+    // Saldo após a entrada = créditos do pacote (100).
+    const balanceAfterEntrada = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(balanceAfterEntrada!.amount).toBe(creditPackageCreditsAmount);
+
+    // 2. Executa uma tarefa que consome 30 créditos -> movimentação de saída (CA4).
+    //    A rota de execução pertence à US06-US10 (fora de escopo desta tarefa), então
+    //    registramos diretamente o débito associado a uma ExecutionAttempt/Task.
+    //    sourceId não é FK no schema: qualquer id de tarefa serve.
+    const taskId = '00000000-0000-0000-0000-000000000901';
+    await prisma.creditMovement.create({
+      data: {
+        developerId,
+        type: 'Debit' as const,
+        amount: 30,
+        balanceAfter: creditPackageCreditsAmount - 30,
+        source: 'ExecutionAttempt' as const,
+        sourceId: taskId,
+      },
+    });
+
+    // 3. Consulta o histórico e verifica entrada + saída (CA2).
+    const response = await request(app.getHttpServer())
+      .get('/credits/movimentacoes')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    const body = response.body as {
+      data: Array<{
+        id: string;
+        tipo: string;
+        quantidade: number;
+        saldoApós: number;
+        origem: string;
+        idDaOrigem: string;
+        data: string;
+      }>;
+    };
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data).toHaveLength(2);
+
+    // Ordenado por createdAt decrescente: a saída (criada depois) vem primeiro.
+    expect(body.data[0].tipo).toBe('saída');
+    expect(body.data[0].origem).toBe('Tentativa');
+    expect(body.data[0].idDaOrigem).toBe(taskId);
+    expect(body.data[0].quantidade).toBe(30);
+    expect(body.data[0].saldoApós).toBe(creditPackageCreditsAmount - 30);
+    expect(body.data[0].data).toBeDefined();
+
+    expect(body.data[1].tipo).toBe('entrada');
+    expect(body.data[1].origem).toBe('Pedido');
+    expect(body.data[1].idDaOrigem).toBe(creditOrderId);
+    expect(body.data[1].quantidade).toBe(creditPackageCreditsAmount);
+    expect(body.data[1].saldoApós).toBe(creditPackageCreditsAmount);
+    expect(body.data[1].data).toBeDefined();
+  });
+});
