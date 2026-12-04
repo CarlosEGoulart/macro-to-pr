@@ -14,9 +14,9 @@ process.env.JWT_SECRET = 'test-secret-123456';
 process.env.DATABASE_URL =
   'postgresql://app:app@localhost:5432/appdb?schema=public';
 // Public Key de teste do gateway (nunca vem do repositório; injetada via env)
-process.env.PAGAMENTO_PUBLIC_KEY = 'TEST-PUBLIC-KEY-12345';
+process.env.MERCADO_PAGO_PUBLIC_KEY = 'TEST-PUBLIC-KEY-12345';
 // Segredo de assinatura do webhook (usado nos testes de HMAC-SHA256)
-process.env.PAGAMENTO_WEBHOOK_SECRET = 'test-webhook-secret-12345';
+process.env.MERCADO_PAGO_WEBHOOK_SECRET = 'test-webhook-secret-12345';
 
 describe('Payments (e2e) - GET /pagamentos/configuracao', () => {
   let app: INestApplication;
@@ -69,7 +69,7 @@ describe('Payments (e2e) - GET /pagamentos/configuracao', () => {
     expect(body.data).toBeDefined();
     expect(typeof body.data.publicKey).toBe('string');
     expect(body.data.publicKey.length).toBeGreaterThan(0);
-    expect(body.data.publicKey).toBe(process.env.PAGAMENTO_PUBLIC_KEY);
+    expect(body.data.publicKey).toBe(process.env.MERCADO_PAGO_PUBLIC_KEY);
   });
 
   it('deve devolver 401 quando GET /pagamentos/configuracao é chamado sem token', async () => {

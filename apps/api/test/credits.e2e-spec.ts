@@ -494,7 +494,7 @@ describe('Credits (e2e) - Saldo reflete a compra após confirmação (CA7)', () 
   };
 
   beforeAll(async () => {
-    process.env.PAGAMENTO_WEBHOOK_SECRET = WEBHOOK_SECRET;
+    process.env.MERCADO_PAGO_WEBHOOK_SECRET = WEBHOOK_SECRET;
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule, JwtModule.register({ secret: process.env.JWT_SECRET })],
