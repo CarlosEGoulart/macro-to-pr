@@ -33,7 +33,7 @@
      Mais de 10 tarefas: a história é grande demais, divida em duas Issues.
      Toda tarefa começa pelo teste (RED), então toda tarefa cita o critério que prova. -->
 
-- [ ] **Tarefa 1 — Entidades CreditBalance e CreditMovement no schema + migration**
+- [x] **Tarefa 1 — Entidades CreditBalance e CreditMovement no schema + migration**
   - Cobre: suporte de dados a CA1–CA6; requisito de entrega "saldo e movimentações são entidades separadas, e o desenvolvedor só consulta o seu próprio".
   - Teste primeiro: passo técnico, não prova sozinho; destrava a Tarefa 2 (sem schema não há consulta de saldo nem histórico).
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`).
