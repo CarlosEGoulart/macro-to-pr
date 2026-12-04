@@ -39,7 +39,7 @@
   - Teste primeiro: passo técnico (sem teste de comportamento; valida-se na Tarefa 2).
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`).
 
-- [ ] **Tarefa 2 — Rota POST /tarefas/:id/executar inicia a execução (CA1)**
+- [x] **Tarefa 2 — Rota POST /tarefas/:id/executar inicia a execução (CA1)**
   - Cobre: CA1 (tarefa em plano aprovado, dependências atendidas, saldo suficiente → nova Tentativa iniciada).
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/executar` com token válido, plano aprovado, dependências atendidas, saldo suficiente, espera 201 com `ExecutionAttempt` criada. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`, `executions.repository.ts`, DTOs.
