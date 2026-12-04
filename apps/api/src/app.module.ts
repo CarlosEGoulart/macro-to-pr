@@ -30,6 +30,7 @@ import { CreditsModule } from './modules/credits/credits.module.js';
 import { SaldoModule } from './modules/credits/saldo.module.js';
 import { MovimentacoesModule } from './modules/credits/movimentacoes.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
+import { ExecutionsModule } from './modules/executions/executions.module.js';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     SaldoModule,
     MovimentacoesModule,
     PaymentsModule,
+    ExecutionsModule,
   ],
   controllers: [AppController, AuthController],
   providers: [

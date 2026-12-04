@@ -55,6 +55,8 @@ export const ModelName = {
   TaskPlan: 'TaskPlan',
   Task: 'Task',
   TaskDependency: 'TaskDependency',
+  ExecutionAttempt: 'ExecutionAttempt',
+  ExecutionResult: 'ExecutionResult',
   Developer: 'Developer',
   GitHubAccount: 'GitHubAccount',
   Repository: 'Repository',
@@ -132,6 +134,32 @@ export const TaskDependencyScalarFieldEnum = {
 } as const
 
 export type TaskDependencyScalarFieldEnum = (typeof TaskDependencyScalarFieldEnum)[keyof typeof TaskDependencyScalarFieldEnum]
+
+
+export const ExecutionAttemptScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  status: 'status',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  failureReason: 'failureReason',
+  creditConsumed: 'creditConsumed',
+  creditRefunded: 'creditRefunded'
+} as const
+
+export type ExecutionAttemptScalarFieldEnum = (typeof ExecutionAttemptScalarFieldEnum)[keyof typeof ExecutionAttemptScalarFieldEnum]
+
+
+export const ExecutionResultScalarFieldEnum = {
+  id: 'id',
+  executionAttemptId: 'executionAttemptId',
+  diff: 'diff',
+  filesChanged: 'filesChanged',
+  summary: 'summary',
+  createdAt: 'createdAt'
+} as const
+
+export type ExecutionResultScalarFieldEnum = (typeof ExecutionResultScalarFieldEnum)[keyof typeof ExecutionResultScalarFieldEnum]
 
 
 export const DeveloperScalarFieldEnum = {

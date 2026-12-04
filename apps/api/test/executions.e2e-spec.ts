@@ -1,0 +1,250 @@
+process.env.JWT_SECRET = 'test-secret-123456';
+process.env.DATABASE_URL =
+  process.env.DATABASE_URL ??
+  'postgresql://app:app@localhost:5432/appdb?schema=public';
+
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { Test } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+import { AppModule } from '../src/app.module.js';
+import request from 'supertest';
+import {
+  TaskPlanStatus,
+  TaskStatus,
+  ExecutionAttemptStatus,
+  MovementType,
+  MovementSource,
+} from '../src/generated/prisma/client.js';
+
+/**
+ * E2E — US06 / CA1: Iniciar execução de Tarefa (POST /tarefas/:id/executar).
+ *
+ * Cenário: Tarefa em Plano de Tarefas aprovado, dependências atendidas,
+ * saldo suficiente → deve criar ExecutionAttempt (status Executing) e debitar
+ * 1 crédito, retornando 201.
+ */
+describe('Executions (e2e) - POST /tarefas/:id/executar (CA1)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let projectId: string;
+  let demandId: string;
+  let planId: string;
+  let taskId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+
+    // Estado limpo e idempotente para os desenvolvedores de teste.
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-' } } },
+    });
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-' } } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-' } },
+    });
+
+    // Conta GitHub do desenvolvedor (exigida pelo FK de Developer e Repository).
+    const githubAccount = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: `gh-exec-${Date.now()}`,
+        githubLogin: 'execgh',
+        accessToken: 'ghp_exec_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    // Desenvolvedor autenticado.
+    const developer = await prisma.developer.create({
+      data: {
+        email: `exec-dev-${Date.now()}@test.com`,
+        name: 'Dev Exec Teste',
+        githubAccountId: githubAccount.id,
+      },
+    });
+    developerId = developer.id;
+
+    // Repositório da conta GitHub.
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: githubAccount.id,
+        name: `exec-repo-${Date.now()}`,
+        fullName: 'owner/exec-repo',
+        url: 'https://github.com/owner/exec-repo',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    // Projeto do desenvolvedor.
+    const project = await prisma.project.create({
+      data: {
+        name: `exec-projeto-${Date.now()}`,
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+    projectId = project.id;
+
+    // Demanda pertencente ao desenvolvedor.
+    const demand = await prisma.demand.create({
+      data: {
+        title: `exec-demanda-${Date.now()}`,
+        description: 'Descrição da demanda de execução.',
+        type: 'feature',
+        priority: 'high',
+        projectId,
+        status: 'PlanApproved',
+      },
+    });
+    demandId = demand.id;
+
+    // Plano aprovado com a tarefa.
+    const plan = await prisma.taskPlan.create({
+      data: {
+        demandId,
+        status: TaskPlanStatus.Approved,
+        approvedAt: new Date(),
+      },
+    });
+    planId = plan.id;
+
+    // Tarefa sem dependências (dependências atendidas).
+    const task = await prisma.task.create({
+      data: {
+        title: `exec-tarefa-${Date.now()}`,
+        description: 'Tarefa pronta para executar.',
+        demandId,
+        planId,
+        status: TaskStatus.Eligible,
+        order: 1,
+      },
+    });
+    taskId = task.id;
+
+    // Saldo suficiente (5 créditos) para o desenvolvedor.
+    await prisma.creditBalance.create({
+      data: { developerId, amount: 5 },
+    });
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+  });
+
+  afterAll(async () => {
+    // Limpeza dos recursos criados nesta spec (ordem respeita FKs).
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-' } } });
+    await prisma.repository.deleteMany({ where: { name: { contains: 'exec-repo-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: 'execgh' },
+    });
+    await app.close();
+  });
+
+  it('deve iniciar a execução da tarefa e retornar 201 com ExecutionAttempt (CA1)', async () => {
+    const saldoAntes = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(201);
+
+    const body = (response.body.data ?? response.body) as {
+      id: string;
+      taskId: string;
+      status: string;
+      creditConsumed: number;
+      startedAt: string;
+    };
+
+    expect(body).toBeDefined();
+    expect(body.id).toBeDefined();
+    expect(body.taskId).toBe(taskId);
+    expect(body.status).toBe(ExecutionAttemptStatus.Executing);
+    expect(body.creditConsumed).toBe(1);
+    expect(body.startedAt).toBeDefined();
+
+    // ExecutionAttempt persistida no banco.
+    const attempt = await prisma.executionAttempt.findUnique({
+      where: { id: body.id },
+    });
+    expect(attempt).not.toBeNull();
+    expect(attempt!.status).toBe(ExecutionAttemptStatus.Executing);
+    expect(attempt!.creditConsumed).toBe(1);
+    expect(attempt!.creditRefunded).toBe(0);
+    expect(attempt!.startedAt).toBeDefined();
+    expect(attempt!.finishedAt).toBeNull();
+
+    // Saldo debitado em 1 crédito.
+    const saldoDepois = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(saldoDepois!.amount).toBe(saldoAntes!.amount - 1);
+
+    // Movimentação de débito registrada.
+    const movimento = await prisma.creditMovement.findFirst({
+      where: {
+        developerId,
+        type: MovementType.Debit,
+        source: MovementSource.ExecutionAttempt,
+        sourceId: body.id,
+      },
+    });
+    expect(movimento).not.toBeNull();
+    expect(movimento!.amount).toBe(1);
+  });
+});

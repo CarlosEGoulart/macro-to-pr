@@ -70,6 +70,15 @@ export const TaskStatus = {
 export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
 
 
+export const ExecutionAttemptStatus = {
+  Executing: 'Executing',
+  CompletedWithResult: 'CompletedWithResult',
+  Failed: 'Failed'
+} as const
+
+export type ExecutionAttemptStatus = (typeof ExecutionAttemptStatus)[keyof typeof ExecutionAttemptStatus]
+
+
 export const CreditOrderStatus = {
   AwaitingPayment: 'AwaitingPayment',
   Paid: 'Paid',
