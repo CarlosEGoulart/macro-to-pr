@@ -34,7 +34,7 @@
      Mais de 10 tarefas: a história é grande demais, divida em duas Issues.
      Toda tarefa começa pelo teste (RED), então toda tarefa cita o critério que prova. -->
 
-- [ ] **Tarefa 1 — Entidades ExecutionAttempt e ExecutionResult no schema + migration**
+- [x] **Tarefa 1 — Entidades ExecutionAttempt e ExecutionResult no schema + migration**
   - Cobre: suporte de dados a CA1–CA6; passo técnico, não prova sozinho; destrava a Tarefa 2 (sem schema não há execução nem resultado).
   - Teste primeiro: passo técnico (sem teste de comportamento; valida-se na Tarefa 2).
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`).
