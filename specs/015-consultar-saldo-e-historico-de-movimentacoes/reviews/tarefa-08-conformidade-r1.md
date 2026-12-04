@@ -4,18 +4,21 @@
 
 ### Evidências revisadas
 
-**Diff examinado:** `git diff e471c193d4e6e5d2e3f4a5b6c7d8e9f0a1b2c3d4`
+**1. Comando de diff exato:**
+`git diff e471c193d4e6e5d2e3f4a5b6c7d8e9f0a1b2c3d4`
 
-Apenas um arquivo de código foi alterado: `apps/api/src/modules/payments/payments.service.ts`. O arquivo `apps/api/test/credits.e2e-spec.ts` também aparece no diff (foi modificado pela Tarefa 5), mas não é parte da alteração da Tarefa 8.
+**2. Arquivo alterado:**
+- `apps/api/src/modules/payments/payments.service.ts` (único arquivo modificado)
 
 ### Critérios de aceite da spec ligados a esta tarefa (transcritos na íntegra)
 - **CA1** — Dado que estou autenticado, quando consulto meu Saldo, então visualizo a quantidade correspondente de créditos disponíveis para uso.
+- CA2–CA7 não são cobertos diretamente por esta tarefa (tarefas técnicas de suporte a dados), mas a correção de `creditOrder.creditsAmount` garante que o valor do Saldo seja a quantidade de créditos, não o preço em centavos.
 
 ### Avaliação por critério
 
 | Critério | Situação | Onde |
 |---|---|---|
-| CA1 — Saldo reflete a compra em créditos (`creditsAmount`), não em centavos (`priceCents`) | atendido | `apps/api/src/modules/payments/payments.service.ts`:323 (`upsertCreditBalance`) e :325–326 (`createCreditMovement`) — agora usam `creditOrderAtualizado.creditsAmount` em vez de `payment.amountCents` |
+| CA1 — Dado que estou autenticado, quando consulto meu Saldo, então visualizo a quantidade correspondente de créditos disponíveis para uso. | atendido | `apps/api/src/modules/payments/payments.service.ts:323-335` — método `processarEmTransacao` chama `upsertCreditBalance` e `createCreditMovement` passando `creditOrderAtualizado.creditsAmount` (quantidade de créditos) em vez de `payment.amountCents` (preço em centavos). |
 
 ### Resultado do teste executado
 
@@ -26,10 +29,10 @@ Test Files  1 passed (1)
 Tests       11 passed (11)
 ```
 
-O caso `APRO / aprovado` da Tarefa 5 verifica que `CreditBalance.amount` reflete os `creditsAmount` do pacote (100), não o `amountCents` do pagamento (4990). O teste passa com a correção aplicada.
+O caso de teste `APRO / aprovado: saldo reflete os créditos do pacote somente quando o pagamento é confirmado (CA7 + CA1)` passa, verificando que `creditBalance.amount` equivale a `creditPackage.creditsAmount` (quantidade de créditos), não a `priceCents` (preço em centavos).
 
-### Apontamentos bloqueantes
+### Apontamentos
 
-**Nenhum.** O código de produção está conforme o spec e com `docs/architecture.md` (o glossário define `CreditOrder.creditsAmount` como a quantidade de créditos, e `CreditBalance.amount` / `CreditMovement.amount` devem refletir essa quantidade, não o preço em centavos do pagamento).
+**Nenhum.** A implementação está conforme a spec (CA1) e com `docs/architecture.md` (o campo `creditOrder.creditsAmount` representa a quantidade de créditos, e `CreditBalance.amount` / `CreditMovement.amount` devem refletir essa quantidade, não o preço em centavos do pagamento).
 
 **APROVADO.** Sem apontamentos. Não foi escrito nem corrigido nada no trabalho do implementador.

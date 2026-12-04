@@ -63,7 +63,7 @@
   - Teste primeiro: teste que confirma pagamento via webhook e executa uma tarefa, depois consulta o histórico e verifica movimentações de entrada e saída corretas. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de histórico após pagamento e execução).
 
-- [ ] **Tarefa 7 — Teste de integração: isolamento de saldo e histórico entre desenvolvedores (CA6)**
+- [x] **Tarefa 7 — Teste de integração: isolamento de saldo e histórico entre desenvolvedores (CA6)**
   - Cobre: CA6 (consulta de Saldo/ histórico de outro Desenvolvedor → acesso impedido).
   - Teste primeiro: teste de integração que chama `GET /credits/saldo` ou `GET /credits/movimentacoes` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de isolamento).
