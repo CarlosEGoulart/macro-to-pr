@@ -77,3 +77,36 @@ export const CreditOrderStatus = {
 } as const
 
 export type CreditOrderStatus = (typeof CreditOrderStatus)[keyof typeof CreditOrderStatus]
+
+
+export const PaymentStatus = {
+  AwaitingConfirmation: 'AwaitingConfirmation',
+  Confirmed: 'Confirmed',
+  NotApproved: 'NotApproved'
+} as const
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const Gateway = {
+  MercadoPago: 'MercadoPago'
+} as const
+
+export type Gateway = (typeof Gateway)[keyof typeof Gateway]
+
+
+export const MovementType = {
+  Credit: 'Credit',
+  Debit: 'Debit'
+} as const
+
+export type MovementType = (typeof MovementType)[keyof typeof MovementType]
+
+
+export const MovementSource = {
+  CreditOrder: 'CreditOrder',
+  ExecutionAttempt: 'ExecutionAttempt',
+  Refund: 'Refund'
+} as const
+
+export type MovementSource = (typeof MovementSource)[keyof typeof MovementSource]

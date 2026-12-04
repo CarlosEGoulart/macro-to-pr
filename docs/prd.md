@@ -207,7 +207,7 @@
 
 ---
 
-### US12 — Pagar Pedido de Créditos e receber créditos · `Must Have` · `M` · Status: `🟡 Ready`
+### US12 — Pagar Pedido de Créditos e receber créditos · `Must Have` · `M` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** realizar o pagamento de um Pedido de créditos, **para que** os créditos adquiridos sejam adicionados ao meu Saldo somente após a confirmação do pagamento.
 

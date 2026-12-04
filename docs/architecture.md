@@ -598,3 +598,47 @@ jobs:
 > ✍️ **Documento pronto para commit.**  
 > Antes de commitar, rode `/utf-tutor architecture` se quiser entender monorepo, camadas, ORM e o diagrama ER em cima das *suas* escolhas, não em exemplo genérico.  
 > Próximo passo oficial: `/utf-setup`.
+
+## 13. Máquina de estados do Pedido de Créditos (US12)
+
+O Pedido de créditos (`CreditOrder`) segue uma máquina de estados que rege quando o pagamento é considerado confirmado e quando os créditos são liberados ao Saldo (`CreditBalance`).
+
+### Estados
+
+| Estado do negócio | Enum persistido (`CreditOrderStatus`) | Significado |
+|-------------------|--------------------------------------|-------------|
+| Aguardando pagamento | `AwaitingPayment` | Pedido criado, esperando confirmação do meio de pagamento. |
+| Em análise | — (permanece `AwaitingPayment`) | O gateway ainda não deu veredito final (pagamento pendente em análise); o Pedido continua aguardando até o servidor receber a confirmação. |
+| Pago | `Paid` | Pagamento confirmado pelo gateway via webhook; créditos adicionados ao Saldo. |
+| Não pago | `NotPaid` | Pagamento recusado ou não concluído; nenhum crédito adicionado. |
+| Estornado | — (transição de negócio a partir de `Pago`) | Pagamento já pago que foi estornado; créditos revertidos do Saldo. |
+
+> Nota: o schema de banco persiste `CreditOrder.status` com `AwaitingPayment | Paid | NotPaid`. Os estados "Em análise" e "Estornado" são estações da máquina de estados de negócio; o veredito final chega sempre pelo webhook assinado, nunca pelo navegador.
+
+### Transições permitidas
+
+- `aguardando → pago`: o webhook recebe `approved` do gateway (assinatura válida verificada com HMAC-SHA256 e `crypto.timingSafeEqual`) → `Payment` vira `Confirmed`, `CreditOrder` vira `Paid`, créditos somados ao `CreditBalance` e `CreditMovement` de entrada registrados, tudo em uma transação Prisma `$transaction` (CA1, CA7).
+- `aguardando → em análise`: o webhook recebe `pending` / `in_mediation` / `authorized` → sem mudança no `CreditOrder`, sem crédito, sem movimento (CA2, CA5).
+- `em análise → pago`: confirmação posterior do gateway (`approved`) → `Paid` + créditos ao Saldo.
+- `em análise → recusado`: o gateway informa `rejected` → `Payment` vira `NotApproved`, `CreditOrder` vira `NotPaid`, nenhum crédito (CA5).
+- `pago → estornado`: estorno de um pagamento já confirmado → reverte créditos do Saldo (movimento de débito).
+
+Efeitos colaterais (status do pedido, `CreditMovement`, `CreditBalance`) só acontecem quando o status muda de verdade — transição permitida — dentro de uma transação Prisma `$transaction`.
+
+### Transições proibidas
+
+Qualquer transição não listada acima é proibida, em especial:
+
+- `pago → em análise`
+- `pago → aguardando`
+- `recusado → pago` (Não pago não volta a Pago sem um novo pagamento confirmado)
+- `aguardando → estornado` (não há pagamento confirmado para estornar)
+- `não pago → aguardando` (não reabre automaticamente)
+
+### Idempotência
+
+A confirmação é processada uma única vez por `gatewayPaymentId` (único no `Payment`). Notificações duplicadas para o mesmo pagamento não duplicam créditos nem movimentos (CA6).
+
+### Decisão do status
+
+O status do Pedido é decidido pelo que o gateway disse ao servidor (webhook assinado e verificado), nunca pelo navegador/cliente.

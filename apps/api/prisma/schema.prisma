@@ -122,6 +122,8 @@ model Developer {
   createdAt         DateTime      @default(now())
   projects          Project[]
   creditOrders      CreditOrder[]
+  creditBalance     CreditBalance?
+  creditMovements   CreditMovement[]
 }
 
 model GitHubAccount {
@@ -166,6 +168,16 @@ enum CreditOrderStatus {
   NotPaid
 }
 
+enum PaymentStatus {
+  AwaitingConfirmation
+  Confirmed
+  NotApproved
+}
+
+enum Gateway {
+  MercadoPago
+}
+
 model CreditPackage {
   id            String        @id @default(uuid()) @db.Uuid
   name          String
@@ -186,6 +198,55 @@ model CreditOrder {
   status         CreditOrderStatus @default(AwaitingPayment)
   createdAt      DateTime         @default(now())
   paidAt         DateTime?
+  external_reference String?
+  payment        Payment?
   developer      Developer        @relation(fields: [developerId], references: [id])
   package        CreditPackage    @relation(fields: [packageId], references: [id])
+}
+
+model Payment {
+  id             String      @id @default(uuid()) @db.Uuid
+  creditOrderId  String      @unique @db.Uuid
+  gateway        Gateway
+  gatewayPaymentId String   @unique
+  amountCents    Int
+  status         PaymentStatus
+  payload        Json
+  signatureVerified Boolean
+  createdAt      DateTime   @default(now())
+  confirmedAt    DateTime?
+
+  creditOrder CreditOrder @relation(fields: [creditOrderId], references: [id])
+}
+
+enum MovementType {
+  Credit
+  Debit
+}
+
+enum MovementSource {
+  CreditOrder
+  ExecutionAttempt
+  Refund
+}
+
+model CreditBalance {
+  developerId   String       @id @db.Uuid
+  amount        Int
+  updatedAt     DateTime     @updatedAt
+
+  developer     Developer    @relation(fields: [developerId], references: [id])
+}
+
+model CreditMovement {
+  id            String       @id @default(uuid()) @db.Uuid
+  developerId   String       @db.Uuid
+  type          MovementType
+  amount        Int
+  balanceAfter  Int
+  source        MovementSource
+  sourceId      String
+  createdAt     DateTime     @default(now())
+
+  developer     Developer    @relation(fields: [developerId], references: [id])
 }
