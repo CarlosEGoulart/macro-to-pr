@@ -86,6 +86,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
   let _accessToken: string;
   let developerId: string;
   let creditOrderId: string;
+  let creditPackage: any;
 
   const WEBHOOK_SECRET = 'test-webhook-secret-12345';
   const GATEWAY_PAYMENT_ID = 'gateway-payment-webhook-123';
@@ -127,7 +128,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
     });
 
     // Pacote de créditos.
-    const creditPackage = await webhookPrisma.creditPackage.create({
+    creditPackage = await webhookPrisma.creditPackage.create({
       data: {
         name: 'Pacote Webhook',
         creditsAmount: 100,
@@ -260,7 +261,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
       where: { developerId },
     });
     expect(balance).not.toBeNull();
-    expect(balance!.amount).toBe(4990); // amountCents do Payment/CreditOrder
+    expect(balance!.amount).toBe(creditPackage.creditsAmount); // quantidade de créditos, não preço em centavos
 
     // Movimento de entrada foi registrado (CA1).
     const movements = await webhookPrisma.creditMovement.findMany({
@@ -268,8 +269,8 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
     });
     expect(movements.length).toBe(1);
     expect(movements[0].type).toBe('Credit');
-    expect(movements[0].amount).toBe(4990);
-    expect(movements[0].balanceAfter).toBe(4990);
+    expect(movements[0].amount).toBe(creditPackage.creditsAmount);
+    expect(movements[0].balanceAfter).toBe(creditPackage.creditsAmount);
     expect(movements[0].source).toBe('CreditOrder');
   });
 
@@ -351,7 +352,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
       where: { developerId },
     });
     expect(balance).not.toBeNull();
-    expect(balance!.amount).toBe(4990);
+    expect(balance!.amount).toBe(creditPackage.creditsAmount);
 
     // Movimento não foi duplicado: continua com exatamente um.
     const movements = await webhookPrisma.creditMovement.findMany({

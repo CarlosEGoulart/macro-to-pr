@@ -27,6 +27,8 @@ import { ProjectsModule } from './modules/projects/projects.module.js';
 import { DemandsModule } from './modules/demands/demands.module.js';
 import { NotionModule } from './modules/notion/notion.module.js';
 import { CreditsModule } from './modules/credits/credits.module.js';
+import { SaldoModule } from './modules/credits/saldo.module.js';
+import { MovimentacoesModule } from './modules/credits/movimentacoes.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 
 @Module({
@@ -43,6 +45,8 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     DemandsModule,
     NotionModule,
     CreditsModule,
+    SaldoModule,
+    MovimentacoesModule,
     PaymentsModule,
   ],
   controllers: [AppController, AuthController],

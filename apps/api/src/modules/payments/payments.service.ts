@@ -56,10 +56,11 @@ export class PaymentsService {
       );
     }
 
-    // 2. Cria o Payment em AwaitingConfirmation com o valor do banco.
+    // 2. Cria o Payment em AwaitingConfirmation com o valor do banco
+    // (quantidade de créditos, não o preço em centavos).
     const payment = await this.paymentsRepository.createPayment({
       creditOrderId: creditOrder.id,
-      amountCents: creditOrder.priceCents,
+      amountCents: creditOrder.creditsAmount,
     });
 
     // 3. E-mail do pagador (dono do pedido) para a cobrança.
@@ -322,13 +323,13 @@ export class PaymentsService {
       // movimento de entrada, tudo dentro da mesma transação atômica.
       const creditBalance = await this.paymentsRepository.upsertCreditBalance(
         creditOrderAtualizado.developerId,
-        paymentAtualizado.amountCents,
+        creditOrderAtualizado.creditsAmount,
         tx,
       );
 
       await this.paymentsRepository.createCreditMovement(
         creditOrderAtualizado.developerId,
-        paymentAtualizado.amountCents,
+        creditOrderAtualizado.creditsAmount,
         creditBalance.amount,
         creditOrderAtualizado.id,
         tx,
