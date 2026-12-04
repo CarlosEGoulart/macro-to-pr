@@ -8,6 +8,11 @@ import {
 } from '../../generated/prisma/client.js';
 import { PrismaClient } from '../../generated/prisma/client.js';
 
+type TxClient = Omit<
+  PrismaClient,
+  '$connect' | '$disconnect' | '$on' | '$use' | '$extends'
+>;
+
 @Injectable()
 export class PaymentsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -89,7 +94,7 @@ export class PaymentsRepository {
    */
   async findPaymentByGatewayPaymentId(
     gatewayPaymentId: string,
-    tx: PrismaClient = this.prisma,
+    tx: TxClient = this.prisma,
   ) {
     return tx.payment.findUnique({
       where: { gatewayPaymentId },
@@ -108,7 +113,7 @@ export class PaymentsRepository {
   async updatePaymentStatus(
     paymentId: string,
     status: PaymentStatus,
-    tx: PrismaClient = this.prisma,
+    tx: TxClient = this.prisma,
   ) {
     return tx.payment.update({
       where: { id: paymentId },
@@ -127,7 +132,7 @@ export class PaymentsRepository {
   async updateCreditOrderStatus(
     creditOrderId: string,
     status: CreditOrderStatus,
-    tx: PrismaClient = this.prisma,
+    tx: TxClient = this.prisma,
   ) {
     return tx.creditOrder.update({
       where: { id: creditOrderId },
@@ -143,7 +148,7 @@ export class PaymentsRepository {
    */
   async findCreditBalanceByDeveloper(
     developerId: string,
-    tx: PrismaClient = this.prisma,
+    tx: TxClient = this.prisma,
   ) {
     return tx.creditBalance.findUnique({
       where: { developerId },
@@ -161,7 +166,7 @@ export class PaymentsRepository {
   async upsertCreditBalance(
     developerId: string,
     amountCents: number,
-    tx: PrismaClient = this.prisma,
+    tx: TxClient = this.prisma,
   ) {
     const existente = await tx.creditBalance.findUnique({
       where: { developerId },
@@ -200,7 +205,7 @@ export class PaymentsRepository {
     amount: number,
     balanceAfter: number,
     sourceId: string,
-    tx: PrismaClient = this.prisma,
+    tx: TxClient = this.prisma,
   ) {
     return tx.creditMovement.create({
       data: {
