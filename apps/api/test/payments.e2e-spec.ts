@@ -260,7 +260,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
       where: { developerId },
     });
     expect(balance).not.toBeNull();
-    expect(balance!.amount).toBe(4990); // amountCents do Payment/CreditOrder
+    expect(balance!.amount).toBe(creditPackage.creditsAmount); // quantidade de créditos, não preço em centavos
 
     // Movimento de entrada foi registrado (CA1).
     const movements = await webhookPrisma.creditMovement.findMany({
