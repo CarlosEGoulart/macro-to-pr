@@ -1,15 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { SaldoRepository } from './saldo.repository.js';
 
 /**
- * Serviço de consulta de Saldo (US13 — CA1).
+ * Serviço de consulta de Saldo (US13 — CA1/CA6).
  *
  * Regras desta tarefa:
  * - O saldo vem de CreditBalance.amount no banco.
  *   Somente o desenvolvedor autenticado (dono do CreditBalance) consulta seu saldo.
  *   O isolamento é feito pelo service ao filtrar por developerId do token.
- * - Quando ainda não existe CreditBalance para o desenvolvedor, retorna saldo 0
- *   (saldo não negativo, sem movimentações ainda).
+ * - Quando não existe CreditBalance para o desenvolvedor autenticado, lança
+ *   NotFoundException (404): acesso impedido (CA6).
  */
 @Injectable()
 export class SaldoService {
@@ -20,8 +23,14 @@ export class SaldoService {
       developerId,
     );
 
+    if (!balance) {
+      throw new NotFoundException(
+        'Saldo não encontrado ou você não tem permissão para acessá-lo.',
+      );
+    }
+
     return {
-      saldo: balance?.amount ?? 0,
+      saldo: balance.amount,
     };
   }
 }

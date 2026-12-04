@@ -48,7 +48,7 @@
   - Teste primeiro: teste de integração que chama `GET /credits/movimentacoes` com token válido, espera 200 com lista de movimentações. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/credits/movimentacoes.controller.ts`, `movimentacoes.module.ts`, DTO de resposta.
 
-- [ ] **Tarefa 4 — Isolamento de desenvolvedor no saldo e histórico**
+- [x] **Tarefa 4 — Isolamento de desenvolvedor no saldo e histórico**
   - Cobre: CA6 (consulta de Saldo/ histórico de outro Desenvolvedor → acesso impedido).
   - Teste primeiro: teste de integração que chama `GET /credits/saldo` ou `GET /credits/movimentacoes` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/credits/saldo.service.ts`, `apps/api/src/modules/credits/movimentacoes.service.ts` (verificação de dono).

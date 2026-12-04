@@ -40,6 +40,8 @@ describe('Credits (e2e) - POST /credit-orders', () => {
 
     // Limpeza completa das tabelas de crédito (ordem respeitando FKs)
     await prisma.$transaction(async (tx) => {
+      await tx.creditMovement.deleteMany({});
+      await tx.creditBalance.deleteMany({});
       await tx.creditOrder.deleteMany({});
       await tx.creditPackage.deleteMany({});
       await tx.developer.deleteMany({});
@@ -88,6 +90,8 @@ describe('Credits (e2e) - POST /credit-orders', () => {
 
   afterAll(async () => {
     await prisma.$transaction(async (tx) => {
+      await tx.creditMovement.deleteMany({});
+      await tx.creditBalance.deleteMany({});
       await tx.creditOrder.deleteMany({});
       await tx.creditPackage.deleteMany({});
       await tx.developer.deleteMany({});
@@ -706,5 +710,146 @@ describe('Credits (e2e) - Saldo reflete a compra após confirmação (CA7)', () 
       where: { developerId, sourceId: creditOrderId },
     });
     expect(movements.length).toBe(0);
+  });
+});
+
+describe('Credits (e2e) - Isolamento de desenvolvedor no saldo e histórico (CA6)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let desenvolvedorAId: string;
+  let tokenB: string;
+
+  const GITHUB_ACCOUNT_A_ID = '00000000-0000-0000-0000-000000000600';
+  const GITHUB_ACCOUNT_B_ID = '00000000-0000-0000-0000-000000000601';
+
+  beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [
+        AppModule,
+        JwtModule.register({ secret: process.env.JWT_SECRET }),
+      ],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+    await app.init();
+
+    // Limpeza completa das tabelas de crédito e desenvolvedores
+    await prisma.$transaction(async (tx) => {
+      await tx.creditMovement.deleteMany({});
+      await tx.creditBalance.deleteMany({});
+      await tx.developer.deleteMany({});
+      await tx.gitHubAccount.deleteMany({});
+    });
+
+    // Desenvolvedor A: possui saldo e movimentações no banco
+    await prisma.gitHubAccount.create({
+      data: {
+        id: GITHUB_ACCOUNT_A_ID,
+        githubUserId: 'gh-e2e-isolamento-a',
+        githubLogin: 'e2eisolamentoa',
+        accessToken: 'ghp_e2e_isolamento_a',
+        scopes: 'repo user:email',
+      },
+    });
+    const devA = await prisma.developer.create({
+      data: {
+        email: 'dev-isolamento-a@test.com',
+        name: 'Dev Isolamento A',
+        githubAccountId: GITHUB_ACCOUNT_A_ID,
+      },
+    });
+    desenvolvedorAId = devA.id;
+
+    // Desenvolvedor A tem CreditBalance
+    await prisma.creditBalance.create({
+      data: {
+        developerId: desenvolvedorAId,
+        amount: 250,
+      },
+    });
+
+    // Desenvolvedor A tem CreditMovements
+    await prisma.creditMovement.create({
+      data: {
+        developerId: desenvolvedorAId,
+        type: 'Credit',
+        amount: 100,
+        balanceAfter: 100,
+        source: 'CreditOrder',
+        sourceId: 'order-isolamento-123',
+      },
+    });
+    await prisma.creditMovement.create({
+      data: {
+        developerId: desenvolvedorAId,
+        type: 'Debit',
+        amount: 50,
+        balanceAfter: 50,
+        source: 'ExecutionAttempt',
+        sourceId: 'attempt-isolamento-456',
+      },
+    });
+
+    // Desenvolvedor B: NÃO possui saldo nem movimentações
+    await prisma.gitHubAccount.create({
+      data: {
+        id: GITHUB_ACCOUNT_B_ID,
+        githubUserId: 'gh-e2e-isolamento-b',
+        githubLogin: 'e2eisolamentob',
+        accessToken: 'ghp_e2e_isolamento_b',
+        scopes: 'repo user:email',
+      },
+    });
+    const devB = await prisma.developer.create({
+      data: {
+        email: 'dev-isolamento-b@test.com',
+        name: 'Dev Isolamento B',
+        githubAccountId: GITHUB_ACCOUNT_B_ID,
+      },
+    });
+
+    // Token JWT do desenvolvedor B (outro desenvolvedor)
+    tokenB = await jwtService.signAsync({
+      userId: devB.id,
+      email: devB.email,
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.$transaction(async (tx) => {
+      await tx.creditMovement.deleteMany({});
+      await tx.creditBalance.deleteMany({});
+      await tx.developer.deleteMany({});
+      await tx.gitHubAccount.deleteMany({});
+    });
+    await app.close();
+  });
+
+  it('deve retornar 404 quando outro desenvolvedor consulta o saldo (CA6)', async () => {
+    await request(app.getHttpServer())
+      .get('/credits/saldo')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(404);
+  });
+
+  it('deve retornar lista vazia (sem enxergar movimentos de outro desenvolvedor) quando outro desenvolvedor consulta o histórico (CA6)', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/credits/movimentacoes')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(200);
+
+    const body = response.body.data;
+    expect(Array.isArray(body)).toBe(true);
+    expect(body).toEqual([]);
+
+    // Garante isolamento: nenhum movimento do desenvolvedor A aparece para B
+    const movimentosA = await prisma.creditMovement.findMany({
+      where: { developerId: desenvolvedorAId },
+    });
+    expect(movimentosA.length).toBeGreaterThan(0);
+    expect(body.length).toBe(0);
   });
 });

@@ -3,14 +3,16 @@ import { MovimentacoesRepository } from './movimentacoes.repository.js';
 import { MovimentacaoResponseDto } from './dto/movimentacoes.response.dto.js';
 
 /**
- * Serviço de consulta do histórico de Movimentações de Créditos (US13 — CA2/CA3/CA4/CA5).
+ * Serviço de consulta do histórico de Movimentações de Créditos (US13 — CA2/CA3/CA4/CA5/CA6).
  *
  * Regras desta tarefa:
  * - O histórico vem de CreditMovement filtrado por developerId do token JWT,
  *   ordenado por createdAt decrescente.
  * - Somente o desenvolvedor autenticado (dono das movimentações) consulta seu histórico;
- *   o isolamento é feito pelo service/repositorio ao filtrar por developerId do token.
- * - Quando não há movimentações, a lista vem vazia [] (o saldo vem de CreditBalance, Tarefa 1).
+ *   o isolamento é feito pelo repository ao filtrar por developerId do token.
+ *   Um desenvolvedor nunca enxerga movimentações de outro desenvolvedor (CA6).
+ * - Quando não há movimentações para o desenvolvedor autenticado, a lista vem vazia []
+ *   (CA5: ainda não existem movimentações registradas).
  */
 @Injectable()
 export class MovimentacoesService {
