@@ -224,7 +224,7 @@
 
 ---
 
-### US13 — Consultar Saldo e Histórico de Movimentações · `Must Have` · `S` · Status: `🟡 Ready`
+### US13 — Consultar Saldo e Histórico de Movimentações · `Must Have` · `S` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** consultar meu Saldo atual e o histórico de movimentações de créditos, **para que** eu saiba quantos créditos tenho disponíveis e por quais motivos meu Saldo foi alterado.
 
