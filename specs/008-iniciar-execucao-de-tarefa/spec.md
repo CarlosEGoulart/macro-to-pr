@@ -1,6 +1,6 @@
 ---
 issue: 8
-status: rascunho   # rascunho | aprovada
+status: aprovada   # rascunho | aprovada
 ---
 
 # US06 — Iniciar execução de Tarefa
