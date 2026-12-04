@@ -1,6 +1,6 @@
 ---
 issue: 15
-status: rascunho   # rascunho | aprovada
+status: aprovada   # rascunho | aprovada
 ---
 
 # US13 — Consultar Saldo e Histórico de Movimentações
