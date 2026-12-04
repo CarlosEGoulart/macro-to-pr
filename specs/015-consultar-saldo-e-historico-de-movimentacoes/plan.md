@@ -53,7 +53,7 @@
   - Teste primeiro: teste de integração que chama `GET /credits/saldo` ou `GET /credits/movimentacoes` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/credits/saldo.service.ts`, `apps/api/src/modules/credits/movimentacoes.service.ts` (verificação de dono).
 
-- [ ] **Tarefa 5 — Teste de integração: saldo reflete compra após confirmação (CA1, CA3)**
+- [x] **Tarefa 5 — Teste de integração: saldo reflete compra após confirmação (CA1, CA3)**
   - Cobre: CA1, CA7; requisito de entrega "saldo reflete a compra confirmada".
   - Teste primeiro: teste que confirma pagamento via webhook (cenário aprovado) e verifica que o `CreditBalance` do desenvolvedor reflete os créditos do pacote. Falha antes da confirmação existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de saldo após pagamento).
