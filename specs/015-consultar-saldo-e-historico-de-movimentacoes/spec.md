@@ -17,12 +17,12 @@ O Desenvolvedor já consegue criar Pedidos de créditos (US11) e pagá-los (US12
 
 ## Critérios de aceite
 
-- [ ] **CA1 — Dado** que estou autenticado, **quando** consulto meu Saldo, **então** visualizo a quantidade atual de créditos disponíveis para uso.
-- [ ] **CA2 — Dado** que existem movimentações que alteraram meu Saldo, **quando** consulto o histórico, **então** consigo visualizar cada movimentação com sua origem, data, quantidade adicionada ou consumida e o Saldo resultante.
-- [ ] **CA3 — Dado** que uma compra de créditos foi confirmada, **quando** consulto o histórico, **então** encontro uma movimentação de entrada associada ao Pedido de créditos correspondente.
-- [ ] **CA4 — Dado** que uma execução consumiu créditos conforme a política vigente, **quando** consulto o histórico, **então** encontro uma movimentação de saída associada à respectiva Tarefa ou Tentativa de execução.
-- [ ] **CA5 — Dado** que ainda não houve nenhuma movimentação de créditos na minha conta, **quando** consulto o histórico, **então** visualizo meu Saldo atual e sou informado de que ainda não existem movimentações registradas.
-- [ ] **CA6 — Dado** que tento consultar o Saldo ou histórico pertencente a outro Desenvolvedor, **quando** realizo a ação, **então** o acesso é impedido e sou informado de que não tenho permissão.
+- [x] **CA1 — Dado** que estou autenticado, **quando** consulto meu Saldo, **então** visualizo a quantidade atual de créditos disponíveis para uso.
+- [x] **CA2 — Dado** que existem movimentações que alteraram meu Saldo, **quando** consulto o histórico, **então** consigo visualizar cada movimentação com sua origem, data, quantidade adicionada ou consumida e o Saldo resultante.
+- [x] **CA3 — Dado** que uma compra de créditos foi confirmada, **quando** consulto o histórico, **então** encontro uma movimentação de entrada associada ao Pedido de créditos correspondente.
+- [x] **CA4 — Dado** que uma execução consumiu créditos conforme a política vigente, **quando** consulto o histórico, **então** encontro uma movimentação de saída associada à respectiva Tarefa ou Tentativa de execução.
+- [x] **CA5 — Dado** que ainda não houve nenhuma movimentação de créditos na minha conta, **quando** consulto o histórico, **então** visualizo meu Saldo atual e sou informado de que ainda não existem movimentações registradas.
+- [x] **CA6 — Dado** que tento consultar o Saldo ou histórico pertencente a outro Desenvolvedor, **quando** realizo a ação, **então** o acesso é impedido e sou informado de que não tenho permissão.
 
 ## Fora de escopo
 
