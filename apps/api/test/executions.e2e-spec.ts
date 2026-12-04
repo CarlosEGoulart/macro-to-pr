@@ -248,3 +248,188 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA1)', () => {
     expect(movimento!.amount).toBe(1);
   });
 });
+
+/**
+ * E2E — US06 / CA2: Plano não aprovado impede a execução (POST /tarefas/:id/executar).
+ *
+ * Cenário: Tarefa pertencente a um Plano de Tarefas NÃO aprovado (status Generated),
+ * desenvolvedor autenticado e com saldo suficiente → execução impedida (400) com
+ * motivo informado, e nenhuma ExecutionAttempt é criada.
+ */
+describe('Executions (e2e) - POST /tarefas/:id/executar (CA2)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let taskId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+
+    // Estado limpo e idempotente para os desenvolvedores de teste desta spec.
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca2-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca2-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca2-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca2-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca2-' } },
+    });
+
+    // Conta GitHub do desenvolvedor (exigida pelo FK de Developer e Repository).
+    const githubAccount = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: `gh-exec-ca2-${Date.now()}`,
+        githubLogin: 'execghca2',
+        accessToken: 'ghp_exec_ca2_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    // Desenvolvedor autenticado.
+    const developer = await prisma.developer.create({
+      data: {
+        email: `exec-ca2-dev-${Date.now()}@test.com`,
+        name: 'Dev Exec CA2 Teste',
+        githubAccountId: githubAccount.id,
+      },
+    });
+    developerId = developer.id;
+
+    // Repositório da conta GitHub.
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: githubAccount.id,
+        name: `exec-ca2-repo-${Date.now()}`,
+        fullName: 'owner/exec-ca2-repo',
+        url: 'https://github.com/owner/exec-ca2-repo',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    // Projeto do desenvolvedor.
+    const project = await prisma.project.create({
+      data: {
+        name: `exec-ca2-projeto-${Date.now()}`,
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+
+    // Demanda pertencente ao desenvolvedor.
+    const demand = await prisma.demand.create({
+      data: {
+        title: `exec-ca2-demanda-${Date.now()}`,
+        description: 'Descrição da demanda de execução (CA2).',
+        type: 'feature',
+        priority: 'high',
+        projectId: project.id,
+        status: 'PlanApproved',
+      },
+    });
+
+    // Plano NÃO aprovado (status Generated) com a tarefa.
+    const plan = await prisma.taskPlan.create({
+      data: {
+        demandId: demand.id,
+        status: TaskPlanStatus.Generated,
+      },
+    });
+
+    // Tarefa sem dependências.
+    const task = await prisma.task.create({
+      data: {
+        title: `exec-ca2-tarefa-${Date.now()}`,
+        description: 'Tarefa com plano não aprovado.',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Pending,
+        order: 1,
+      },
+    });
+    taskId = task.id;
+
+    // Saldo suficiente (5 créditos): o único impedimento deve ser o plano.
+    await prisma.creditBalance.create({
+      data: { developerId, amount: 5 },
+    });
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+  });
+
+  afterAll(async () => {
+    // Limpeza dos recursos criados nesta spec (ordem respeita FKs).
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca2-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca2-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca2-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca2-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca2-' } } });
+    await prisma.repository.deleteMany({ where: { name: { contains: 'exec-ca2-repo-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca2-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: 'execghca2' },
+    });
+    await app.close();
+  });
+
+  it('deve impedir a execução (400) quando o plano não está aprovado, informando o motivo e sem criar ExecutionAttempt (CA2)', async () => {
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(400);
+
+    expect(response.body.statusCode).toBe(400);
+    expect(response.body.message).toContain('plano de tarefas não está aprovado');
+
+    // Nenhuma ExecutionAttempt foi criada para esta tarefa.
+    const attempts = await prisma.executionAttempt.count({
+      where: { taskId },
+    });
+    expect(attempts).toBe(0);
+  });
+});
