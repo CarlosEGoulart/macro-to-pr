@@ -86,6 +86,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
   let _accessToken: string;
   let developerId: string;
   let creditOrderId: string;
+  let creditPackage: any;
 
   const WEBHOOK_SECRET = 'test-webhook-secret-12345';
   const GATEWAY_PAYMENT_ID = 'gateway-payment-webhook-123';
@@ -127,7 +128,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
     });
 
     // Pacote de créditos.
-    const creditPackage = await webhookPrisma.creditPackage.create({
+    creditPackage = await webhookPrisma.creditPackage.create({
       data: {
         name: 'Pacote Webhook',
         creditsAmount: 100,
