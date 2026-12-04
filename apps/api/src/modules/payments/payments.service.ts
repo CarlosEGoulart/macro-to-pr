@@ -322,13 +322,13 @@ export class PaymentsService {
       // movimento de entrada, tudo dentro da mesma transação atômica.
       const creditBalance = await this.paymentsRepository.upsertCreditBalance(
         creditOrderAtualizado.developerId,
-        paymentAtualizado.amountCents,
+        creditOrderAtualizado.creditsAmount,
         tx,
       );
 
       await this.paymentsRepository.createCreditMovement(
         creditOrderAtualizado.developerId,
-        paymentAtualizado.amountCents,
+        creditOrderAtualizado.creditsAmount,
         creditBalance.amount,
         creditOrderAtualizado.id,
         tx,
