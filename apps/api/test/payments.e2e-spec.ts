@@ -269,7 +269,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
     expect(movements.length).toBe(1);
     expect(movements[0].type).toBe('Credit');
     expect(movements[0].amount).toBe(creditPackage.creditsAmount);
-    expect(movements[0].balanceAfter).toBe(4990);
+    expect(movements[0].balanceAfter).toBe(creditPackage.creditsAmount);
     expect(movements[0].source).toBe('CreditOrder');
   });
 
@@ -351,7 +351,7 @@ describe('Payments (e2e) - POST /webhooks/mercadopago', () => {
       where: { developerId },
     });
     expect(balance).not.toBeNull();
-    expect(balance!.amount).toBe(4990);
+    expect(balance!.amount).toBe(creditPackage.creditsAmount);
 
     // Movimento não foi duplicado: continua com exatamente um.
     const movements = await webhookPrisma.creditMovement.findMany({
