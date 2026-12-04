@@ -56,10 +56,11 @@ export class PaymentsService {
       );
     }
 
-    // 2. Cria o Payment em AwaitingConfirmation com o valor do banco.
+    // 2. Cria o Payment em AwaitingConfirmation com o valor do banco
+    // (quantidade de créditos, não o preço em centavos).
     const payment = await this.paymentsRepository.createPayment({
       creditOrderId: creditOrder.id,
-      amountCents: creditOrder.priceCents,
+      amountCents: creditOrder.creditsAmount,
     });
 
     // 3. E-mail do pagador (dono do pedido) para a cobrança.
