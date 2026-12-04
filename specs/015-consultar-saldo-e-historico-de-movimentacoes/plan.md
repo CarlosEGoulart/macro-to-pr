@@ -43,7 +43,7 @@
   - Teste primeiro: teste de integração que chama `GET /credits/saldo` com token válido, espera 200 com `saldo` não negativo; sem token, espera 401. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/credits/saldo.controller.ts`, `saldo.module.ts`, DTO de resposta.
 
-- [ ] **Tarefa 3 — Rota GET /credits/movimentacoes devolve o histórico de movimentações**
+- [x] **Tarefa 3 — Rota GET /credits/movimentacoes devolve o histórico de movimentações**
   - Cobre: requisito de US13 "consultar Saldo e histórico de Movimentações"; CA2 (cada movimentação com origem, data, quantidade), CA3 (movimentação de entrada vinculada ao Pedido), CA4 (movimentação de saída vinculada à Tarefa/Tentativa), CA5 (saldo inalterado quando não há movimentações).
   - Teste primeiro: teste de integração que chama `GET /credits/movimentacoes` com token válido, espera 200 com lista de movimentações. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/credits/movimentacoes.controller.ts`, `movimentacoes.module.ts`, DTO de resposta.
