@@ -27,7 +27,7 @@
 
 ## Tarefas
 
-<!-- 📏 O tamanho certo: cada tarefa é UM critério de aceitação inteiro, ponta a ponta,
+<!-- 📏 to: cada tarefa é UM critério de aceitação inteiro, ponta a ponta,
      ou um passo técnico que sozinho não prova nada mas destrava o próximo.
      Se ao descrever você usa "e" duas vezes, são duas tarefas.
      Mais de 10 tarefas: a história é grande demais, divida em duas Issues.
@@ -38,7 +38,7 @@
   - Teste primeiro: passo técnico, não prova sozinho; destrava a Tarefa 2 (sem schema não há consulta de saldo nem histórico).
   - Arquivos previstos: `apps/api/prisma/schema.prisma`, nova migration (`prisma/migrations/`).
 
-- [ ] **Tarefa 2 — Rota GET /credits/saldo devolve o saldo atual do desenvolvedor**
+- [x] **Tarefa 2 — Rota GET /credits/saldo devolve o saldo atual do desenvolvedor**
   - Cobre: requisito de US13 "consultar Saldo"; CA1 (saldo reflete compra confirmada).
   - Teste primeiro: teste de integração que chama `GET /credits/saldo` com token válido, espera 200 com `saldo` não negativo; sem token, espera 401. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/credits/saldo.controller.ts`, `saldo.module.ts`, DTO de resposta.
