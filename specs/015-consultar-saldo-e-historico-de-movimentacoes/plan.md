@@ -68,6 +68,11 @@
   - Teste primeiro: teste de integração que chama `GET /credits/saldo` ou `GET /credits/movimentacoes` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/test/credits.e2e-spec.ts` (+ casos de isolamento).
 
+- [ ] **Tarefa 8 — Corrigir CreditBalance.amount usar créditos (creditsAmount) em vez de preço em centavos (priceCents)**
+  - Cobre: CA1 (saldo reflete a compra em créditos, não em centavos).
+  - Teste primeiro: o teste da Tarefa 5 já existe e falha porque o código grava `priceCents` em vez de `creditsAmount`. Corrigir o código de produção para usar `creditOrder.creditsAmount` em vez de `payment.amountCents` ao salvar `CreditBalance` e `CreditMovement`.
+  - Arquivos previstos: `apps/api/src/modules/payments/payments.service.ts` (linhas ~323-324).
+
 ## Critérios sem tarefa
 
 <!-- Precisa ficar vazio. Se sobrou critério aqui, falta tarefa. -->
