@@ -44,7 +44,7 @@
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/executar` com token válido, plano aprovado, dependências atendidas, saldo suficiente, espera 201 com `ExecutionAttempt` criada. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`, `executions.repository.ts`, DTOs.
 
-- [ ] **Tarefa 3 — Validação: plano não aprovado → execução impedida (CA2)**
+- [x] **Tarefa 3 — Validação: plano não aprovado → execução impedida (CA2)**
   - Cobre: CA2 (plano não aprovado → execução impedida e motivo informado).
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/executar` com plano não aprovado (`Generated` ou `Rejected`), espera 403/400 com motivo. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de plano).
