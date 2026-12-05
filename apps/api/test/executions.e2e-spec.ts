@@ -433,3 +433,211 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA2)', () => {
     expect(attempts).toBe(0);
   });
 });
+
+/**
+ * E2E — US06 / CA3: Dependências pendentes impedem a execução com lista (POST /tarefas/:id/executar).
+ *
+ * Cenário: Tarefa em Plano de Tarefas aprovado, com saldo suficiente, mas com
+ * dependências ainda não atendidas (status diferente de 'Approved') → execução
+ * impedida (400) informando quais dependências bloqueiam, e nenhuma
+ * ExecutionAttempt é criada.
+ */
+describe('Executions (e2e) - POST /tarefas/:id/executar (CA3)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let taskId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+
+    // Estado limpo e idempotente para os desenvolvedores de teste desta spec.
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca3-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca3-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca3-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca3-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca3-' } },
+    });
+
+    // Conta GitHub do desenvolvedor (exigida pelo FK de Developer e Repository).
+    const githubAccount = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: `gh-exec-ca3-${Date.now()}`,
+        githubLogin: 'execghca3',
+        accessToken: 'ghp_exec_ca3_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    // Desenvolvedor autenticado.
+    const developer = await prisma.developer.create({
+      data: {
+        email: `exec-ca3-dev-${Date.now()}@test.com`,
+        name: 'Dev Exec CA3 Teste',
+        githubAccountId: githubAccount.id,
+      },
+    });
+    developerId = developer.id;
+
+    // Repositório da conta GitHub.
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: githubAccount.id,
+        name: `exec-ca3-repo-${Date.now()}`,
+        fullName: 'owner/exec-ca3-repo',
+        url: 'https://github.com/owner/exec-ca3-repo',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    // Projeto do desenvolvedor.
+    const project = await prisma.project.create({
+      data: {
+        name: `exec-ca3-projeto-${Date.now()}`,
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+
+    // Demanda pertencente ao desenvolvedor.
+    const demand = await prisma.demand.create({
+      data: {
+        title: `exec-ca3-demanda-${Date.now()}`,
+        description: 'Descrição da demanda de execução (CA3).',
+        type: 'feature',
+        priority: 'high',
+        projectId: project.id,
+        status: 'PlanApproved',
+      },
+    });
+
+    // Plano APROVADO com a tarefa (o único impedimento deve ser as dependências).
+    const plan = await prisma.taskPlan.create({
+      data: {
+        demandId: demand.id,
+        status: TaskPlanStatus.Approved,
+        approvedAt: new Date(),
+      },
+    });
+
+    // Tarefa principal a ser executada.
+    const task = await prisma.task.create({
+      data: {
+        title: `exec-ca3-tarefa-${Date.now()}`,
+        description: 'Tarefa com dependências não atendidas.',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Eligible,
+        order: 1,
+      },
+    });
+    taskId = task.id;
+
+    // Dependência ainda NÃO aprovada (status Pending) → bloqueia o início.
+    const dependenciaPendente = await prisma.task.create({
+      data: {
+        title: `exec-ca3-dependencia-${Date.now()}`,
+        description: 'Dependência ainda não atendida.',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Pending,
+        order: 2,
+      },
+    });
+
+    // Liga a tarefa principal à dependência pendente.
+    await prisma.taskDependency.create({
+      data: {
+        taskId: task.id,
+        dependsOnTaskId: dependenciaPendente.id,
+      },
+    });
+
+    // Saldo suficiente (5 créditos): o único impedimento deve ser as dependências.
+    await prisma.creditBalance.create({
+      data: { developerId, amount: 5 },
+    });
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+  });
+
+  afterAll(async () => {
+    // Limpeza dos recursos criados nesta spec (ordem respeita FKs).
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca3-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca3-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca3-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca3-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca3-' } } });
+    await prisma.repository.deleteMany({ where: { name: { contains: 'exec-ca3-repo-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca3-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: 'execghca3' },
+    });
+    await app.close();
+  });
+
+  it('deve impedir a execução (400) quando há dependências não atendidas, informando quais bloqueiam e sem criar ExecutionAttempt (CA3)', async () => {
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(400);
+
+    expect(response.body.statusCode).toBe(400);
+    expect(response.body.message).toContain('dependências não atendidas');
+    expect(response.body.message).toContain('exec-ca3-dependencia');
+
+    // Nenhuma ExecutionAttempt foi criada para esta tarefa.
+    const attempts = await prisma.executionAttempt.count({
+      where: { taskId },
+    });
+    expect(attempts).toBe(0);
+  });
+});

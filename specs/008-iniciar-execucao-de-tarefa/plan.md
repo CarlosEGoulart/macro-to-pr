@@ -49,7 +49,7 @@
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/executar` com plano não aprovado (`Generated` ou `Rejected`), espera 403/400 com motivo. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de plano).
 
-- [ ] **Tarefa 4 — Validação: dependências pendentes → execução impedida com lista (CA3)**
+- [x] **Tarefa 4 — Validação: dependências pendentes → execução impedida com lista (CA3)**
   - Cobre: CA3 (dependências não atendidas → execução impedida e quais dependências impedem informadas).
   - Teste primeiro: teste de integração com tarefa que tem dependências pendentes, espera impedimento com lista de dependências que bloqueiam. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de dependências via `TaskDependency`).
