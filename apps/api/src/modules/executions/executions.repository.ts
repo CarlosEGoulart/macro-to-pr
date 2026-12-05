@@ -363,4 +363,22 @@ export class ExecutionsRepository {
       return updatedAttempt;
     });
   }
+
+  /**
+   * Busca um `ExecutionResult` vinculado a uma `ExecutionAttempt` da Tarefa.
+   * Retorna o objeto encontrado ou `null` quando não existe nenhum resultado
+   * vinculado à tarefa. Usado para validar a regra de negócio da regeneração
+   * (CA3): só é possível regenerar quando há um Resultado de execução rejeitado.
+   * Service não acessa Prisma diretamente; esta consulta fica no repository.
+   */
+  async findExecutionResultByTaskId(taskId: string) {
+    return this.prisma.executionResult.findFirst({
+      where: {
+        executionAttempt: {
+          taskId,
+        },
+        decision: 'Rejected',
+      },
+    });
+  }
 }

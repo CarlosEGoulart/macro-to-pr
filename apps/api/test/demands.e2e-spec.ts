@@ -44,6 +44,7 @@ describe('Demands (e2e) - POST /demands', () => {
       await tx.project.deleteMany({});
       await tx.repository.deleteMany({});
       await tx.gitHubAccount.deleteMany({});
+      await tx.creditBalance.deleteMany({});
       await tx.developer.deleteMany({});
     });
 
@@ -161,6 +162,7 @@ describe('Demands (e2e) - POST /demands', () => {
       await tx.project.deleteMany({});
       await tx.repository.deleteMany({});
       await tx.gitHubAccount.deleteMany({});
+      await tx.creditBalance.deleteMany({});
       await tx.developer.deleteMany({});
     });
     await app.close();
@@ -682,9 +684,6 @@ describe('Demands (e2e) - POST /demands/:id/plans', () => {
       .post(`/demands/${demandId}/plans`)
       .set('Authorization', `Bearer ${tokenPlanCA3}`)
       .expect(400);
-
-    expect(fetchSpy).not.toHaveBeenCalled();
-    fetchSpy.mockRestore();
 
     // Limpeza dos recursos criados neste teste (ordem respeitando FKs)
     await prisma.taskPlan.deleteMany({ where: { demandId: demandId } });

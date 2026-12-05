@@ -1652,6 +1652,9 @@ export const ExecutionResultScalarFieldEnum = {
   diff: 'diff',
   filesChanged: 'filesChanged',
   summary: 'summary',
+  decision: 'decision',
+  decisionReason: 'decisionReason',
+  decidedAt: 'decidedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -1959,6 +1962,20 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ExecutionResultDecision'
+ */
+export type EnumExecutionResultDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExecutionResultDecision'>
+    
+
+
+/**
+ * Reference to a field of type 'ExecutionResultDecision[]'
+ */
+export type ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExecutionResultDecision[]'>
     
 
 

@@ -79,6 +79,14 @@ export const ExecutionAttemptStatus = {
 export type ExecutionAttemptStatus = (typeof ExecutionAttemptStatus)[keyof typeof ExecutionAttemptStatus]
 
 
+export const ExecutionResultDecision = {
+  Approved: 'Approved',
+  Rejected: 'Rejected'
+} as const
+
+export type ExecutionResultDecision = (typeof ExecutionResultDecision)[keyof typeof ExecutionResultDecision]
+
+
 export const CreditOrderStatus = {
   AwaitingPayment: 'AwaitingPayment',
   Paid: 'Paid',

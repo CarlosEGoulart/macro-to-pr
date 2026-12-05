@@ -1,0 +1,8 @@
+# Decisões — Tarefa 1, rodada 1
+
+| # | Apontamento (resumo) | Parecer | Decisão | Justificativa |
+|---|---|---|---|---|
+| B1 | Duplicação de regra de negócio entre `executarTarefa` e `regenerarComoSucesso` no `executions.service.ts` | código | aceito | A lógica de validação (plano, dependências, saldo, isolamento) e a chamada a `iniciarExecucaoComDebito` estão duplicadas. Para evitar divergência futura, `regenerarComoSucesso` deve delegar a `executarTarefa` ou a um método privado comum. |
+| B2 | Segredo hardcoded no repositório (ID17): `process.env.JWT_SECRET = 'test-secret-123456'` e tokens GitHub hardcoded no teste e2e | código | aceito | Nenhum secret deve ser versionado, mesmo em arquivo de teste. O JWT_SECRET deve ser injetado via env/CI; os tokens de teste devem ser gerados aleatoriamente ou removidos. |
+| B3 | Pré-condição de CA1 não atendida: a tarefa não possui um `ExecutionResult` rejeitado (conformidade) | código | aceito | O `beforeAll` do teste cria uma tentativa e a finaliza como falha (sem resultado), mas CA1 exige uma tarefa com `ExecutionResult` rejeitado. O schema não possui campo `decision`/`decisionReason`, portanto não é possível representar um resultado rejeitado no modelo atual. O serviço `regenerarComoSucesso` não verifica a existência de um `ExecutionResult` rejeitado antes de regenerar. |
+| B4 | Serviço `regenerarComoSucesso` não impõe a verificação de `ExecutionResult` rejeitado antes de regenerar (conformidade) | código | aceito | O método valida plano, dependências, saldo e isolamento, mas nunca consulta se existe um `ExecutionResult` com `decision = Rejected` vinculado à tarefa. A regeneração ocorre mesmo quando não há resultado rejeitado, violando o critério de aceite CA1. |
