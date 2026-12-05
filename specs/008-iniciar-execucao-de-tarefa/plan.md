@@ -79,7 +79,7 @@
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/executar` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de dono da tarefa).
 
-- [ ] **Tarefa 10 — Gravar pareceres de revisão da Tarefa 7 (CA5)**
+- [x] **Tarefa 10 — Gravar pareceres de revisão da Tarefa 7 (CA5)**
   - Cobre: falta de arquivos `tarefa-07-conformidade-r1.md` e `tarefa-07-codigo-r1.md` na pasta `specs/008-iniciar-execucao-de-tarefa/reviews/`.
   - Teste primeiro: passo técnico (gravação de arquivos de parecer existentes; valida-se na auditoria final).
   - Arquivos previstos: `specs/008-iniciar-execucao-de-tarefa/reviews/tarefa-07-conformidade-r1.md`, `specs/008-iniciar-execucao-de-tarefa/reviews/tarefa-07-codigo-r1.md`.
