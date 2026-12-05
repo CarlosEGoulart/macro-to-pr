@@ -25,7 +25,7 @@
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/regenerar` com tarefa sem `ExecutionResult` rejeitado, espera 400/403 com motivo. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de `ExecutionResult` rejeitado).
 
-- [ ] **Tarefa 3 — Validação: saldo insuficiente impede regeneração (CA4)**
+- [x] **Tarefa 3 — Validação: saldo insuficiente impede regeneração (CA4)**
   - Cobre: CA4 (saldo insuficiente → execução impedida e mensagem de saldo insuficiente).
   - Teste primeiro: teste de integração com saldo < 1 crédito, espera 403/400 com mensagem de saldo insuficiente. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de `CreditBalance`).
