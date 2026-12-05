@@ -53,12 +53,6 @@ export class ExecutionsController {
       dto.failureReason,
       developerId,
     );
-    return {
-      id: attempt.id,
-      taskId: attempt.taskId,
-      status: attempt.status,
-      startedAt: attempt.startedAt,
-      creditConsumed: attempt.creditConsumed,
-    };
+    return attempt;
   }
 }

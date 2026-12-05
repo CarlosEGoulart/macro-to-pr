@@ -86,16 +86,28 @@ export class ExecutionsService {
   /**
    * Finaliza uma ExecutionAttempt como falha com reembolso de crédito.
    * Delega toda a orquestração transacional ao repository (Service não acessa Prisma).
+   * Converte erros de domínio do repository para exceções HTTP (Separação de camadas ID6).
    */
   async finalizarComoFalha(
     taskId: string,
     failureReason: string,
     developerId: string,
   ) {
-    return this.executionsRepository.finalizarAttemptComoFalhaComReembolso(
-      taskId,
-      failureReason,
-      developerId,
-    );
+    try {
+      return await this.executionsRepository.finalizarAttemptComoFalhaComReembolso(
+        taskId,
+        failureReason,
+        developerId,
+      );
+    } catch (error) {
+      const message = (error as Error).message;
+      if (message.includes('não encontrada')) {
+        throw new NotFoundException(message);
+      }
+      if (message.includes('permissão')) {
+        throw new ForbiddenException(message);
+      }
+      throw error;
+    }
   }
 }

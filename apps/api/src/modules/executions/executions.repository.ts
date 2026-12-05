@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   ExecutionAttemptStatus,
@@ -249,7 +245,7 @@ export class ExecutionsRepository {
     return this.prisma.$transaction(async (tx) => {
       const attempt = await this.findExecutingAttemptByTaskId(taskId, tx);
       if (!attempt) {
-        throw new NotFoundException(
+        throw new Error(
           'Nenhuma tentativa de execução em andamento encontrada para esta tarefa.',
         );
       }
@@ -261,7 +257,7 @@ export class ExecutionsRepository {
         !attempt.task.demand.project ||
         attempt.task.demand.project.developerId !== developerId
       ) {
-        throw new ForbiddenException(
+        throw new Error(
           'Você não tem permissão para finalizar esta tentativa de execução.',
         );
       }

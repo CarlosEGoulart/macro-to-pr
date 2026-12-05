@@ -1025,7 +1025,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA6 débito e reembolso
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(201);
 
-    const executarBody = (executarResponse.body.data ?? executarResponse.body) as {
+    const executarBody = executarResponse.body.data as {
       id: string;
       taskId: string;
       status: string;
@@ -1077,7 +1077,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA6 débito e reembolso
       .send({ failureReason: 'motivo da falha' })
       .expect(200);
 
-    const falharBody = (falharResponse.body.data ?? falharResponse.body) as {
+    const falharBody = falharResponse.body.data as {
       id: string;
       status: string;
     };

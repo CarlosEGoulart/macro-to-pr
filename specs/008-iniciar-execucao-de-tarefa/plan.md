@@ -59,7 +59,7 @@
   - Teste primeiro: teste de integração com saldo < 1 crédito, espera 403/400 com mensagem de saldo insuficiente. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de `CreditBalance`).
 
-- [ ] **Tarefa 6 — Débito de crédito ao iniciar + reembolso se falhar (CA4, CA6)**
+- [x] **Tarefa 6 — Débito de crédito ao iniciar + reembolso se falhar (CA4, CA6)**
   - Cobre: parte de CA4 (saldo suficiente necessário) e CA6 (reembolso em caso de falha).
   - Teste primeiro: teste que verifica débito de 1 crédito ao iniciar a execução e reembolso (`creditRefunded = 1`) quando a tentativa falha. Falha antes do débito/reembolso existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/credits/` (saldo e movimentação).
