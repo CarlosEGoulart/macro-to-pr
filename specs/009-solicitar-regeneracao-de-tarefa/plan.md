@@ -40,7 +40,7 @@
   - Teste primeiro: teste que verifica que após a regeneração, as `ExecutionAttempt` anteriores, seus `ExecutionResult`, `Review` e decisões permanecem registrados e consultáveis.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/executions/executions.repository.ts`.
 
-- [ ] **Tarefa 6 — Frontend: tela de regeneração de tarefa (CA1-CA5) — design acessível do Figma**
+- [x] **Tarefa 6 — Frontend: tela de regeneração de tarefa (CA1-CA5) — design acessível do Figma**
   - Cobre: interface do usuário para solicitar regeneração de uma Tarefa com Resultado rejeitado, incluindo seleção de Tarefa, exibição de erro quando não há Resultado rejeitado, e exibição de erro quando saldo insuficiente. O design deve seguir o protótipo do Figma (fileKey: edq6lzgx0DPXApm2WZLpxT, node: 80:467) com foco em acessibilidade (contraste, teclado, leitor de tela, labels claros).
   - Teste primeiro: teste de componente/integração do front-end que chama o endpoint `POST /tarefas/:id/regenerar` e valida a resposta e o estado da interface.
   - Arquivos previstos: `apps/web/src/features/executions/`, `apps/api/src/modules/executions/executions.controller.ts` (se necessário).
