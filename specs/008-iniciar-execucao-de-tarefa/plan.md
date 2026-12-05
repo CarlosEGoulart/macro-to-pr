@@ -54,7 +54,7 @@
   - Teste primeiro: teste de integração com tarefa que tem dependências pendentes, espera impedimento com lista de dependências que bloqueiam. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de dependências via `TaskDependency`).
 
-- [ ] **Tarefa 5 — Validação: saldo insuficiente → execução impedida (CA4)**
+- [x] **Tarefa 5 — Validação: saldo insuficiente → execução impedida (CA4)**
   - Cobre: CA4 (saldo insuficiente → execução impedida e mensagem de saldo insuficiente).
   - Teste primeiro: teste de integração com saldo < 1 crédito, espera 403/400 com mensagem de saldo insuficiente. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de `CreditBalance`).

@@ -641,3 +641,189 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA3)', () => {
     expect(attempts).toBe(0);
   });
 });
+
+/**
+ * E2E — US06 / CA4: Saldo insuficiente impede a execução (POST /tarefas/:id/executar).
+ *
+ * Cenário: Tarefa em Plano de Tarefas aprovado, dependências atendidas, mas o
+ * desenvolvedor tem saldo insuficiente (amount: 0) → execução impedida (400)
+ * informando o saldo insuficiente, e nenhuma ExecutionAttempt é criada.
+ */
+describe('Executions (e2e) - POST /tarefas/:id/executar (CA4)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let taskId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+
+    // Estado limpo e idempotente para os desenvolvedores de teste desta spec.
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca4-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca4-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca4-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca4-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca4-' } },
+    });
+
+    // Conta GitHub do desenvolvedor (exigida pelo FK de Developer e Repository).
+    const githubAccount = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: `gh-exec-ca4-${Date.now()}`,
+        githubLogin: 'execghca4',
+        accessToken: 'ghp_exec_ca4_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    // Desenvolvedor autenticado.
+    const developer = await prisma.developer.create({
+      data: {
+        email: `exec-ca4-dev-${Date.now()}@test.com`,
+        name: 'Dev Exec CA4 Teste',
+        githubAccountId: githubAccount.id,
+      },
+    });
+    developerId = developer.id;
+
+    // Repositório da conta GitHub.
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: githubAccount.id,
+        name: `exec-ca4-repo-${Date.now()}`,
+        fullName: 'owner/exec-ca4-repo',
+        url: 'https://github.com/owner/exec-ca4-repo',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    // Projeto do desenvolvedor.
+    const project = await prisma.project.create({
+      data: {
+        name: `exec-ca4-projeto-${Date.now()}`,
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+
+    // Demanda pertencente ao desenvolvedor.
+    const demand = await prisma.demand.create({
+      data: {
+        title: `exec-ca4-demanda-${Date.now()}`,
+        description: 'Descrição da demanda de execução (CA4).',
+        type: 'feature',
+        priority: 'high',
+        projectId: project.id,
+        status: 'PlanApproved',
+      },
+    });
+
+    // Plano APROVADO com a tarefa (o único impedimento deve ser o saldo).
+    const plan = await prisma.taskPlan.create({
+      data: {
+        demandId: demand.id,
+        status: TaskPlanStatus.Approved,
+        approvedAt: new Date(),
+      },
+    });
+
+    // Tarefa sem dependências (dependências atendidas).
+    const task = await prisma.task.create({
+      data: {
+        title: `exec-ca4-tarefa-${Date.now()}`,
+        description: 'Tarefa com saldo insuficiente.',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Eligible,
+        order: 1,
+      },
+    });
+    taskId = task.id;
+
+    // Saldo insuficiente (0 créditos): o único impedimento deve ser o saldo.
+    await prisma.creditBalance.create({
+      data: { developerId, amount: 0 },
+    });
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+  });
+
+  afterAll(async () => {
+    // Limpeza dos recursos criados nesta spec (ordem respeita FKs).
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca4-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca4-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca4-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca4-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca4-' } } });
+    await prisma.repository.deleteMany({ where: { name: { contains: 'exec-ca4-repo-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca4-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: 'execghca4' },
+    });
+    await app.close();
+  });
+
+  it('deve impedir a execução (400) quando o saldo é insuficiente, informando o motivo e sem criar ExecutionAttempt (CA4)', async () => {
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(400);
+
+    expect(response.body.statusCode).toBe(400);
+    expect(response.body.message).toMatch(/saldo insuficiente/i);
+
+    // Nenhuma ExecutionAttempt foi criada para esta tarefa.
+    const attempts = await prisma.executionAttempt.count({
+      where: { taskId },
+    });
+    expect(attempts).toBe(0);
+  });
+});
