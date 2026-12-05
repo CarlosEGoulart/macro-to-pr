@@ -15,7 +15,7 @@
      Mais de 10 tarefas: a história é grande demais, divida em duas Issues.
      Toda tarefa começa pelo teste (RED), então toda tarefa cita o critério que prova. -->
 
-- [ ] **Tarefa 1 — Endpoint POST /tarefas/:id/regenerar inicia a regeneração (CA1)**
+- [x] **Tarefa 1 — Endpoint POST /tarefas/:id/regenerar inicia a regeneração (CA1)**
   - Cobre: CA1 (tarefa com resultado rejeitado, saldo suficiente → nova Tentativa iniciada).
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/regenerar` com token válido, tarefa com `ExecutionResult` rejeitado e saldo suficiente, espera 201 com nova `ExecutionAttempt` criada. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`, `executions.repository.ts`, DTOs.
