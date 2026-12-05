@@ -40,6 +40,11 @@
   - Teste primeiro: teste que verifica que após a regeneração, as `ExecutionAttempt` anteriores, seus `ExecutionResult`, `Review` e decisões permanecem registrados e consultáveis.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/executions/executions.repository.ts`.
 
+- [ ] **Tarefa 6 — Frontend: tela de regeneração de tarefa (CA1-CA5)**
+  - Cobre: interface do usuário para solicitar regeneração de uma Tarefa com Resultado rejeitado, incluindo seleção de Tarefa, exibição de erro quando não há Resultado rejeitado, e exibição de erro quando saldo insuficiente.
+  - Teste primeiro: teste de componente/integração do front-end que chama o endpoint `POST /tarefas/:id/regenerar` e valida a resposta e o estado da interface.
+  - Arquivos previstos: `apps/web/src/features/executions/`, `apps/api/src/modules/executions/executions.controller.ts` (se necessário).
+
 ## Critérios sem tarefa
 
 <!-- Precisa ficar vazio. Se sobrou critério aqui, falta tarefa. -->
