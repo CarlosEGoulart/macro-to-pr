@@ -20,7 +20,7 @@
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/regenerar` com token válido, tarefa com `ExecutionResult` rejeitado e saldo suficiente, espera 201 com nova `ExecutionAttempt` criada. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`, `executions.repository.ts`, DTOs.
 
-- [ ] **Tarefa 2 — Validação: tarefa sem resultado rejeitado impede regeneração (CA3)**
+- [x] **Tarefa 2 — Validação: tarefa sem resultado rejeitado impede regeneração (CA3)**
   - Cobre: CA3 (tarefa sem `ExecutionResult` rejeitado → execução impedida com motivo informado).
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/regenerar` com tarefa sem `ExecutionResult` rejeitado, espera 400/403 com motivo. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de `ExecutionResult` rejeitado).
