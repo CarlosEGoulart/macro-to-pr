@@ -35,7 +35,7 @@
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/regenerar` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de dono da tarefa).
 
-- [ ] **Tarefa 5 — Histórico de tentativas mantido na regeneração (CA2)**
+- [x] **Tarefa 5 — Histórico de tentativas mantido na regeneração (CA2)**
   - Cobre: CA2 (nova Tentativa criada por Regeneração não apaga as anteriores; Tentativas, Resultados, Revisões e decisões permanecem registrados).
   - Teste primeiro: teste que verifica que após a regeneração, as `ExecutionAttempt` anteriores, seus `ExecutionResult`, `Review` e decisões permanecem registrados e consultáveis.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/executions/executions.repository.ts`.
