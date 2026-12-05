@@ -69,7 +69,7 @@
   - Teste primeiro: teste que verifica que quando a `ExecutionAttempt` termina com status `CompletedWithResult`, um `ExecutionResult` é criado e vinculado. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/executions/executions.repository.ts`.
 
-- [ ] **Tarefa 8 — Tentativa com falha → falha registrada, sem resultado (CA6)**
+- [x] **Tarefa 8 — Tentativa com falha → falha registrada, sem resultado (CA6)**
   - Cobre: CA6 (tentativa que falha → falha registrada e nenhum resultado encaminhado para aprovação).
   - Teste primeiro: teste que verifica que quando a `ExecutionAttempt` termina com status `Failed`, a `failureReason` é registrada e nenhum `ExecutionResult` é criado. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`.
