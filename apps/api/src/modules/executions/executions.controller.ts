@@ -1,6 +1,7 @@
 import {
   Controller,
   Post,
+  Patch,
   Param,
   UseGuards,
   HttpCode,
@@ -95,5 +96,19 @@ export class ExecutionsController {
     @CurrentUser() developerId: string,
   ): Promise<ExecutionAttemptResponseDto> {
     return this.executionsService.regenerarComoSucesso(id, developerId);
+  }
+
+  @Patch(':id/resultados/aprovar')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Aprova o Resultado de execução de uma Tarefa' })
+  @ApiResponse({
+    status: 200,
+    description: 'Resultado aprovado e Tarefa marcada como concluída (Approved).',
+  })
+  async aprovarResultado(
+    @Param('id') id: string,
+    @CurrentUser() developerId: string,
+  ) {
+    return this.executionsService.aprovarResultado(id, developerId);
   }
 }

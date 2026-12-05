@@ -123,6 +123,31 @@ export class ExecutionsService {
   }
 
   /**
+   * Aprova o Resultado de execução de uma Tarefa (US08 — CA1).
+   * Valida isolamento (dono da tarefa via Project.developerId) e existência
+   * de ExecutionResult (resultado já produzido/revisado), depois delega a
+   * atualização transacional ao repository.
+   * Converte erros de domínio do repository para exceções HTTP (ID6).
+   */
+  async aprovarResultado(taskId: string, developerId: string) {
+    try {
+      return await this.executionsRepository.aprovarResultado(
+        taskId,
+        developerId,
+      );
+    } catch (error) {
+      const message = (error as Error).message;
+      if (message.includes('não encontrado')) {
+        throw new NotFoundException(message);
+      }
+      if (message.includes('permissão')) {
+        throw new ForbiddenException(message);
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Validações comuns para execução e regeneração de Tarefa:
    * - Tarefa existe (com plano, dependências e demanda/projeto).
    * - Isolamento: só o dono da Tarefa pode executar/regenerar.

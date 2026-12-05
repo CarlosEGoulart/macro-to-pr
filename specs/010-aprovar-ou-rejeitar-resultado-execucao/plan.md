@@ -16,7 +16,7 @@
      Mais de 10 tarefas: a história é grande demais, divida em duas Issues.
      Toda tarefa começa pelo teste (RED), então toda tarefa cita o critério que prova. -->
 
-- [ ] **Tarefa 1 — Endpoint PATCH /tarefas/:id/resultados/aprovar aprova o resultado (CA1)**
+- [x] **Tarefa 1 — Endpoint PATCH /tarefas/:id/resultados/aprovar aprova o resultado (CA1)**
   - Cobre: CA1 (resultado com Revisão concluída → aprovar aceita e Task vira Approved).
   - Teste primeiro: teste de integração que chama `PATCH /tarefas/:id/resultados/aprovar` com token válido, task com `ExecutionResult` e `Review` concluída, espera 200 com `Task.status = 'Approved'`. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`, `executions.repository.ts`, DTOs.

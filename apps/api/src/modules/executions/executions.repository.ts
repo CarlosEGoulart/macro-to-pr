@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   ExecutionAttemptStatus,
+  ExecutionResultDecision,
   MovementType,
   MovementSource,
 } from '../../generated/prisma/client.js';
@@ -379,6 +380,81 @@ export class ExecutionsRepository {
         },
         decision: 'Rejected',
       },
+    });
+  }
+
+  /**
+   * Aprova o Resultado de execução de uma Tarefa,
+   * dentro de uma transação atômica.
+   *
+   * - Encontra o `ExecutionResult` vinculado à Tarefa (resultado já produzido
+   *   pelo fluxo de execução/revisão; não existe modelo `Review` separado no
+   *   schema, então a existência do resultado é a evidência de que a Revisão
+   *   foi concluída — cf. architecture.md glossário, `ExecutionResult`).
+   * - Valida isolamento: apenas o dono do projeto da demanda da tarefa pode
+   *   aprovar o resultado.
+   * - Atualiza `ExecutionResult.decision = 'Approved'` e `decidedAt = now()`.
+   * - Atualiza `Task.status = 'Approved'` (Tarefa considerada concluída para
+   *   fins do Plano de Tarefas — CA1).
+   */
+  async aprovarResultado(taskId: string, developerId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const resultado = await tx.executionResult.findFirst({
+        where: {
+          executionAttempt: { taskId },
+        },
+        include: {
+          executionAttempt: {
+            include: {
+              task: {
+                include: {
+                  demand: {
+                    include: {
+                      project: { select: { id: true, developerId: true } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      if (!resultado) {
+        throw new Error(
+          'Resultado de execução não encontrado para esta tarefa.',
+        );
+      }
+
+      const task = resultado.executionAttempt.task;
+
+      // Isolamento: apenas o dono do projeto pode aprovar o resultado.
+      if (
+        !task.demand ||
+        !task.demand.project ||
+        task.demand.project.developerId !== developerId
+      ) {
+        throw new Error(
+          'Você não tem permissão para aprovar o resultado desta tarefa.',
+        );
+      }
+
+      // Registra a decisão de aprovação no resultado.
+      await tx.executionResult.update({
+        where: { id: resultado.id },
+        data: {
+          decision: ExecutionResultDecision.Approved,
+          decidedAt: new Date(),
+        },
+      });
+
+      // Marca a Tarefa como concluída para fins do Plano de Tarefas.
+      const updatedTask = await tx.task.update({
+        where: { id: taskId },
+        data: { status: 'Approved' },
+      });
+
+      return updatedTask;
     });
   }
 }
