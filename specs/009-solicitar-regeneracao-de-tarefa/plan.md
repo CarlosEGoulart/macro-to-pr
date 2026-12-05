@@ -30,7 +30,7 @@
   - Teste primeiro: teste de integração com saldo < 1 crédito, espera 403/400 com mensagem de saldo insuficiente. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de `CreditBalance`).
 
-- [ ] **Tarefa 4 — Isolamento: desenvolvedor não regenera tarefa de outro desenvolvedor (CA5)**
+- [x] **Tarefa 4 — Isolamento: desenvolvedor não regenera tarefa de outro desenvolvedor (CA5)**
   - Cobre: CA5 (isolamento por desenvolvedor).
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/regenerar` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de dono da tarefa).
