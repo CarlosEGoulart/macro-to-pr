@@ -33,7 +33,8 @@ describe('Projects (e2e) - POST /projects', () => {
     const jwtService = moduleFixture.get(JwtService);
 
     // Limpeza completa de todas as tabelas relacionadas, deixadas por outros testes de specs
-    // Ordem respeitando foreign keys: TaskDependency → Task → TaskPlan → Demand → Project → Repository → GitHubAccount → Developer
+    // Ordem respeitando foreign keys: TaskDependency → Task → TaskPlan → Demand → Project → Repository → GitHubAccount → CreditBalance → Developer
+    await prisma.creditBalance.deleteMany({});
     await prisma.$transaction(async (tx) => {
       await tx.taskDependency.deleteMany({});
       await tx.task.deleteMany({});
