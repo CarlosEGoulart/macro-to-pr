@@ -1,6 +1,6 @@
 ---
 issue: 9
-status: rascunho   # rascunho | aprovada
+status: aprovada   # rascunho | aprovada
 ---
 
 # US09 — Solicitar Regeneração de Tarefa
