@@ -227,6 +227,33 @@ export class ExecutionsRepository {
   }
 
   /**
+   * Valida o isolamento de propriedade da tentativa: apenas o desenvolvedor
+   * dono do projeto da demanda da tarefa pode finalizar a tentativa.
+   * Lança `Error` quando o desenvolvedor não é o dono do projeto.
+   */
+  private validateProjectOwnership(
+    attempt: {
+      task?: {
+        demand?: {
+          project?: { developerId: string } | null;
+        } | null;
+      } | null;
+    },
+    developerId: string,
+  ) {
+    if (
+      !attempt.task ||
+      !attempt.task.demand ||
+      !attempt.task.demand.project ||
+      attempt.task.demand.project.developerId !== developerId
+    ) {
+      throw new Error(
+        'Você não tem permissão para finalizar esta tentativa de execução.',
+      );
+    }
+  }
+
+  /**
    * Finaliza uma ExecutionAttempt como falha com reembolso de crédito,
    * dentro de uma transação atômica.
    *
@@ -250,17 +277,7 @@ export class ExecutionsRepository {
         );
       }
 
-      // Isolamento: só o dono do projeto pode finalizar a tentativa.
-      if (
-        !attempt.task ||
-        !attempt.task.demand ||
-        !attempt.task.demand.project ||
-        attempt.task.demand.project.developerId !== developerId
-      ) {
-        throw new Error(
-          'Você não tem permissão para finalizar esta tentativa de execução.',
-        );
-      }
+      this.validateProjectOwnership(attempt, developerId);
 
       const balanceBefore = await this.findCreditBalanceByDeveloper(
         developerId,
@@ -290,6 +307,58 @@ export class ExecutionsRepository {
         },
         tx,
       );
+
+      return updatedAttempt;
+    });
+  }
+
+  /**
+   * Finaliza uma ExecutionAttempt como concluída com resultado,
+   * dentro de uma transação atômica.
+   *
+   * - Encontra a Attempt em `Executing` da tarefa.
+   * - Valida isolamento: apenas o dono do projeto pode finalizar.
+   * - Marca a Attempt como `CompletedWithResult` com `finishedAt = now()`.
+   * - Cria o `ExecutionResult` vinculado com `diff`, `filesChanged` e `summary`.
+   * - O resultado fica disponível para Revisão antes de qualquer Aprovação (CA5).
+   */
+  async finalizarAttemptComoSucessoComResultado(
+    taskId: string,
+    resultData: {
+      diff: string;
+      filesChanged: number;
+      summary: string;
+    },
+    developerId: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const attempt = await this.findExecutingAttemptByTaskId(taskId, tx);
+      if (!attempt) {
+        throw new Error(
+          'Nenhuma tentativa de execução em andamento encontrada para esta tarefa.',
+        );
+      }
+
+      this.validateProjectOwnership(attempt, developerId);
+
+      // Marca a tentativa como concluída com resultado.
+      const updatedAttempt = await tx.executionAttempt.update({
+        where: { id: attempt.id },
+        data: {
+          status: ExecutionAttemptStatus.CompletedWithResult,
+          finishedAt: new Date(),
+        },
+      });
+
+      // Cria o Resultado de execução vinculado à tentativa.
+      await tx.executionResult.create({
+        data: {
+          executionAttemptId: attempt.id,
+          diff: resultData.diff,
+          filesChanged: resultData.filesChanged,
+          summary: resultData.summary,
+        },
+      });
 
       return updatedAttempt;
     });

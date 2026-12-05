@@ -13,6 +13,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { ExecutionsService } from './executions.service.js';
 import { ExecutionAttemptResponseDto } from './dto/execution-attempt.response.dto.js';
 import { FinalizarFalhaDto } from './dto/finalizar-falha.dto.js';
+import { FinalizarSucessoDto } from './dto/finalizar-sucesso.dto.js';
 
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -51,6 +52,29 @@ export class ExecutionsController {
     const attempt = await this.executionsService.finalizarComoFalha(
       id,
       dto.failureReason,
+      developerId,
+    );
+    return attempt;
+  }
+
+  @Post(':id/finalizar-sucesso')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Finaliza uma tentativa de execução com sucesso e anexa o Resultado de execução',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Tentativa finalizada com sucesso e resultado vinculado.',
+    type: ExecutionAttemptResponseDto,
+  })
+  async finalizarSucesso(
+    @Param('id') id: string,
+    @Body() dto: FinalizarSucessoDto,
+    @CurrentUser() developerId: string,
+  ): Promise<ExecutionAttemptResponseDto> {
+    const attempt = await this.executionsService.finalizarComoSucesso(
+      id,
+      dto,
       developerId,
     );
     return attempt;

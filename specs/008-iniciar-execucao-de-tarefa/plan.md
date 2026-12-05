@@ -64,7 +64,7 @@
   - Teste primeiro: teste que verifica débito de 1 crédito ao iniciar a execução e reembolso (`creditRefunded = 1`) quando a tentativa falha. Falha antes do débito/reembolso existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/credits/` (saldo e movimentação).
 
-- [ ] **Tarefa 7 — Tentativa com sucesso → resultado disponível para Revisão (CA5)**
+- [x] **Tarefa 7 — Tentativa com sucesso → resultado disponível para Revisão (CA5)**
   - Cobre: CA5 (tentativa finalizada com sucesso → resultado disponível para Revisão antes de qualquer Aprovação).
   - Teste primeiro: teste que verifica que quando a `ExecutionAttempt` termina com status `CompletedWithResult`, um `ExecutionResult` é criado e vinculado. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/executions/executions.repository.ts`.

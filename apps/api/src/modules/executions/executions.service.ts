@@ -7,6 +7,7 @@ import {
 import { ExecutionsRepository } from './executions.repository.js';
 import { TaskPlanStatus } from '../../generated/prisma/client.js';
 import { CUSTO_EXECUCAO } from './execution-credit.constant.js';
+import { FinalizarSucessoDto } from './dto/finalizar-sucesso.dto.js';
 
 /**
  * Serviço de execução de Tarefas (US06).
@@ -97,6 +98,34 @@ export class ExecutionsService {
       return await this.executionsRepository.finalizarAttemptComoFalhaComReembolso(
         taskId,
         failureReason,
+        developerId,
+      );
+    } catch (error) {
+      const message = (error as Error).message;
+      if (message.includes('não encontrada')) {
+        throw new NotFoundException(message);
+      }
+      if (message.includes('permissão')) {
+        throw new ForbiddenException(message);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Finaliza uma ExecutionAttempt como sucesso, anexando o Resultado de execução.
+   * Delega toda a orquestração transacional ao repository (Service não acessa Prisma).
+   * Converte erros de domínio do repository para exceções HTTP (Separação de camadas ID6).
+   */
+  async finalizarComoSucesso(
+    taskId: string,
+    resultData: FinalizarSucessoDto,
+    developerId: string,
+  ) {
+    try {
+      return await this.executionsRepository.finalizarAttemptComoSucessoComResultado(
+        taskId,
+        resultData,
         developerId,
       );
     } catch (error) {
