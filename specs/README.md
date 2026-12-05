@@ -9,6 +9,7 @@
 | #6 | `006-gerar-plano-de-tarefas/spec.md` | `implementada` | US04 — Gerar Plano de Tarefas |
 | #7 | `007-aprovar-ou-rejeitar-plano-de-tarefas/spec.md` | `implementada` | US05 — Aprovar ou rejeitar Plano de Tarefas |
 | #8 | `008-iniciar-execucao-de-tarefa/spec.md` | `implementada` | US06 — Iniciar execução de Tarefa |
+| #9 | `009-solicitar-regeneracao-de-tarefa/spec.md` | `rascunho` | US09 — Solicitar Regeneração de Tarefa |
 | #13 | `013-criar-pedido-de-creditos/spec.md` | `implementada` | US11 — Criar Pedido de Créditos |
 | #14 | `014-pagar-pedido-de-creditos/spec.md` | `implementada` | US12 — Pagar Pedido de Créditos e receber créditos |
 | #15 | `015-consultar-saldo-e-historico-de-movimentacoes/spec.md` | `implementada` | US13 — Consultar Saldo e Histórico de Movimentações |
