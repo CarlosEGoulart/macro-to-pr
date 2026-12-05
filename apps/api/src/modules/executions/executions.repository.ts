@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   ExecutionAttemptStatus,
@@ -6,6 +10,7 @@ import {
   MovementSource,
 } from '../../generated/prisma/client.js';
 import { PrismaClient } from '../../generated/prisma/client.js';
+import { CUSTO_EXECUCAO } from './execution-credit.constant.js';
 
 type TxClient = Omit<
   PrismaClient,
@@ -121,6 +126,176 @@ export class ExecutionsRepository {
         source: MovementSource.ExecutionAttempt,
         sourceId: data.sourceId,
       },
+    });
+  }
+
+  /**
+   * Busca a ExecutionAttempt em status `Executing` de uma tarefa,
+   * incluindo task → demand → project para validação de isolamento.
+   * Aceita cliente transacional opcional.
+   */
+  async findExecutingAttemptByTaskId(
+    taskId: string,
+    tx: TxClient = this.prisma,
+  ) {
+    return tx.executionAttempt.findFirst({
+      where: { taskId, status: ExecutionAttemptStatus.Executing },
+      include: {
+        task: {
+          include: {
+            demand: {
+              include: {
+                project: { select: { id: true, developerId: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  /**
+   * Reembolsa `amount` ao CreditBalance do desenvolvedor (incrementa o saldo).
+   * Aceita cliente transacional opcional.
+   */
+  async refundCreditBalance(
+    developerId: string,
+    amount: number,
+    tx: TxClient = this.prisma,
+  ) {
+    return tx.creditBalance.update({
+      where: { developerId },
+      data: {
+        amount: {
+          increment: amount,
+        },
+      },
+    });
+  }
+
+  /**
+   * Cria um CreditMovement de estorno (type=Credit, source=Refund)
+   * para o desenvolvedor. Aceita cliente transacional opcional.
+   */
+  async createCreditMovementRefund(
+    data: {
+      developerId: string;
+      amount: number;
+      balanceAfter: number;
+      sourceId: string;
+    },
+    tx: TxClient = this.prisma,
+  ) {
+    return tx.creditMovement.create({
+      data: {
+        developerId: data.developerId,
+        type: MovementType.Credit,
+        amount: data.amount,
+        balanceAfter: data.balanceAfter,
+        source: MovementSource.Refund,
+        sourceId: data.sourceId,
+      },
+    });
+  }
+
+  /**
+   * Inicia a execução de uma tarefa com débito de crédito,
+   * dentro de uma transação atômica.
+   *
+   * - Cria ExecutionAttempt (status Executing, creditConsumed=1, creditRefunded=0).
+   * - Debita CUSTO_EXECUCAO do CreditBalance.
+   * - Registra CreditMovement (type=Debit, source=ExecutionAttempt).
+   */
+  async iniciarExecucaoComDebito(
+    taskId: string,
+    developerId: string,
+    balanceAmount: number,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const attempt = await this.createExecutionAttempt(taskId, tx);
+
+      const balanceAfter = balanceAmount - CUSTO_EXECUCAO;
+      await this.debitCreditBalance(developerId, CUSTO_EXECUCAO, tx);
+      await this.createCreditMovementDebit(
+        {
+          developerId,
+          amount: CUSTO_EXECUCAO,
+          balanceAfter,
+          sourceId: attempt.id,
+        },
+        tx,
+      );
+
+      return attempt;
+    });
+  }
+
+  /**
+   * Finaliza uma ExecutionAttempt como falha com reembolso de crédito,
+   * dentro de uma transação atômica.
+   *
+   * - Encontra a Attempt em `Executing` da tarefa.
+   * - Valida isolamento: apenas o dono do projeto pode finalizar.
+   * - Marca a Attempt como `Failed`, registra `failureReason` e `creditRefunded=1`.
+   * - Reembolsa o saldo do desenvolvedor.
+   * - Registra CreditMovement de estorno (type=Credit, source=Refund).
+   * - Nenhum ExecutionResult é criado.
+   */
+  async finalizarAttemptComoFalhaComReembolso(
+    taskId: string,
+    failureReason: string,
+    developerId: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const attempt = await this.findExecutingAttemptByTaskId(taskId, tx);
+      if (!attempt) {
+        throw new NotFoundException(
+          'Nenhuma tentativa de execução em andamento encontrada para esta tarefa.',
+        );
+      }
+
+      // Isolamento: só o dono do projeto pode finalizar a tentativa.
+      if (
+        !attempt.task ||
+        !attempt.task.demand ||
+        !attempt.task.demand.project ||
+        attempt.task.demand.project.developerId !== developerId
+      ) {
+        throw new ForbiddenException(
+          'Você não tem permissão para finalizar esta tentativa de execução.',
+        );
+      }
+
+      const balanceBefore = await this.findCreditBalanceByDeveloper(
+        developerId,
+        tx,
+      );
+
+      // Marca a tentativa como falhada com reembolso.
+      const updatedAttempt = await tx.executionAttempt.update({
+        where: { id: attempt.id },
+        data: {
+          status: ExecutionAttemptStatus.Failed,
+          finishedAt: new Date(),
+          failureReason,
+          creditRefunded: 1,
+        },
+      });
+
+      const balanceAfter = (balanceBefore?.amount ?? 0) + CUSTO_EXECUCAO;
+      await this.refundCreditBalance(developerId, CUSTO_EXECUCAO, tx);
+
+      await this.createCreditMovementRefund(
+        {
+          developerId,
+          amount: CUSTO_EXECUCAO,
+          balanceAfter,
+          sourceId: attempt.id,
+        },
+        tx,
+      );
+
+      return updatedAttempt;
     });
   }
 }

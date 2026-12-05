@@ -5,10 +5,8 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { ExecutionsRepository } from './executions.repository.js';
-import { PrismaService } from '../../prisma/prisma.service.js';
 import { TaskPlanStatus } from '../../generated/prisma/client.js';
-
-const CUSTO_EXECUCAO = 1;
+import { CUSTO_EXECUCAO } from './execution-credit.constant.js';
 
 /**
  * Serviço de execução de Tarefas (US06).
@@ -26,7 +24,6 @@ const CUSTO_EXECUCAO = 1;
 export class ExecutionsService {
   constructor(
     private readonly executionsRepository: ExecutionsRepository,
-    private readonly prisma: PrismaService,
   ) {}
 
   async executarTarefa(taskId: string, developerId: string) {
@@ -79,27 +76,26 @@ export class ExecutionsService {
     }
 
     // 6. Transação atômica: cria Attempt, debita saldo, registra movimento.
-    return this.prisma.$transaction(async (tx) => {
-      const attempt =
-        await this.executionsRepository.createExecutionAttempt(taskId, tx);
+    return this.executionsRepository.iniciarExecucaoComDebito(
+      taskId,
+      developerId,
+      balance.amount,
+    );
+  }
 
-      const balanceAfter = balance.amount - CUSTO_EXECUCAO;
-      await this.executionsRepository.debitCreditBalance(
-        developerId,
-        CUSTO_EXECUCAO,
-        tx,
-      );
-      await this.executionsRepository.createCreditMovementDebit(
-        {
-          developerId,
-          amount: CUSTO_EXECUCAO,
-          balanceAfter,
-          sourceId: attempt.id,
-        },
-        tx,
-      );
-
-      return attempt;
-    });
+  /**
+   * Finaliza uma ExecutionAttempt como falha com reembolso de crédito.
+   * Delega toda a orquestração transacional ao repository (Service não acessa Prisma).
+   */
+  async finalizarComoFalha(
+    taskId: string,
+    failureReason: string,
+    developerId: string,
+  ) {
+    return this.executionsRepository.finalizarAttemptComoFalhaComReembolso(
+      taskId,
+      failureReason,
+      developerId,
+    );
   }
 }

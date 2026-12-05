@@ -827,3 +827,296 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA4)', () => {
     expect(attempts).toBe(0);
   });
 });
+
+/**
+ * E2E — US06 / CA6 (débito e reembolso): Débito de crédito ao iniciar +
+ * reembolso se falhar (POST /tarefas/:id/executar e POST /tarefas/:id/finalizar-falha).
+ *
+ * Cenário: Tarefa em Plano de Tarefas aprovado, dependências atendidas,
+ * saldo suficiente (5 créditos).
+ *
+ * Cenário A (débito ao iniciar): chama POST /tarefas/:id/executar, espera 201,
+ * verifica ExecutionAttempt (Executing, creditConsumed=1, creditRefunded=0),
+ * verifica saldo debitado em 1 e CreditMovement (type=Debit, source=ExecutionAttempt).
+ *
+ * Cenário B (reembolso ao falhar): chama POST /tarefas/:id/finalizar-falha
+ * com { failureReason }, espera 200; verifica Failed, failureReason registrado,
+ * creditRefunded === 1; verifica saldo reembolsado (voltou ao inicial);
+ * verifica CreditMovement (type=Credit, source=Refund); verifica nenhum
+ * ExecutionResult criado.
+ */
+describe('Executions (e2e) - POST /tarefas/:id/executar (CA6 débito e reembolso)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let taskId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+
+    // Estado limpo e idempotente para os desenvolvedores de teste desta spec.
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca6-' } } } },
+    });
+    await prisma.executionResult.deleteMany({
+      where: { executionAttempt: { task: { demand: { title: { contains: 'exec-ca6-' } } } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca6-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca6-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca6-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca6-' } },
+    });
+
+    // Conta GitHub do desenvolvedor (exigida pelo FK de Developer e Repository).
+    const githubAccount = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: `gh-exec-ca6-${Date.now()}`,
+        githubLogin: 'execghca6',
+        accessToken: 'ghp_exec_ca6_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    // Desenvolvedor autenticado.
+    const developer = await prisma.developer.create({
+      data: {
+        email: `exec-ca6-dev-${Date.now()}@test.com`,
+        name: 'Dev Exec CA6 Teste',
+        githubAccountId: githubAccount.id,
+      },
+    });
+    developerId = developer.id;
+
+    // Repositório da conta GitHub.
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: githubAccount.id,
+        name: `exec-ca6-repo-${Date.now()}`,
+        fullName: 'owner/exec-ca6-repo',
+        url: 'https://github.com/owner/exec-ca6-repo',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    // Projeto do desenvolvedor.
+    const project = await prisma.project.create({
+      data: {
+        name: `exec-ca6-projeto-${Date.now()}`,
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+
+    // Demanda pertencente ao desenvolvedor.
+    const demand = await prisma.demand.create({
+      data: {
+        title: `exec-ca6-demanda-${Date.now()}`,
+        description: 'Descrição da demanda de execução (CA6).',
+        type: 'feature',
+        priority: 'high',
+        projectId: project.id,
+        status: 'PlanApproved',
+      },
+    });
+
+    // Plano APROVADO com a tarefa.
+    const plan = await prisma.taskPlan.create({
+      data: {
+        demandId: demand.id,
+        status: TaskPlanStatus.Approved,
+        approvedAt: new Date(),
+      },
+    });
+
+    // Tarefa sem dependências (dependências atendidas).
+    const task = await prisma.task.create({
+      data: {
+        title: `exec-ca6-tarefa-${Date.now()}`,
+        description: 'Tarefa para débito e reembolso.',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Eligible,
+        order: 1,
+      },
+    });
+    taskId = task.id;
+
+    // Saldo suficiente (5 créditos) para o desenvolvedor.
+    await prisma.creditBalance.create({
+      data: { developerId, amount: 5 },
+    });
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+  });
+
+  afterAll(async () => {
+    // Limpeza dos recursos criados nesta spec (ordem respeita FKs).
+    await prisma.executionResult.deleteMany({
+      where: { executionAttempt: { task: { demand: { title: { contains: 'exec-ca6-' } } } } },
+    });
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca6-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca6-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca6-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca6-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca6-' } } });
+    await prisma.repository.deleteMany({ where: { name: { contains: 'exec-ca6-repo-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca6-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: 'execghca6' },
+    });
+    await app.close();
+  });
+
+  it('deve debitar 1 crédito ao iniciar a execução e reembolsar ao falhar (CA6)', async () => {
+    const saldoAntes = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(saldoAntes!.amount).toBe(5);
+
+    // --- Cenário A: débito ao iniciar ---
+    const executarResponse = await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(201);
+
+    const executarBody = (executarResponse.body.data ?? executarResponse.body) as {
+      id: string;
+      taskId: string;
+      status: string;
+      creditConsumed: number;
+      creditRefunded: number;
+      startedAt: string;
+    };
+
+    expect(executarBody.id).toBeDefined();
+    expect(executarBody.taskId).toBe(taskId);
+    expect(executarBody.status).toBe(ExecutionAttemptStatus.Executing);
+    expect(executarBody.creditConsumed).toBe(1);
+    expect(executarBody.creditRefunded).toBe(0);
+    expect(executarBody.startedAt).toBeDefined();
+
+    // ExecutionAttempt persistida no banco.
+    const attempt = await prisma.executionAttempt.findUnique({
+      where: { id: executarBody.id },
+    });
+    expect(attempt).not.toBeNull();
+    expect(attempt!.status).toBe(ExecutionAttemptStatus.Executing);
+    expect(attempt!.creditConsumed).toBe(1);
+    expect(attempt!.creditRefunded).toBe(0);
+    expect(attempt!.startedAt).toBeDefined();
+    expect(attempt!.finishedAt).toBeNull();
+
+    // Saldo debitado em 1 crédito (5 → 4).
+    const saldoDepoisExecutar = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(saldoDepoisExecutar!.amount).toBe(saldoAntes!.amount - 1);
+
+    // Movimentação de débito registrada.
+    const movimentoDebito = await prisma.creditMovement.findFirst({
+      where: {
+        developerId,
+        type: MovementType.Debit,
+        source: MovementSource.ExecutionAttempt,
+        sourceId: executarBody.id,
+      },
+    });
+    expect(movimentoDebito).not.toBeNull();
+    expect(movimentoDebito!.amount).toBe(1);
+
+    // --- Cenário B: reembolso ao falhar ---
+    const falharResponse = await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/finalizar-falha`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ failureReason: 'motivo da falha' })
+      .expect(200);
+
+    const falharBody = (falharResponse.body.data ?? falharResponse.body) as {
+      id: string;
+      status: string;
+    };
+
+    expect(falharBody.id).toBe(executarBody.id);
+    expect(falharBody.status).toBe(ExecutionAttemptStatus.Failed);
+
+    // Attempt persistida como Failed com reembolso.
+    const attemptDepois = await prisma.executionAttempt.findUnique({
+      where: { id: executarBody.id },
+    });
+    expect(attemptDepois).not.toBeNull();
+    expect(attemptDepois!.status).toBe(ExecutionAttemptStatus.Failed);
+    expect(attemptDepois!.failureReason).toBe('motivo da falha');
+    expect(attemptDepois!.creditRefunded).toBe(1);
+    expect(attemptDepois!.finishedAt).not.toBeNull();
+
+    // Saldo reembolsado (voltou ao valor inicial: 5).
+    const saldoDepoisReembolso = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(saldoDepoisReembolso!.amount).toBe(saldoAntes!.amount);
+
+    // Movimentação de estorno registrada (type=Credit, source=Refund).
+    const movimentoRefund = await prisma.creditMovement.findFirst({
+      where: {
+        developerId,
+        type: MovementType.Credit,
+        source: MovementSource.Refund,
+        sourceId: executarBody.id,
+      },
+    });
+    expect(movimentoRefund).not.toBeNull();
+    expect(movimentoRefund!.amount).toBe(1);
+
+    // Nenhum ExecutionResult criado para tentativa falhada.
+    const resultado = await prisma.executionResult.findFirst({
+      where: { executionAttemptId: executarBody.id },
+    });
+    expect(resultado).toBeNull();
+  });
+});
