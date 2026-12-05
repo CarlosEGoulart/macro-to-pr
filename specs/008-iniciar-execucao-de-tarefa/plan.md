@@ -74,7 +74,7 @@
   - Teste primeiro: teste que verifica que quando a `ExecutionAttempt` termina com status `Failed`, a `failureReason` é registrada e nenhum `ExecutionResult` é criado. Falha antes do comportamento existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`.
 
-- [ ] **Tarefa 9 — Isolamento: desenvolvedor não executa tarefa de outro desenvolvedor**
+- [x] **Tarefa 9 — Isolamento: desenvolvedor não executa tarefa de outro desenvolvedor**
   - Cobre: isolamento por desenvolvedor (aplica-se a todos os CA1–CA6; princípio da spec).
   - Teste primeiro: teste de integração que chama `POST /tarefas/:id/executar` com token de outro desenvolvedor, espera 403/404. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de dono da tarefa).
