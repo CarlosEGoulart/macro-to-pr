@@ -164,7 +164,7 @@
 
 ---
 
-### US09 — Solicitar Regeneração de Tarefa · `Must Have` · `S` · Status: `🟡 Ready`
+### US09 — Solicitar Regeneração de Tarefa · `Must Have` · `S` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** solicitar uma nova Tentativa de execução para uma Tarefa cujo Resultado de execução foi rejeitado, **para que** uma nova tentativa possa produzir um novo resultado sem alterar o Plano de Tarefas.
 
