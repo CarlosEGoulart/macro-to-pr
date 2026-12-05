@@ -252,6 +252,7 @@ export type TaskWhereInput = {
   plan?: Prisma.XOR<Prisma.TaskPlanScalarRelationFilter, Prisma.TaskPlanWhereInput>
   dependencies?: Prisma.TaskDependencyListRelationFilter
   dependedBy?: Prisma.TaskDependencyListRelationFilter
+  executionAttempts?: Prisma.ExecutionAttemptListRelationFilter
 }
 
 export type TaskOrderByWithRelationInput = {
@@ -268,6 +269,7 @@ export type TaskOrderByWithRelationInput = {
   plan?: Prisma.TaskPlanOrderByWithRelationInput
   dependencies?: Prisma.TaskDependencyOrderByRelationAggregateInput
   dependedBy?: Prisma.TaskDependencyOrderByRelationAggregateInput
+  executionAttempts?: Prisma.ExecutionAttemptOrderByRelationAggregateInput
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -287,6 +289,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   plan?: Prisma.XOR<Prisma.TaskPlanScalarRelationFilter, Prisma.TaskPlanWhereInput>
   dependencies?: Prisma.TaskDependencyListRelationFilter
   dependedBy?: Prisma.TaskDependencyListRelationFilter
+  executionAttempts?: Prisma.ExecutionAttemptListRelationFilter
 }, "id">
 
 export type TaskOrderByWithAggregationInput = {
@@ -333,6 +336,7 @@ export type TaskCreateInput = {
   plan: Prisma.TaskPlanCreateNestedOneWithoutTasksInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutTaskInput
   dependedBy?: Prisma.TaskDependencyCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateInput = {
@@ -347,6 +351,7 @@ export type TaskUncheckedCreateInput = {
   updatedAt?: Date | string
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutTaskInput
   dependedBy?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUpdateInput = {
@@ -361,6 +366,7 @@ export type TaskUpdateInput = {
   plan?: Prisma.TaskPlanUpdateOneRequiredWithoutTasksNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutTaskNestedInput
   dependedBy?: Prisma.TaskDependencyUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateInput = {
@@ -375,6 +381,7 @@ export type TaskUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutTaskNestedInput
   dependedBy?: Prisma.TaskDependencyUncheckedUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateManyInput = {
@@ -594,6 +601,20 @@ export type TaskUpdateOneRequiredWithoutDependedByNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutDependedByInput, Prisma.TaskUpdateWithoutDependedByInput>, Prisma.TaskUncheckedUpdateWithoutDependedByInput>
 }
 
+export type TaskCreateNestedOneWithoutExecutionAttemptsInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutExecutionAttemptsInput, Prisma.TaskUncheckedCreateWithoutExecutionAttemptsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutExecutionAttemptsInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneRequiredWithoutExecutionAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutExecutionAttemptsInput, Prisma.TaskUncheckedCreateWithoutExecutionAttemptsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutExecutionAttemptsInput
+  upsert?: Prisma.TaskUpsertWithoutExecutionAttemptsInput
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutExecutionAttemptsInput, Prisma.TaskUpdateWithoutExecutionAttemptsInput>, Prisma.TaskUncheckedUpdateWithoutExecutionAttemptsInput>
+}
+
 export type TaskCreateWithoutDemandInput = {
   id?: string
   title: string
@@ -605,6 +626,7 @@ export type TaskCreateWithoutDemandInput = {
   plan: Prisma.TaskPlanCreateNestedOneWithoutTasksInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutTaskInput
   dependedBy?: Prisma.TaskDependencyCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutDemandInput = {
@@ -618,6 +640,7 @@ export type TaskUncheckedCreateWithoutDemandInput = {
   updatedAt?: Date | string
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutTaskInput
   dependedBy?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutDemandInput = {
@@ -672,6 +695,7 @@ export type TaskCreateWithoutPlanInput = {
   demand: Prisma.DemandCreateNestedOneWithoutTasksInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutTaskInput
   dependedBy?: Prisma.TaskDependencyCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutPlanInput = {
@@ -685,6 +709,7 @@ export type TaskUncheckedCreateWithoutPlanInput = {
   updatedAt?: Date | string
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutTaskInput
   dependedBy?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutPlanInput = {
@@ -724,6 +749,7 @@ export type TaskCreateWithoutDependenciesInput = {
   demand: Prisma.DemandCreateNestedOneWithoutTasksInput
   plan: Prisma.TaskPlanCreateNestedOneWithoutTasksInput
   dependedBy?: Prisma.TaskDependencyCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutDependenciesInput = {
@@ -737,6 +763,7 @@ export type TaskUncheckedCreateWithoutDependenciesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   dependedBy?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutDependsOnTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutDependenciesInput = {
@@ -755,6 +782,7 @@ export type TaskCreateWithoutDependedByInput = {
   demand: Prisma.DemandCreateNestedOneWithoutTasksInput
   plan: Prisma.TaskPlanCreateNestedOneWithoutTasksInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutDependedByInput = {
@@ -768,6 +796,7 @@ export type TaskUncheckedCreateWithoutDependedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutTaskInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutDependedByInput = {
@@ -797,6 +826,7 @@ export type TaskUpdateWithoutDependenciesInput = {
   demand?: Prisma.DemandUpdateOneRequiredWithoutTasksNestedInput
   plan?: Prisma.TaskPlanUpdateOneRequiredWithoutTasksNestedInput
   dependedBy?: Prisma.TaskDependencyUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutDependenciesInput = {
@@ -810,6 +840,7 @@ export type TaskUncheckedUpdateWithoutDependenciesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependedBy?: Prisma.TaskDependencyUncheckedUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUpsertWithoutDependedByInput = {
@@ -834,6 +865,7 @@ export type TaskUpdateWithoutDependedByInput = {
   demand?: Prisma.DemandUpdateOneRequiredWithoutTasksNestedInput
   plan?: Prisma.TaskPlanUpdateOneRequiredWithoutTasksNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutDependedByInput = {
@@ -847,6 +879,79 @@ export type TaskUncheckedUpdateWithoutDependedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskCreateWithoutExecutionAttemptsInput = {
+  id?: string
+  title: string
+  description: string
+  status?: $Enums.TaskStatus
+  order: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  demand: Prisma.DemandCreateNestedOneWithoutTasksInput
+  plan: Prisma.TaskPlanCreateNestedOneWithoutTasksInput
+  dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutTaskInput
+  dependedBy?: Prisma.TaskDependencyCreateNestedManyWithoutDependsOnTaskInput
+}
+
+export type TaskUncheckedCreateWithoutExecutionAttemptsInput = {
+  id?: string
+  title: string
+  description: string
+  demandId: string
+  planId: string
+  status?: $Enums.TaskStatus
+  order: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutTaskInput
+  dependedBy?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutDependsOnTaskInput
+}
+
+export type TaskCreateOrConnectWithoutExecutionAttemptsInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutExecutionAttemptsInput, Prisma.TaskUncheckedCreateWithoutExecutionAttemptsInput>
+}
+
+export type TaskUpsertWithoutExecutionAttemptsInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutExecutionAttemptsInput, Prisma.TaskUncheckedUpdateWithoutExecutionAttemptsInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutExecutionAttemptsInput, Prisma.TaskUncheckedCreateWithoutExecutionAttemptsInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutExecutionAttemptsInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutExecutionAttemptsInput, Prisma.TaskUncheckedUpdateWithoutExecutionAttemptsInput>
+}
+
+export type TaskUpdateWithoutExecutionAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  demand?: Prisma.DemandUpdateOneRequiredWithoutTasksNestedInput
+  plan?: Prisma.TaskPlanUpdateOneRequiredWithoutTasksNestedInput
+  dependencies?: Prisma.TaskDependencyUpdateManyWithoutTaskNestedInput
+  dependedBy?: Prisma.TaskDependencyUpdateManyWithoutDependsOnTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutExecutionAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  demandId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutTaskNestedInput
+  dependedBy?: Prisma.TaskDependencyUncheckedUpdateManyWithoutDependsOnTaskNestedInput
 }
 
 export type TaskCreateManyDemandInput = {
@@ -871,6 +976,7 @@ export type TaskUpdateWithoutDemandInput = {
   plan?: Prisma.TaskPlanUpdateOneRequiredWithoutTasksNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutTaskNestedInput
   dependedBy?: Prisma.TaskDependencyUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutDemandInput = {
@@ -884,6 +990,7 @@ export type TaskUncheckedUpdateWithoutDemandInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutTaskNestedInput
   dependedBy?: Prisma.TaskDependencyUncheckedUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutDemandInput = {
@@ -919,6 +1026,7 @@ export type TaskUpdateWithoutPlanInput = {
   demand?: Prisma.DemandUpdateOneRequiredWithoutTasksNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutTaskNestedInput
   dependedBy?: Prisma.TaskDependencyUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutPlanInput = {
@@ -932,6 +1040,7 @@ export type TaskUncheckedUpdateWithoutPlanInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutTaskNestedInput
   dependedBy?: Prisma.TaskDependencyUncheckedUpdateManyWithoutDependsOnTaskNestedInput
+  executionAttempts?: Prisma.ExecutionAttemptUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutPlanInput = {
@@ -953,11 +1062,13 @@ export type TaskUncheckedUpdateManyWithoutPlanInput = {
 export type TaskCountOutputType = {
   dependencies: number
   dependedBy: number
+  executionAttempts: number
 }
 
 export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   dependencies?: boolean | TaskCountOutputTypeCountDependenciesArgs
   dependedBy?: boolean | TaskCountOutputTypeCountDependedByArgs
+  executionAttempts?: boolean | TaskCountOutputTypeCountExecutionAttemptsArgs
 }
 
 /**
@@ -984,6 +1095,13 @@ export type TaskCountOutputTypeCountDependedByArgs<ExtArgs extends runtime.Types
   where?: Prisma.TaskDependencyWhereInput
 }
 
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountExecutionAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExecutionAttemptWhereInput
+}
+
 
 export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -999,6 +1117,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   plan?: boolean | Prisma.TaskPlanDefaultArgs<ExtArgs>
   dependencies?: boolean | Prisma.Task$dependenciesArgs<ExtArgs>
   dependedBy?: boolean | Prisma.Task$dependedByArgs<ExtArgs>
+  executionAttempts?: boolean | Prisma.Task$executionAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -1048,6 +1167,7 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   plan?: boolean | Prisma.TaskPlanDefaultArgs<ExtArgs>
   dependencies?: boolean | Prisma.Task$dependenciesArgs<ExtArgs>
   dependedBy?: boolean | Prisma.Task$dependedByArgs<ExtArgs>
+  executionAttempts?: boolean | Prisma.Task$executionAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1066,6 +1186,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     plan: Prisma.$TaskPlanPayload<ExtArgs>
     dependencies: Prisma.$TaskDependencyPayload<ExtArgs>[]
     dependedBy: Prisma.$TaskDependencyPayload<ExtArgs>[]
+    executionAttempts: Prisma.$ExecutionAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1475,6 +1596,7 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   plan<T extends Prisma.TaskPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TaskPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__TaskPlanClient<runtime.Types.Result.GetResult<Prisma.$TaskPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   dependencies<T extends Prisma.Task$dependenciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$dependenciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dependedBy<T extends Prisma.Task$dependedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$dependedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  executionAttempts<T extends Prisma.Task$executionAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$executionAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExecutionAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1959,6 +2081,30 @@ export type Task$dependedByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.TaskDependencyScalarFieldEnum | Prisma.TaskDependencyScalarFieldEnum[]
+}
+
+/**
+ * Task.executionAttempts
+ */
+export type Task$executionAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExecutionAttempt
+   */
+  select?: Prisma.ExecutionAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExecutionAttempt
+   */
+  omit?: Prisma.ExecutionAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExecutionAttemptInclude<ExtArgs> | null
+  where?: Prisma.ExecutionAttemptWhereInput
+  orderBy?: Prisma.ExecutionAttemptOrderByWithRelationInput | Prisma.ExecutionAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ExecutionAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExecutionAttemptScalarFieldEnum | Prisma.ExecutionAttemptScalarFieldEnum[]
 }
 
 /**

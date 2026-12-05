@@ -121,7 +121,7 @@
 
 ---
 
-### US06 — Iniciar execução de Tarefa · `Must Have` · `M` · Status: `🟡 Ready`
+### US06 — Iniciar execução de Tarefa · `Must Have` · `M` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** iniciar a execução de uma Tarefa pertencente a um Plano de Tarefas aprovado, **para que** o trabalho planejado seja realizado e produza um resultado que possa ser revisado.
 

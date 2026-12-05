@@ -62,6 +62,16 @@ export type Task = Prisma.TaskModel
  */
 export type TaskDependency = Prisma.TaskDependencyModel
 /**
+ * Model ExecutionAttempt
+ * 
+ */
+export type ExecutionAttempt = Prisma.ExecutionAttemptModel
+/**
+ * Model ExecutionResult
+ * 
+ */
+export type ExecutionResult = Prisma.ExecutionResultModel
+/**
  * Model Developer
  * 
  */

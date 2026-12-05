@@ -401,6 +401,8 @@ export const ModelName = {
   TaskPlan: 'TaskPlan',
   Task: 'Task',
   TaskDependency: 'TaskDependency',
+  ExecutionAttempt: 'ExecutionAttempt',
+  ExecutionResult: 'ExecutionResult',
   Developer: 'Developer',
   GitHubAccount: 'GitHubAccount',
   Repository: 'Repository',
@@ -425,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "demand" | "taskPlan" | "task" | "taskDependency" | "developer" | "gitHubAccount" | "repository" | "project" | "creditPackage" | "creditOrder" | "payment" | "creditBalance" | "creditMovement"
+    modelProps: "demand" | "taskPlan" | "task" | "taskDependency" | "executionAttempt" | "executionResult" | "developer" | "gitHubAccount" | "repository" | "project" | "creditPackage" | "creditOrder" | "payment" | "creditBalance" | "creditMovement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -722,6 +724,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.TaskDependencyCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.TaskDependencyCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExecutionAttempt: {
+      payload: Prisma.$ExecutionAttemptPayload<ExtArgs>
+      fields: Prisma.ExecutionAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExecutionAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExecutionAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.ExecutionAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExecutionAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.ExecutionAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.ExecutionAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.ExecutionAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExecutionAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.ExecutionAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>
+        }
+        update: {
+          args: Prisma.ExecutionAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExecutionAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExecutionAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExecutionAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExecutionAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.ExecutionAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExecutionAttempt>
+        }
+        groupBy: {
+          args: Prisma.ExecutionAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExecutionAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExecutionAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExecutionAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExecutionResult: {
+      payload: Prisma.$ExecutionResultPayload<ExtArgs>
+      fields: Prisma.ExecutionResultFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExecutionResultFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExecutionResultFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>
+        }
+        findFirst: {
+          args: Prisma.ExecutionResultFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExecutionResultFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>
+        }
+        findMany: {
+          args: Prisma.ExecutionResultFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>[]
+        }
+        create: {
+          args: Prisma.ExecutionResultCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>
+        }
+        createMany: {
+          args: Prisma.ExecutionResultCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExecutionResultCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>[]
+        }
+        delete: {
+          args: Prisma.ExecutionResultDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>
+        }
+        update: {
+          args: Prisma.ExecutionResultUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExecutionResultDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExecutionResultUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExecutionResultUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExecutionResultUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExecutionResultPayload>
+        }
+        aggregate: {
+          args: Prisma.ExecutionResultAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExecutionResult>
+        }
+        groupBy: {
+          args: Prisma.ExecutionResultGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExecutionResultGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExecutionResultCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExecutionResultCountAggregateOutputType> | number
         }
       }
     }
@@ -1482,6 +1632,32 @@ export const TaskDependencyScalarFieldEnum = {
 export type TaskDependencyScalarFieldEnum = (typeof TaskDependencyScalarFieldEnum)[keyof typeof TaskDependencyScalarFieldEnum]
 
 
+export const ExecutionAttemptScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  status: 'status',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  failureReason: 'failureReason',
+  creditConsumed: 'creditConsumed',
+  creditRefunded: 'creditRefunded'
+} as const
+
+export type ExecutionAttemptScalarFieldEnum = (typeof ExecutionAttemptScalarFieldEnum)[keyof typeof ExecutionAttemptScalarFieldEnum]
+
+
+export const ExecutionResultScalarFieldEnum = {
+  id: 'id',
+  executionAttemptId: 'executionAttemptId',
+  diff: 'diff',
+  filesChanged: 'filesChanged',
+  summary: 'summary',
+  createdAt: 'createdAt'
+} as const
+
+export type ExecutionResultScalarFieldEnum = (typeof ExecutionResultScalarFieldEnum)[keyof typeof ExecutionResultScalarFieldEnum]
+
+
 export const DeveloperScalarFieldEnum = {
   id: 'id',
   email: 'email',
@@ -1759,6 +1935,34 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'ExecutionAttemptStatus'
+ */
+export type EnumExecutionAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExecutionAttemptStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ExecutionAttemptStatus[]'
+ */
+export type ListEnumExecutionAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExecutionAttemptStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
  * Reference to a field of type 'Role'
  */
 export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
@@ -1818,20 +2022,6 @@ export type EnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'PaymentStatus[]'
  */
 export type ListEnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -2031,6 +2221,8 @@ export type GlobalOmitConfig = {
   taskPlan?: Prisma.TaskPlanOmit
   task?: Prisma.TaskOmit
   taskDependency?: Prisma.TaskDependencyOmit
+  executionAttempt?: Prisma.ExecutionAttemptOmit
+  executionResult?: Prisma.ExecutionResultOmit
   developer?: Prisma.DeveloperOmit
   gitHubAccount?: Prisma.GitHubAccountOmit
   repository?: Prisma.RepositoryOmit
