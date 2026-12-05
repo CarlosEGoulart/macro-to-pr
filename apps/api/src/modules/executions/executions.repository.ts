@@ -448,11 +448,42 @@ export class ExecutionsRepository {
         },
       });
 
-      // Marca a Tarefa como concluída para fins do Plano de Tarefas.
+      // Marca a Tarefa como concluída para fins do Plano de Tarefas (CA1).
       const updatedTask = await tx.task.update({
         where: { id: taskId },
         data: { status: 'Approved' },
       });
+
+      // CA2: a Tarefa aprovada era dependência de outras Tarefas. Libera
+      // (marca como `Eligible`) as Tarefas dependentes que não possuam mais
+      // nenhuma dependência pendente (status diferente de 'Approved').
+      const dependentes = await tx.taskDependency.findMany({
+        where: { dependsOnTaskId: taskId },
+        include: {
+          task: {
+            include: {
+              dependencies: {
+                include: {
+                  dependsOnTask: { select: { id: true, status: true } },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      for (const dep of dependentes) {
+        const tarefa = dep.task;
+        const temDependenciaPendente = tarefa.dependencies.some(
+          (d) => d.dependsOnTask.status !== 'Approved',
+        );
+        if (!temDependenciaPendente && tarefa.status !== 'Eligible') {
+          await tx.task.update({
+            where: { id: tarefa.id },
+            data: { status: 'Eligible' },
+          });
+        }
+      }
 
       return updatedTask;
     });

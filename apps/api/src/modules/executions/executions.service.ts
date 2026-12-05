@@ -123,10 +123,12 @@ export class ExecutionsService {
   }
 
   /**
-   * Aprova o Resultado de execução de uma Tarefa (US08 — CA1).
+   * Aprova o Resultado de execução de uma Tarefa (US08 — CA1 e CA2).
    * Valida isolamento (dono da tarefa via Project.developerId) e existência
    * de ExecutionResult (resultado já produzido/revisado), depois delega a
    * atualização transacional ao repository.
+   * O repository também libera as Tarefas dependentes que não possuam mais
+   * dependências pendentes, marcando-as como `Eligible` (CA2).
    * Converte erros de domínio do repository para exceções HTTP (ID6).
    */
   async aprovarResultado(taskId: string, developerId: string) {

@@ -21,7 +21,7 @@
   - Teste primeiro: teste de integração que chama `PATCH /tarefas/:id/resultados/aprovar` com token válido, task com `ExecutionResult` e `Review` concluída, espera 200 com `Task.status = 'Approved'`. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`, `executions.repository.ts`, DTOs.
 
-- [ ] **Tarefa 2 — Liberar tarefas dependentes ao aprovar (CA2)**
+- [x] **Tarefa 2 — Liberar tarefas dependentes ao aprovar (CA2)**
   - Cobre: CA2 (task aprovada que era dependência → dependentes sem outras pendentes viram Eligible).
   - Teste primeiro: teste que verifica que após aprovar, as tarefas dependentes que não possuem outras dependências pendentes viram `Eligible`. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/executions/executions.repository.ts`.
