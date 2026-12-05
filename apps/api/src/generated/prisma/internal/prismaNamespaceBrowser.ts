@@ -156,6 +156,9 @@ export const ExecutionResultScalarFieldEnum = {
   diff: 'diff',
   filesChanged: 'filesChanged',
   summary: 'summary',
+  decision: 'decision',
+  decisionReason: 'decisionReason',
+  decidedAt: 'decidedAt',
   createdAt: 'createdAt'
 } as const
 

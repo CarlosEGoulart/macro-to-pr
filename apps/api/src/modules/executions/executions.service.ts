@@ -110,7 +110,7 @@ export class ExecutionsService {
       await this.executionsRepository.findExecutionResultByTaskId(taskId);
     if (!resultadoRejeitado) {
       throw new BadRequestException(
-        'Regeneração impedida: não há resultado de execução rejeitado para esta tarefa.',
+        'Regeneração impedida: não há resultado rejeitado para esta tarefa.',
       );
     }
 

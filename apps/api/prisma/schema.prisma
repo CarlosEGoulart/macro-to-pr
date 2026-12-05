@@ -144,9 +144,9 @@ model ExecutionResult {
   diff              Json
   filesChanged      Int
   summary           String
-  decision?         ExecutionResultDecision @default(null)
-  decisionReason?   String
-  decidedAt?        DateTime
+  decision          ExecutionResultDecision?
+  decisionReason    String?
+  decidedAt         DateTime?
   createdAt         DateTime @default(now())
 
   executionAttempt ExecutionAttempt @relation(fields: [executionAttemptId], references: [id])

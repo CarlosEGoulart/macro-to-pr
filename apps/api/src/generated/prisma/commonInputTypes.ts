@@ -62,13 +62,6 @@ export type EnumDemandStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumDemandStatusFilter<$PrismaModel> | $Enums.DemandStatus
 }
 
-export type EnumExecutionResultDecisionFilter<$PrismaModel = never> = {
-  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel>
-  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumExecutionResultDecisionFilter<$PrismaModel> | $Enums.ExecutionResultDecision
-}
-
 export type DateTimeFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel>
@@ -141,16 +134,6 @@ export type EnumDemandStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDemandStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDemandStatusFilter<$PrismaModel>
-}
-
-export type EnumExecutionResultDecisionWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel>
-  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumExecutionResultDecisionWithAggregatesFilter<$PrismaModel> | $Enums.ExecutionResultDecision
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumExecutionResultDecisionFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumExecutionResultDecisionFilter<$PrismaModel>
 }
 
 export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -332,6 +315,13 @@ export type JsonFilterBase<$PrismaModel = never> = {
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
 }
 
+export type EnumExecutionResultDecisionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExecutionResultDecisionNullableFilter<$PrismaModel> | $Enums.ExecutionResultDecision | null
+}
+
 export type JsonWithAggregatesFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
@@ -357,6 +347,16 @@ export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedJsonFilter<$PrismaModel>
   _max?: Prisma.NestedJsonFilter<$PrismaModel>
+}
+
+export type EnumExecutionResultDecisionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExecutionResultDecisionNullableWithAggregatesFilter<$PrismaModel> | $Enums.ExecutionResultDecision | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExecutionResultDecisionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExecutionResultDecisionNullableFilter<$PrismaModel>
 }
 
 export type EnumRoleFilter<$PrismaModel = never> = {
@@ -789,6 +789,13 @@ export type NestedEnumExecutionAttemptStatusWithAggregatesFilter<$PrismaModel = 
   _max?: Prisma.NestedEnumExecutionAttemptStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumExecutionResultDecisionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExecutionResultDecisionNullableFilter<$PrismaModel> | $Enums.ExecutionResultDecision | null
+}
+
 export type NestedJsonFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -811,6 +818,16 @@ export type NestedJsonFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumExecutionResultDecisionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExecutionResultDecisionNullableWithAggregatesFilter<$PrismaModel> | $Enums.ExecutionResultDecision | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExecutionResultDecisionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExecutionResultDecisionNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumRoleFilter<$PrismaModel = never> = {
