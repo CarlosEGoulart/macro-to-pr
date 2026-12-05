@@ -1,6 +1,6 @@
 ---
 issue: 10
-status: rascunho   # rascunho | aprovada
+status: aprovada   # rascunho | aprovada
 ---
 
 # US08 — Aprovar ou rejeitar Resultado de execução
