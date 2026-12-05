@@ -1,4 +1,3 @@
-process.env.JWT_SECRET = 'test-secret-123456';
 process.env.DATABASE_URL =
   process.env.DATABASE_URL ??
   'postgresql://app:app@localhost:5432/appdb?schema=public';
@@ -77,7 +76,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA1)', () => {
       data: {
         githubUserId: `gh-exec-${Date.now()}`,
         githubLogin: 'execgh',
-        accessToken: 'ghp_exec_token',
+        accessToken: `ghp_test_${Date.now()}_token`,
         scopes: 'repo user:email',
       },
     });
@@ -305,7 +304,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA2)', () => {
       data: {
         githubUserId: `gh-exec-ca2-${Date.now()}`,
         githubLogin: 'execghca2',
-        accessToken: 'ghp_exec_ca2_token',
+        accessToken: `ghp_test_${Date.now()}_ca2_token`,
         scopes: 'repo user:email',
       },
     });
@@ -491,7 +490,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA3)', () => {
       data: {
         githubUserId: `gh-exec-ca3-${Date.now()}`,
         githubLogin: 'execghca3',
-        accessToken: 'ghp_exec_ca3_token',
+        accessToken: `ghp_test_${Date.now()}_ca3_token`,
         scopes: 'repo user:email',
       },
     });
@@ -698,7 +697,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA4)', () => {
       data: {
         githubUserId: `gh-exec-ca4-${Date.now()}`,
         githubLogin: 'execghca4',
-        accessToken: 'ghp_exec_ca4_token',
+        accessToken: `ghp_test_${Date.now()}_ca4_token`,
         scopes: 'repo user:email',
       },
     });
@@ -897,7 +896,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (CA6 débito e reembolso
       data: {
         githubUserId: `gh-exec-ca6-${Date.now()}`,
         githubLogin: 'execghca6',
-        accessToken: 'ghp_exec_ca6_token',
+        accessToken: `ghp_test_${Date.now()}_ca6_token`,
         scopes: 'repo user:email',
       },
     });
@@ -1190,7 +1189,7 @@ describe('Executions (e2e) - POST /tarefas/:id/finalizar-sucesso (CA5)', () => {
       data: {
         githubUserId: `gh-exec-ca7-${Date.now()}`,
         githubLogin: 'execghca7',
-        accessToken: 'ghp_exec_ca7_token',
+        accessToken: `ghp_test_${Date.now()}_ca7_token`,
         scopes: 'repo user:email',
       },
     });
@@ -1445,7 +1444,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (Isolamento / CA1-CA6)',
       data: {
         githubUserId: `gh-exec-ca9-a-${Date.now()}`,
         githubLogin: `execghca9a-${Date.now()}`,
-        accessToken: 'ghp_exec_ca9_a_token',
+        accessToken: `ghp_test_${Date.now()}_ca9_a_token`,
         scopes: 'repo user:email',
       },
     });
@@ -1526,7 +1525,7 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (Isolamento / CA1-CA6)',
       data: {
         githubUserId: `gh-exec-ca9-b-${Date.now()}`,
         githubLogin: `execghca9b-${Date.now()}`,
-        accessToken: 'ghp_exec_ca9_b_token',
+        accessToken: `ghp_test_${Date.now()}_ca9_b_token`,
         scopes: 'repo user:email',
       },
     });
@@ -1716,7 +1715,7 @@ describe('Executions (e2e) - POST /tarefas/:id/regenerar (CA1 regeneração)', (
       data: {
         githubUserId: `gh-exec-ca9-regen-${Date.now()}`,
         githubLogin: `execghca9regen-${Date.now()}`,
-        accessToken: 'ghp_exec_ca9_regen_token',
+        accessToken: `ghp_test_${Date.now()}_ca9_regen_token`,
         scopes: 'repo user:email',
       },
     });
@@ -1810,6 +1809,22 @@ describe('Executions (e2e) - POST /tarefas/:id/regenerar (CA1 regeneração)', (
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ failureReason: 'resultado rejeitado na execução anterior' })
       .expect(200);
+
+    // Cria um ExecutionResult rejeitado vinculado à tentativa (necessário para CA1).
+    const attemptCa1 = await prisma.executionAttempt.findFirst({
+      where: { taskId },
+    });
+    await prisma.executionResult.create({
+      data: {
+        executionAttemptId: attemptCa1!.id,
+        diff: JSON.stringify({ arquivos: [] }),
+        filesChanged: 0,
+        summary: 'resultado rejeitado na execução anterior',
+        decision: 'Rejected',
+        decisionReason: 'resultado rejeitado na execução anterior',
+        decidedAt: new Date(),
+      },
+    });
   });
 
   afterAll(async () => {
@@ -1903,5 +1918,347 @@ describe('Executions (e2e) - POST /tarefas/:id/regenerar (CA1 regeneração)', (
     });
     expect(movimento).not.toBeNull();
     expect(movimento!.amount).toBe(1);
+  });
+});
+
+/**
+ * E2E — US09 / CA3: Tarefa sem resultado rejeitado impede a regeneração
+ * (POST /tarefas/:id/regenerar).
+ *
+ * Cenário: Tarefa em Plano de Tarefas aprovado, dependências atendidas,
+ * saldo suficiente (5 créditos), mas com uma tentativa anterior finalizada
+ * como sucesso (Resultado de execução vinculado, decisão diferente de rejeitada).
+ *
+ * Chama POST /tarefas/:id/executar, depois POST /tarefas/:id/finalizar-sucesso
+ * (criando um ExecutionResult vinculado). Chama POST /tarefas/:id/regenerar,
+ * espera 400 com motivo de impedimento, e verifica que nenhuma nova
+ * ExecutionAttempt foi criada para esta tarefa.
+ */
+/**
+ * E2E — US09 / CA3: Tarefa sem resultado rejeitado impede a regeneração
+ * (POST /tarefas/:id/regenerar).
+ *
+ * Cenários:
+ *  - RED (falha): tarefa SEM resultado rejeitado (sem nenhum resultado,
+ *    ou com resultado aprovado) → 400 com motivo de impedimento, nenhuma
+ *    nova Attempt criada.
+ *  - GREEN (sucesso): tarefa com resultado rejeitado (decision = Rejected)
+ *    → 201, nova Attempt criada com status Executing.
+ */
+describe('Executions (e2e) - POST /tarefas/:id/regenerar (CA3 validação)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let taskSemResultadoId: string;
+  let taskResultadoAprovadoId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+
+    // Estado limpo e idempotente para os desenvolvedores de teste desta spec.
+    await prisma.executionResult.deleteMany({
+      where: { executionAttempt: { task: { demand: { title: { contains: 'exec-ca9-' } } } } },
+    });
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca9-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca9-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca9-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: { contains: 'execghca9' } },
+    });
+
+    // Conta GitHub do desenvolvedor (exigida pelo FK de Developer e Repository).
+    const githubAccount = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: `gh-exec-ca9-ca3-${Date.now()}`,
+        githubLogin: `execghca9ca3-${Date.now()}`,
+        accessToken: `ghp_test_${Date.now()}_ca9_ca3_token`,
+        scopes: 'repo user:email',
+      },
+    });
+
+    // Desenvolvedor autenticado.
+    const developer = await prisma.developer.create({
+      data: {
+        email: `exec-ca9-ca3-dev-${Date.now()}@test.com`,
+        name: 'Dev Exec CA9 CA3 Teste',
+        githubAccountId: githubAccount.id,
+      },
+    });
+    developerId = developer.id;
+
+    // Repositório da conta GitHub.
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: githubAccount.id,
+        name: `exec-ca9-ca3-repo-${Date.now()}`,
+        fullName: 'owner/exec-ca9-ca3-repo',
+        url: 'https://github.com/owner/exec-ca9-ca3-repo',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    // Projeto do desenvolvedor.
+    const project = await prisma.project.create({
+      data: {
+        name: `exec-ca9-ca3-projeto-${Date.now()}`,
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+
+    // Demanda pertencente ao desenvolvedor.
+    const demand = await prisma.demand.create({
+      data: {
+        title: `exec-ca9-ca3-demanda-${Date.now()}`,
+        description: 'Descrição da demanda de execução (CA9 CA3).',
+        type: 'feature',
+        priority: 'high',
+        projectId: project.id,
+        status: 'PlanApproved',
+      },
+    });
+
+    // Plano APROVADO.
+    const plan = await prisma.taskPlan.create({
+      data: {
+        demandId: demand.id,
+        status: TaskPlanStatus.Approved,
+        approvedAt: new Date(),
+      },
+    });
+
+    // Saldo suficiente (5 créditos) para o desenvolvedor.
+    await prisma.creditBalance.create({
+      data: { developerId, amount: 5 },
+    });
+
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+
+    // --- Tarefa SEM nenhum resultado de execução (RED - sem resultado) ---
+    const taskSemResultado = await prisma.task.create({
+      data: {
+        title: `exec-ca9-ca3-tarefa-sem-resultado-${Date.now()}`,
+        description: 'Tarefa sem nenhum resultado de execução (CA3 RED).',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Eligible,
+        order: 1,
+      },
+    });
+    taskSemResultadoId = taskSemResultado.id;
+
+    // --- Tarefa com resultado APROVADO (RED - resultado não rejeitado) ---
+    const taskAprovado = await prisma.task.create({
+      data: {
+        title: `exec-ca9-ca3-tarefa-aprovado-${Date.now()}`,
+        description: 'Tarefa com resultado aprovado (CA3 RED).',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Eligible,
+        order: 2,
+      },
+    });
+
+    // Inicia execução e finaliza como sucesso (resultado aprovado).
+    await request(app.getHttpServer())
+      .post(`/tarefas/${taskAprovado.id}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(201);
+
+    const diffAprovado = JSON.stringify({ arquivos: [{ path: 'src/a.ts', adicionado: 5 }] });
+    await request(app.getHttpServer())
+      .post(`/tarefas/${taskAprovado.id}/finalizar-sucesso`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ diff: diffAprovado, filesChanged: 1, summary: 'Resultado aprovado.' })
+      .expect(200);
+
+    taskResultadoAprovadoId = taskAprovado.id;
+  });
+
+  afterAll(async () => {
+    // Limpeza dos recursos criados nesta spec (ordem respeita FKs).
+    await prisma.executionResult.deleteMany({
+      where: { executionAttempt: { task: { demand: { title: { contains: 'exec-ca9-' } } } } },
+    });
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca9-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca9-' } } });
+    await prisma.repository.deleteMany({ where: { name: { contains: 'exec-ca9-ca3-repo-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca9-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: { contains: 'execghca9' } },
+    });
+    await app.close();
+  });
+
+  it('deve impedir a regeneração (400) quando a tarefa não possui nenhum resultado de execução (CA3 RED)', async () => {
+    const attemptsAntes = await prisma.executionAttempt.count({
+      where: { taskId: taskSemResultadoId },
+    });
+
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskSemResultadoId}/regenerar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(400);
+
+    expect(response.body.statusCode).toBe(400);
+    expect(response.body.message).toContain('resultado rejeitado');
+
+    // Nenhuma nova ExecutionAttempt foi criada para esta tarefa.
+    const attemptsDepois = await prisma.executionAttempt.count({
+      where: { taskId: taskSemResultadoId },
+    });
+    expect(attemptsDepois).toBe(attemptsAntes);
+  });
+
+  it('deve impedir a regeneração (400) quando o resultado da execução é aprovado (não rejeitado) (CA3 RED)', async () => {
+    const attemptsAntes = await prisma.executionAttempt.count({
+      where: { taskId: taskResultadoAprovadoId },
+    });
+
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskResultadoAprovadoId}/regenerar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(400);
+
+    expect(response.body.statusCode).toBe(400);
+    expect(response.body.message).toContain('resultado rejeitado');
+
+    // Nenhuma nova ExecutionAttempt foi criada para esta tarefa.
+    const attemptsDepois = await prisma.executionAttempt.count({
+      where: { taskId: taskResultadoAprovadoId },
+    });
+    expect(attemptsDepois).toBe(attemptsAntes);
+  });
+
+  it('deve iniciar uma nova tentativa (201) quando a tarefa possui resultado rejeitado (CA3 GREEN)', async () => {
+    // Busca a demanda e plano já criados no beforeAll.
+    const demandCa3 = await prisma.demand.findFirst({
+      where: { title: { contains: 'exec-ca9-ca3-demanda-' } },
+    });
+    const planCa3 = await prisma.taskPlan.findFirst({
+      where: { demand: { title: { contains: 'exec-ca9-ca3-demanda-' } } },
+    });
+
+    // Cria uma tarefa com resultado rejeitado para o cenário GREEN.
+    const taskRejeitado = await prisma.task.create({
+      data: {
+        title: `exec-ca9-ca3-tarefa-rejeitado-${Date.now()}`,
+        description: 'Tarefa com resultado rejeitado (CA3 GREEN).',
+        demandId: demandCa3!.id,
+        planId: planCa3!.id,
+        status: TaskStatus.Eligible,
+        order: 3,
+      },
+    });
+
+    // Inicia execução.
+    await request(app.getHttpServer())
+      .post(`/tarefas/${taskRejeitado.id}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(201);
+
+    // Finaliza como sucesso e depois marca o resultado como rejeitado.
+    const diffRejeitado = JSON.stringify({ arquivos: [{ path: 'src/b.ts', adicionado: 3 }] });
+    await request(app.getHttpServer())
+      .post(`/tarefas/${taskRejeitado.id}/finalizar-sucesso`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ diff: diffRejeitado, filesChanged: 1, summary: 'Resultado rejeitado.' })
+      .expect(200);
+
+    // Marca o resultado como rejeitado.
+    const attemptRejeitado = await prisma.executionAttempt.findFirst({
+      where: { taskId: taskRejeitado.id },
+    });
+    await prisma.executionResult.update({
+      where: { executionAttemptId: attemptRejeitado!.id },
+      data: {
+        decision: 'Rejected',
+        decisionReason: 'resultado rejeitado pelo desenvolvedor',
+        decidedAt: new Date(),
+      },
+    });
+
+    const attemptsAntes = await prisma.executionAttempt.count({
+      where: { taskId: taskRejeitado.id },
+    });
+
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskRejeitado.id}/regenerar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(201);
+
+    const body = response.body.data as {
+      id: string;
+      taskId: string;
+      status: string;
+      creditConsumed: number;
+      creditRefunded: number;
+    };
+
+    expect(body.id).toBeDefined();
+    expect(body.taskId).toBe(taskRejeitado.id);
+    expect(body.status).toBe(ExecutionAttemptStatus.Executing);
+    expect(body.creditConsumed).toBe(1);
+    expect(body.creditRefunded).toBe(0);
+
+    // Nova ExecutionAttempt foi criada.
+    const attemptsDepois = await prisma.executionAttempt.count({
+      where: { taskId: taskRejeitado.id },
+    });
+    expect(attemptsDepois).toBe(attemptsAntes + 1);
   });
 });

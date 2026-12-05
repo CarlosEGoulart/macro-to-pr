@@ -39,6 +39,9 @@ export type ExecutionResultMinAggregateOutputType = {
   executionAttemptId: string | null
   filesChanged: number | null
   summary: string | null
+  decision: $Enums.ExecutionResultDecision | null
+  decisionReason: string | null
+  decidedAt: Date | null
   createdAt: Date | null
 }
 
@@ -47,6 +50,9 @@ export type ExecutionResultMaxAggregateOutputType = {
   executionAttemptId: string | null
   filesChanged: number | null
   summary: string | null
+  decision: $Enums.ExecutionResultDecision | null
+  decisionReason: string | null
+  decidedAt: Date | null
   createdAt: Date | null
 }
 
@@ -56,6 +62,9 @@ export type ExecutionResultCountAggregateOutputType = {
   diff: number
   filesChanged: number
   summary: number
+  decision: number
+  decisionReason: number
+  decidedAt: number
   createdAt: number
   _all: number
 }
@@ -74,6 +83,9 @@ export type ExecutionResultMinAggregateInputType = {
   executionAttemptId?: true
   filesChanged?: true
   summary?: true
+  decision?: true
+  decisionReason?: true
+  decidedAt?: true
   createdAt?: true
 }
 
@@ -82,6 +94,9 @@ export type ExecutionResultMaxAggregateInputType = {
   executionAttemptId?: true
   filesChanged?: true
   summary?: true
+  decision?: true
+  decisionReason?: true
+  decidedAt?: true
   createdAt?: true
 }
 
@@ -91,6 +106,9 @@ export type ExecutionResultCountAggregateInputType = {
   diff?: true
   filesChanged?: true
   summary?: true
+  decision?: true
+  decisionReason?: true
+  decidedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -187,6 +205,9 @@ export type ExecutionResultGroupByOutputType = {
   diff: runtime.JsonValue
   filesChanged: number
   summary: string
+  decision: $Enums.ExecutionResultDecision | null
+  decisionReason: string | null
+  decidedAt: Date | null
   createdAt: Date
   _count: ExecutionResultCountAggregateOutputType | null
   _avg: ExecutionResultAvgAggregateOutputType | null
@@ -219,6 +240,9 @@ export type ExecutionResultWhereInput = {
   diff?: Prisma.JsonFilter<"ExecutionResult">
   filesChanged?: Prisma.IntFilter<"ExecutionResult"> | number
   summary?: Prisma.StringFilter<"ExecutionResult"> | string
+  decision?: Prisma.EnumExecutionResultDecisionFilter<"ExecutionResult"> | $Enums.ExecutionResultDecision
+  decisionReason?: Prisma.StringFilter<"ExecutionResult"> | string
+  decidedAt?: Prisma.DateTimeFilter<"ExecutionResult"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ExecutionResult"> | Date | string
   executionAttempt?: Prisma.XOR<Prisma.ExecutionAttemptScalarRelationFilter, Prisma.ExecutionAttemptWhereInput>
 }
@@ -229,6 +253,9 @@ export type ExecutionResultOrderByWithRelationInput = {
   diff?: Prisma.SortOrder
   filesChanged?: Prisma.SortOrder
   summary?: Prisma.SortOrder
+  decision?: Prisma.SortOrder
+  decisionReason?: Prisma.SortOrder
+  decidedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   executionAttempt?: Prisma.ExecutionAttemptOrderByWithRelationInput
 }
@@ -242,6 +269,9 @@ export type ExecutionResultWhereUniqueInput = Prisma.AtLeast<{
   diff?: Prisma.JsonFilter<"ExecutionResult">
   filesChanged?: Prisma.IntFilter<"ExecutionResult"> | number
   summary?: Prisma.StringFilter<"ExecutionResult"> | string
+  decision?: Prisma.EnumExecutionResultDecisionFilter<"ExecutionResult"> | $Enums.ExecutionResultDecision
+  decisionReason?: Prisma.StringFilter<"ExecutionResult"> | string
+  decidedAt?: Prisma.DateTimeFilter<"ExecutionResult"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ExecutionResult"> | Date | string
   executionAttempt?: Prisma.XOR<Prisma.ExecutionAttemptScalarRelationFilter, Prisma.ExecutionAttemptWhereInput>
 }, "id" | "executionAttemptId">
@@ -252,6 +282,9 @@ export type ExecutionResultOrderByWithAggregationInput = {
   diff?: Prisma.SortOrder
   filesChanged?: Prisma.SortOrder
   summary?: Prisma.SortOrder
+  decision?: Prisma.SortOrder
+  decisionReason?: Prisma.SortOrder
+  decidedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ExecutionResultCountOrderByAggregateInput
   _avg?: Prisma.ExecutionResultAvgOrderByAggregateInput
@@ -269,6 +302,9 @@ export type ExecutionResultScalarWhereWithAggregatesInput = {
   diff?: Prisma.JsonWithAggregatesFilter<"ExecutionResult">
   filesChanged?: Prisma.IntWithAggregatesFilter<"ExecutionResult"> | number
   summary?: Prisma.StringWithAggregatesFilter<"ExecutionResult"> | string
+  decision?: $Enums.EnumExecutionResultDecisionWithAggregatesFilter<"ExecutionResult"> | $Enums.ExecutionResultDecision
+  decisionReason?: Prisma.StringWithAggregatesFilter<"ExecutionResult"> | string
+  decidedAt?: Prisma.DateTimeWithAggregatesFilter<"ExecutionResult"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ExecutionResult"> | Date | string
 }
 
@@ -277,6 +313,9 @@ export type ExecutionResultCreateInput = {
   diff: Prisma.JsonNullValueInput | runtime.InputJsonValue
   filesChanged: number
   summary: string
+  decision?: $Enums.ExecutionResultDecision
+  decisionReason?: string
+  decidedAt?: Date | string
   createdAt?: Date | string
   executionAttempt: Prisma.ExecutionAttemptCreateNestedOneWithoutResultInput
 }
@@ -287,6 +326,9 @@ export type ExecutionResultUncheckedCreateInput = {
   diff: Prisma.JsonNullValueInput | runtime.InputJsonValue
   filesChanged: number
   summary: string
+  decision?: $Enums.ExecutionResultDecision
+  decisionReason?: string
+  decidedAt?: Date | string
   createdAt?: Date | string
 }
 
@@ -295,6 +337,9 @@ export type ExecutionResultUpdateInput = {
   diff?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   filesChanged?: Prisma.IntFieldUpdateOperationsInput | number
   summary?: Prisma.StringFieldUpdateOperationsInput | string
+  decision?: Prisma.EnumExecutionResultDecisionFieldUpdateOperationsInput | $Enums.ExecutionResultDecision
+  decisionReason?: Prisma.StringFieldUpdateOperationsInput | string
+  decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   executionAttempt?: Prisma.ExecutionAttemptUpdateOneRequiredWithoutResultNestedInput
 }
@@ -305,6 +350,9 @@ export type ExecutionResultUncheckedUpdateInput = {
   diff?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   filesChanged?: Prisma.IntFieldUpdateOperationsInput | number
   summary?: Prisma.StringFieldUpdateOperationsInput | string
+  decision?: Prisma.EnumExecutionResultDecisionFieldUpdateOperationsInput | $Enums.ExecutionResultDecision
+  decisionReason?: Prisma.StringFieldUpdateOperationsInput | string
+  decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -314,6 +362,9 @@ export type ExecutionResultCreateManyInput = {
   diff: Prisma.JsonNullValueInput | runtime.InputJsonValue
   filesChanged: number
   summary: string
+  decision?: $Enums.ExecutionResultDecision
+  decisionReason?: string
+  decidedAt?: Date | string
   createdAt?: Date | string
 }
 
@@ -322,6 +373,9 @@ export type ExecutionResultUpdateManyMutationInput = {
   diff?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   filesChanged?: Prisma.IntFieldUpdateOperationsInput | number
   summary?: Prisma.StringFieldUpdateOperationsInput | string
+  decision?: Prisma.EnumExecutionResultDecisionFieldUpdateOperationsInput | $Enums.ExecutionResultDecision
+  decisionReason?: Prisma.StringFieldUpdateOperationsInput | string
+  decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -331,6 +385,9 @@ export type ExecutionResultUncheckedUpdateManyInput = {
   diff?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   filesChanged?: Prisma.IntFieldUpdateOperationsInput | number
   summary?: Prisma.StringFieldUpdateOperationsInput | string
+  decision?: Prisma.EnumExecutionResultDecisionFieldUpdateOperationsInput | $Enums.ExecutionResultDecision
+  decisionReason?: Prisma.StringFieldUpdateOperationsInput | string
+  decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -460,6 +517,9 @@ export type ExecutionResultSelect<ExtArgs extends runtime.Types.Extensions.Inter
   diff?: boolean
   filesChanged?: boolean
   summary?: boolean
+  decision?: boolean
+  decisionReason?: boolean
+  decidedAt?: boolean
   createdAt?: boolean
   executionAttempt?: boolean | Prisma.ExecutionAttemptDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["executionResult"]>
@@ -470,6 +530,9 @@ export type ExecutionResultSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   diff?: boolean
   filesChanged?: boolean
   summary?: boolean
+  decision?: boolean
+  decisionReason?: boolean
+  decidedAt?: boolean
   createdAt?: boolean
   executionAttempt?: boolean | Prisma.ExecutionAttemptDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["executionResult"]>
@@ -480,6 +543,9 @@ export type ExecutionResultSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   diff?: boolean
   filesChanged?: boolean
   summary?: boolean
+  decision?: boolean
+  decisionReason?: boolean
+  decidedAt?: boolean
   createdAt?: boolean
   executionAttempt?: boolean | Prisma.ExecutionAttemptDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["executionResult"]>
@@ -490,10 +556,13 @@ export type ExecutionResultSelectScalar = {
   diff?: boolean
   filesChanged?: boolean
   summary?: boolean
+  decision?: boolean
+  decisionReason?: boolean
+  decidedAt?: boolean
   createdAt?: boolean
 }
 
-export type ExecutionResultOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "executionAttemptId" | "diff" | "filesChanged" | "summary" | "createdAt", ExtArgs["result"]["executionResult"]>
+export type ExecutionResultOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "executionAttemptId" | "diff" | "filesChanged" | "summary" | "decision" | "decisionReason" | "decidedAt" | "createdAt", ExtArgs["result"]["executionResult"]>
 export type ExecutionResultInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   executionAttempt?: boolean | Prisma.ExecutionAttemptDefaultArgs<ExtArgs>
 }
@@ -515,6 +584,9 @@ export type $ExecutionResultPayload<ExtArgs extends runtime.Types.Extensions.Int
     diff: runtime.JsonValue
     filesChanged: number
     summary: string
+    decision: $Enums.ExecutionResultDecision | null
+    decisionReason: string | null
+    decidedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["executionResult"]>
   composites: {}
@@ -945,6 +1017,9 @@ export interface ExecutionResultFieldRefs {
   readonly diff: Prisma.FieldRef<"ExecutionResult", 'Json'>
   readonly filesChanged: Prisma.FieldRef<"ExecutionResult", 'Int'>
   readonly summary: Prisma.FieldRef<"ExecutionResult", 'String'>
+  readonly decision: Prisma.FieldRef<"ExecutionResult", 'ExecutionResultDecision'>
+  readonly decisionReason: Prisma.FieldRef<"ExecutionResult", 'String'>
+  readonly decidedAt: Prisma.FieldRef<"ExecutionResult", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ExecutionResult", 'DateTime'>
 }
     

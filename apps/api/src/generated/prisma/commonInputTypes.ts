@@ -62,6 +62,13 @@ export type EnumDemandStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumDemandStatusFilter<$PrismaModel> | $Enums.DemandStatus
 }
 
+export type EnumExecutionResultDecisionFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExecutionResultDecisionFilter<$PrismaModel> | $Enums.ExecutionResultDecision
+}
+
 export type DateTimeFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel>
@@ -134,6 +141,16 @@ export type EnumDemandStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDemandStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDemandStatusFilter<$PrismaModel>
+}
+
+export type EnumExecutionResultDecisionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExecutionResultDecision | Prisma.EnumExecutionResultDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExecutionResultDecision[] | Prisma.ListEnumExecutionResultDecisionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExecutionResultDecisionWithAggregatesFilter<$PrismaModel> | $Enums.ExecutionResultDecision
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExecutionResultDecisionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExecutionResultDecisionFilter<$PrismaModel>
 }
 
 export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {

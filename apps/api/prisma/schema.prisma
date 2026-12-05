@@ -61,6 +61,11 @@ enum ExecutionAttemptStatus {
   Failed
 }
 
+enum ExecutionResultDecision {
+  Approved
+  Rejected
+}
+
 model Demand {
   id          String       @id @default(uuid()) @db.Uuid
   title       String
@@ -139,6 +144,9 @@ model ExecutionResult {
   diff              Json
   filesChanged      Int
   summary           String
+  decision?         ExecutionResultDecision @default(null)
+  decisionReason?   String
+  decidedAt?        DateTime
   createdAt         DateTime @default(now())
 
   executionAttempt ExecutionAttempt @relation(fields: [executionAttemptId], references: [id])
