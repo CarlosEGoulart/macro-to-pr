@@ -488,4 +488,86 @@ export class ExecutionsRepository {
       return updatedTask;
     });
   }
+
+  /**
+   * Rejeita o Resultado de execução de uma Tarefa,
+   * dentro de uma transação atômica.
+   *
+   * - Encontra o `ExecutionResult` vinculado à Tarefa (resultado já produzido
+   *   pelo fluxo de execução/revisão; não existe modelo `Review` separado no
+   *   schema, então a existência do resultado é a evidência de que a Revisão
+   *   foi concluída — cf. architecture.md glossário, `ExecutionResult`).
+   * - Valida isolamento: apenas o dono do projeto da demanda da tarefa pode
+   *   rejeitar o resultado.
+   * - Atualiza `ExecutionResult.decision = 'Rejected'`,
+   *   `ExecutionResult.decisionReason = motivo` e
+   *   `ExecutionResult.decidedAt = now()` (motivo obrigatório — RN05).
+   * - Atualiza `Task.status = 'Rejected'` (Tarefa fica apta a receber uma
+   *   nova Tentativa de execução por Regeneração — CA3).
+   */
+  async rejeitarResultado(
+    taskId: string,
+    developerId: string,
+    motivo: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const resultado = await tx.executionResult.findFirst({
+        where: {
+          executionAttempt: { taskId },
+        },
+        include: {
+          executionAttempt: {
+            include: {
+              task: {
+                include: {
+                  demand: {
+                    include: {
+                      project: { select: { id: true, developerId: true } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      if (!resultado) {
+        throw new Error(
+          'Resultado de execução não encontrado para esta tarefa.',
+        );
+      }
+
+      const task = resultado.executionAttempt.task;
+
+      // Isolamento: apenas o dono do projeto pode rejeitar o resultado.
+      if (
+        !task.demand ||
+        !task.demand.project ||
+        task.demand.project.developerId !== developerId
+      ) {
+        throw new Error(
+          'Você não tem permissão para rejeitar o resultado desta tarefa.',
+        );
+      }
+
+      // Registra a decisão de rejeição no resultado (motivo obrigatório — RN05).
+      await tx.executionResult.update({
+        where: { id: resultado.id },
+        data: {
+          decision: ExecutionResultDecision.Rejected,
+          decisionReason: motivo,
+          decidedAt: new Date(),
+        },
+      });
+
+      // Marca a Tarefa como Rejected (terminal — CA3).
+      const updatedTask = await tx.task.update({
+        where: { id: taskId },
+        data: { status: 'Rejected' },
+      });
+
+      return updatedTask;
+    });
+  }
 }

@@ -150,6 +150,42 @@ export class ExecutionsService {
   }
 
   /**
+   * Rejeita o Resultado de execução de uma Tarefa (US08 — CA3).
+   * Valida isolamento (dono da tarefa via Project.developerId) e existência
+   * de ExecutionResult (resultado já produzido/revisado; não existe modelo
+   * `Review` separado no schema, então a existência do resultado é a
+   * evidência de que a Revisão foi concluída), depois delega a atualização
+   * transacional ao repository.
+   *
+   * O motivo é obrigatório (RN05) e é registrado em
+   * `ExecutionResult.decisionReason`. A Tarefa passa a `Rejected` (terminal),
+   * ficando apta a receber nova Tentativa por Regeneração.
+   * Converte erros de domínio do repository para exceções HTTP (ID6).
+   */
+  async rejeitarResultado(
+    taskId: string,
+    developerId: string,
+    motivo: string,
+  ) {
+    try {
+      return await this.executionsRepository.rejeitarResultado(
+        taskId,
+        developerId,
+        motivo,
+      );
+    } catch (error) {
+      const message = (error as Error).message;
+      if (message.includes('não encontrado')) {
+        throw new NotFoundException(message);
+      }
+      if (message.includes('permissão')) {
+        throw new ForbiddenException(message);
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Validações comuns para execução e regeneração de Tarefa:
    * - Tarefa existe (com plano, dependências e demanda/projeto).
    * - Isolamento: só o dono da Tarefa pode executar/regenerar.

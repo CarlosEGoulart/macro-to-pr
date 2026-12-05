@@ -26,7 +26,7 @@
   - Teste primeiro: teste que verifica que após aprovar, as tarefas dependentes que não possuem outras dependências pendentes viram `Eligible`. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts`, `apps/api/src/modules/executions/executions.repository.ts`.
 
-- [ ] **Tarefa 3 — Endpoint PATCH /tarefas/:id/resultados/rejeitar rejeita o resultado (CA3)**
+- [x] **Tarefa 3 — Endpoint PATCH /tarefas/:id/resultados/rejeitar rejeita o resultado (CA3)**
   - Cobre: CA3 (rejeitar com motivo → Task vira Rejected terminal).
   - Teste primeiro: teste de integração que chama `PATCH /tarefas/:id/resultados/rejeitar` com motivo, espera 200 com `Task.status = 'Rejected'` e `ExecutionResult.decision = 'Rejected'`. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`.
