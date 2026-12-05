@@ -1648,3 +1648,260 @@ describe('Executions (e2e) - POST /tarefas/:id/executar (Isolamento / CA1-CA6)',
     expect(attempts).toBe(0);
   });
 });
+
+/**
+ * E2E — US09 / CA1: Regeneração de Tarefa após rejeição (POST /tarefas/:id/regenerar).
+ *
+ * Cenário: Tarefa em Plano de Tarefas aprovado, dependências atendidas,
+ * saldo suficiente (5 créditos), com uma tentativa anterior finalizada como
+ * falha (Resultado de execução rejeitado).
+ *
+ * Chama POST /tarefas/:id/regenerar, espera 201, verifica que uma nova
+ * ExecutionAttempt foi criada (status Executing, creditConsumed=1, creditRefunded=0),
+ * verifica que o saldo foi debitado em 1 crédito e que um CreditMovement de débito
+ * foi registrado.
+ */
+describe('Executions (e2e) - POST /tarefas/:id/regenerar (CA1 regeneração)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let jwtService: JwtService;
+  let accessToken: string;
+  let developerId: string;
+  let taskId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    prisma = moduleFixture.get(PrismaService);
+    jwtService = moduleFixture.get(JwtService);
+
+    // Estado limpo e idempotente para os desenvolvedores de teste desta spec.
+    await prisma.executionResult.deleteMany({
+      where: { executionAttempt: { task: { demand: { title: { contains: 'exec-ca9-' } } } } },
+    });
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca9-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca9-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca9-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: { contains: 'execghca9' } },
+    });
+
+    // Conta GitHub do desenvolvedor (exigida pelo FK de Developer e Repository).
+    const githubAccount = await prisma.gitHubAccount.create({
+      data: {
+        githubUserId: `gh-exec-ca9-regen-${Date.now()}`,
+        githubLogin: `execghca9regen-${Date.now()}`,
+        accessToken: 'ghp_exec_ca9_regen_token',
+        scopes: 'repo user:email',
+      },
+    });
+
+    // Desenvolvedor autenticado (dono da tarefa).
+    const developer = await prisma.developer.create({
+      data: {
+        email: `exec-ca9-regen-dev-${Date.now()}@test.com`,
+        name: 'Dev Exec CA9 Regeneracao Teste',
+        githubAccountId: githubAccount.id,
+      },
+    });
+    developerId = developer.id;
+
+    // Repositório da conta GitHub.
+    const repository = await prisma.repository.create({
+      data: {
+        githubAccountId: githubAccount.id,
+        name: `exec-ca9-regen-repo-${Date.now()}`,
+        fullName: 'owner/exec-ca9-regen-repo',
+        url: 'https://github.com/owner/exec-ca9-regen-repo',
+        owner: 'owner',
+        private: false,
+      },
+    });
+
+    // Projeto do desenvolvedor.
+    const project = await prisma.project.create({
+      data: {
+        name: `exec-ca9-regen-projeto-${Date.now()}`,
+        developerId,
+        repositoryId: repository.id,
+      },
+    });
+
+    // Demanda pertencente ao desenvolvedor.
+    const demand = await prisma.demand.create({
+      data: {
+        title: `exec-ca9-regen-demanda-${Date.now()}`,
+        description: 'Descrição da demanda de execução (CA9 regeneração).',
+        type: 'feature',
+        priority: 'high',
+        projectId: project.id,
+        status: 'PlanApproved',
+      },
+    });
+
+    // Plano APROVADO com a tarefa.
+    const plan = await prisma.taskPlan.create({
+      data: {
+        demandId: demand.id,
+        status: TaskPlanStatus.Approved,
+        approvedAt: new Date(),
+      },
+    });
+
+    // Tarefa sem dependências (dependências atendidas).
+    const task = await prisma.task.create({
+      data: {
+        title: `exec-ca9-regen-tarefa-${Date.now()}`,
+        description: 'Tarefa com resultado rejeitado para regeneração.',
+        demandId: demand.id,
+        planId: plan.id,
+        status: TaskStatus.Eligible,
+        order: 1,
+      },
+    });
+    taskId = task.id;
+
+    // Saldo suficiente (5 créditos) para o desenvolvedor.
+    await prisma.creditBalance.create({
+      data: { developerId, amount: 5 },
+    });
+
+    // Token JWT do desenvolvedor A.
+    accessToken = await jwtService.signAsync({
+      userId: developerId,
+      email: developer.email,
+    });
+
+    // --- Cria uma tentativa e a finaliza como falha (resultado rejeitado) ---
+    // Inicia a execução (Attempt em Executing, crédito debitado).
+    await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/executar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(201);
+
+    // Finaliza como falha (Attempt em Failed, crédito reembolsado, saldo volta a 5).
+    await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/finalizar-falha`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ failureReason: 'resultado rejeitado na execução anterior' })
+      .expect(200);
+  });
+
+  afterAll(async () => {
+    // Limpeza dos recursos criados nesta spec (ordem respeita FKs).
+    await prisma.executionResult.deleteMany({
+      where: { executionAttempt: { task: { demand: { title: { contains: 'exec-ca9-' } } } } },
+    });
+    await prisma.executionAttempt.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.creditMovement.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.creditBalance.deleteMany({
+      where: { developer: { email: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskDependency.deleteMany({
+      where: { task: { demand: { title: { contains: 'exec-ca9-' } } } },
+    });
+    await prisma.task.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.taskPlan.deleteMany({
+      where: { demand: { title: { contains: 'exec-ca9-' } } },
+    });
+    await prisma.demand.deleteMany({ where: { title: { contains: 'exec-ca9-' } } });
+    await prisma.project.deleteMany({ where: { name: { contains: 'exec-ca9-' } } });
+    await prisma.repository.deleteMany({ where: { name: { contains: 'exec-ca9-regen-repo-' } } });
+    await prisma.developer.deleteMany({
+      where: { email: { contains: 'exec-ca9-' } },
+    });
+    await prisma.gitHubAccount.deleteMany({
+      where: { githubLogin: { contains: 'execghca9' } },
+    });
+    await app.close();
+  });
+
+  it('deve iniciar uma nova tentativa de execução (201) ao regenerar uma tarefa com resultado rejeitado e saldo suficiente (CA1 regeneração)', async () => {
+    const saldoAntes = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(saldoAntes!.amount).toBe(5);
+
+    const response = await request(app.getHttpServer())
+      .post(`/tarefas/${taskId}/regenerar`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(201);
+
+    const body = response.body.data as {
+      id: string;
+      taskId: string;
+      status: string;
+      creditConsumed: number;
+      creditRefunded: number;
+      startedAt: string;
+    };
+
+    expect(body).toBeDefined();
+    expect(body.id).toBeDefined();
+    expect(body.taskId).toBe(taskId);
+    expect(body.status).toBe(ExecutionAttemptStatus.Executing);
+    expect(body.creditConsumed).toBe(1);
+    expect(body.creditRefunded).toBe(0);
+    expect(body.startedAt).toBeDefined();
+
+    // ExecutionAttempt persistida no banco.
+    const attempt = await prisma.executionAttempt.findUnique({
+      where: { id: body.id },
+    });
+    expect(attempt).not.toBeNull();
+    expect(attempt!.status).toBe(ExecutionAttemptStatus.Executing);
+    expect(attempt!.creditConsumed).toBe(1);
+    expect(attempt!.creditRefunded).toBe(0);
+    expect(attempt!.startedAt).toBeDefined();
+    expect(attempt!.finishedAt).toBeNull();
+
+    // Saldo debitado em 1 crédito (5 → 4).
+    const saldoDepois = await prisma.creditBalance.findUnique({
+      where: { developerId },
+    });
+    expect(saldoDepois!.amount).toBe(saldoAntes!.amount - 1);
+
+    // Movimentação de débito registrada.
+    const movimento = await prisma.creditMovement.findFirst({
+      where: {
+        developerId,
+        type: MovementType.Debit,
+        source: MovementSource.ExecutionAttempt,
+        sourceId: body.id,
+      },
+    });
+    expect(movimento).not.toBeNull();
+    expect(movimento!.amount).toBe(1);
+  });
+});

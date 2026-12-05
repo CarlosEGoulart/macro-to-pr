@@ -139,4 +139,67 @@ export class ExecutionsService {
       throw error;
     }
   }
+
+  /**
+   * Regenera uma Tarefa após rejeição do Resultado de execução.
+   * Valida plano aprovado, dependências atendidas, saldo suficiente e isolamento,
+   * depois delega a criação da nova tentativa ao repository (transação atômica).
+   * Service não acessa Prisma diretamente (Separação de camadas ID6).
+   */
+  async regenerarComoSucesso(taskId: string, developerId: string) {
+    // 1. A Tarefa deve existir (com plano, dependências e demanda/projeto).
+    const task =
+      await this.executionsRepository.findTaskByIdWithPlanAndDependencies(
+        taskId,
+      );
+    if (!task) {
+      throw new NotFoundException('Tarefa não encontrada.');
+    }
+
+    // 2. Isolamento: só o dono da Tarefa pode regenerar.
+    if (
+      !task.demand ||
+      !task.demand.project ||
+      task.demand.project.developerId !== developerId
+    ) {
+      throw new ForbiddenException(
+        'Você não tem permissão para regenerar esta tarefa.',
+      );
+    }
+
+    // 3. O Plano de Tarefas deve estar aprovado.
+    if (task.plan.status !== TaskPlanStatus.Approved) {
+      throw new BadRequestException(
+        'O plano de tarefas não está aprovado. A regeneração só é permitida para planos aprovados.',
+      );
+    }
+
+    // 4. Todas as dependências da Tarefa devem estar atendidas ('Approved').
+    const dependenciasPendentes = task.dependencies.filter(
+      (dep) => dep.dependsOnTask.status !== 'Approved',
+    );
+    if (dependenciasPendentes.length > 0) {
+      throw new BadRequestException(
+        `Regeneração impedida: dependências não atendidas - ${dependenciasPendentes
+          .map((dep) => dep.dependsOnTask.title)
+          .join(', ')}`,
+      );
+    }
+
+    // 5. Saldo suficiente (≥ 1 crédito).
+    const balance =
+      await this.executionsRepository.findCreditBalanceByDeveloper(developerId);
+    if (!balance || balance.amount < CUSTO_EXECUCAO) {
+      throw new BadRequestException(
+        'Saldo insuficiente para iniciar a regeneração. São necessários 1 crédito.',
+      );
+    }
+
+    // 6. Transação atômica: cria Attempt, debita saldo, registra movimento.
+    return this.executionsRepository.iniciarExecucaoComDebito(
+      taskId,
+      developerId,
+      balance.amount,
+    );
+  }
 }

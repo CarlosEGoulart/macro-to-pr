@@ -14,6 +14,7 @@ import { ExecutionsService } from './executions.service.js';
 import { ExecutionAttemptResponseDto } from './dto/execution-attempt.response.dto.js';
 import { FinalizarFalhaDto } from './dto/finalizar-falha.dto.js';
 import { FinalizarSucessoDto } from './dto/finalizar-sucesso.dto.js';
+import { RegenerarTarefaDto } from './dto/regenerar-tarefa.dto.js';
 
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -78,5 +79,21 @@ export class ExecutionsController {
       developerId,
     );
     return attempt;
+  }
+
+  @Post(':id/regenerar')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Inicia a regeneração de uma Tarefa após rejeição' })
+  @ApiResponse({
+    status: 201,
+    description: 'Nova Tentativa de execução iniciada com sucesso.',
+    type: ExecutionAttemptResponseDto,
+  })
+  async regenerar(
+    @Param('id') id: string,
+    @Body() dto: RegenerarTarefaDto,
+    @CurrentUser() developerId: string,
+  ): Promise<ExecutionAttemptResponseDto> {
+    return this.executionsService.regenerarComoSucesso(id, developerId);
   }
 }
