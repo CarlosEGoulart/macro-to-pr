@@ -41,7 +41,7 @@
   - Teste primeiro: teste que simula falha na criação do PR (repositório indisponível/sem acesso), verifica que nenhum trabalho aprovado é perdido, que o estado de falha fica registrado na Demanda e que é possível retry após o impedimento ser resolvido. Falha antes do tratamento de erro existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts`, `demands.repository.ts` (campo de estado de falha), DTOs.
 
-- [ ] **Tarefa 6 — Isolamento: desenvolvedor não gera PR de demanda de outro desenvolvedor (CA6)**
+- [x] **Tarefa 6 — Isolamento: desenvolvedor não gera PR de demanda de outro desenvolvedor (CA6)**
   - Cobre: CA6 (tentar gerar PR de demanda pertencente a outro desenvolvedor → impedido, informado de que não tem permissão).
   - Teste primeiro: teste de integração que chama `POST /demandas/:id/gerar-pr` com token de outro desenvolvedor, espera 403/404. Falha antes da verificação de dono existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts` (verificação de dono da demanda).
