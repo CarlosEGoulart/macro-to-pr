@@ -21,7 +21,7 @@
   - Teste primeiro: teste de integração que chama `POST /demandas/:id/gerar-pr` com token válido, demanda cujas tarefas do plano aprovado possuem todos resultados aprovados, espera 201 com Pull Request criado contendo o diff agregado das últimas tentativas aprovadas. Falha antes da rota existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.controller.ts`, `demands.service.ts`, `demands.repository.ts`, DTOs (`GerarPrDto`, `GerarPrResponseDto`).
 
-- [ ] **Tarefa 2 — Validação: tarefa sem resultado aprovado impede a geração e lista as impedidoras (CA2)**
+- [x] **Tarefa 2 — Validação: tarefa sem resultado aprovado impede a geração e lista as impedidoras (CA2)**
   - Cobre: CA2 (pelo menos uma tarefa sem `ExecutionResult` aprovado → geração impedida e desenvolvedor informado quais tarefas impedem a conclusão).
   - Teste primeiro: teste de integração que chama `POST /demandas/:id/gerar-pr` com pelo menos uma tarefa sem resultado aprovado, espera 400 com a lista das tarefas impedidoras. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts` (verificação de resultados aprovados por tarefa).

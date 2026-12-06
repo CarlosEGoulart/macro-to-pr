@@ -211,20 +211,45 @@ export class DemandsService {
     }
 
     // 3. Todas as Tarefas do Plano aprovado devem possuir Resultado aprovado.
-    //    Agrega o diff da última tentativa aprovada de cada Tarefa, em ordem do Plano.
-    const diffs: string[] = [];
+    //    Percorre TODAS as tarefas e coleta as que não possuem Resultado de
+    //    execução aprovado. Se houver impedidoras, lança um único
+    //    BadRequestException com a lista (CA2). Só agrega os diffs quando
+    //    nenhuma tarefa impede a geração (CA1).
+    const tarefasImpedidoras: Array<{ id: string; title: string }> = [];
     for (const task of demand.tasks) {
+      const possuiResultadoAprovado = task.executionAttempts.some(
+        (attempt) =>
+          attempt.result?.decision === ExecutionResultDecision.Approved,
+      );
+      if (!possuiResultadoAprovado) {
+        tarefasImpedidoras.push({ id: task.id, title: task.title });
+      }
+    }
+
+    if (tarefasImpedidoras.length > 0) {
+      throw new BadRequestException({
+        message:
+          'Não é possível gerar o Pull Request: existem tarefas sem resultado de execução aprovado.',
+        tarefasImpedidoras,
+      });
+    }
+
+    // 3 (cont.). Agrega o diff da última tentativa aprovada de cada Tarefa,
+    //    em ordem do Plano (alcançado apenas quando não há tarefas impedidoras).
+    const diffs: string[] = demand.tasks.map((task) => {
       const tentativaAprovada = task.executionAttempts.find(
         (attempt) =>
           attempt.result?.decision === ExecutionResultDecision.Approved,
       );
       if (!tentativaAprovada || !tentativaAprovada.result) {
+        // Defensivo: não alcançável pois a validação acima garante que toda
+        // tarefa possui resultado aprovado.
         throw new BadRequestException(
           `Tarefa "${task.title}" não possui resultado de execução aprovado.`,
         );
       }
-      diffs.push(JSON.stringify(tentativaAprovada.result.diff));
-    }
+      return JSON.stringify(tentativaAprovada.result.diff);
+    });
 
     const _diffAgregado = diffs.join('\n');
 
