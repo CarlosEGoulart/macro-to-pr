@@ -150,7 +150,7 @@
 
 ---
 
-### US08 — Aprovar ou rejeitar Resultado de execução · `Must Have` · `S` · Status: `🟡 Ready`
+### US08 — Aprovar ou rejeitar Resultado de execução · `Must Have` · `S` · Status: `🟢 Live`
 
 **Como** Desenvolvedor, **quero** aprovar ou rejeitar o Resultado de execução após a Revisão, **para que** eu decida se o trabalho realizado pode ser aceito ou se precisa de uma nova tentativa.
 
