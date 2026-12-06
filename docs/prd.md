@@ -240,7 +240,7 @@
 
 ---
 
-### US14 — Consultar contas de Desenvolvedores · `Must Have` · `S` · Status: `🟡 Ready`
+### US14 — Consultar contas de Desenvolvedores · `Must Have` · `S` · Status: `🟢 Live`
 
 **Como** Admin da plataforma, **quero** consultar as contas de Desenvolvedores cadastradas, **para que** eu possa prestar suporte básico aos usuários da plataforma.
 

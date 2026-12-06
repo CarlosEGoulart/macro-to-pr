@@ -51,7 +51,7 @@
   - Teste primeiro: teste de componente/integração que valida o bloqueio para não-Admin. Falha antes da proteção existir.
   - Arquivos previstos: apps/web/src/App.tsx (rota protegida), componentes de listagem/detalhe.
 
-- [ ] **Tarefa 6 — Testes e2e: todos os CA (CA1–CA4) passando sem regressão**
+- [x] **Tarefa 6 — Testes e2e: todos os CA (CA1–CA4) passando sem regressão**
   - Cobre: todos os critérios CA1–CA4 integrados.
   - Teste primeiro: suíte e2e completa valida listagem, detalhe, busca, paginação, lista vazia, 403 para não-Admin, ausência de campos sensíveis.
   - Arquivos previstos: apps/api/test/developers.e2e-spec.ts, apps/web/src/features/developers/*.test.tsx.
