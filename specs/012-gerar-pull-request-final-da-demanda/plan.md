@@ -36,7 +36,7 @@
   - Teste primeiro: teste que chama o endpoint duas vezes em uma Demanda com PR existente, verifica que apenas um PR é criado e a segunda resposta aponta para o PR existente (redirecionamento automático). Falha antes da regra de idempotência existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts`, `demands.repository.ts`.
 
-- [ ] **Tarefa 5 — Falha do repositório: estado de falha persistido e retry após impedimento resolvido (CA5)**
+- [x] **Tarefa 5 — Falha do repositório: estado de falha persistido e retry após impedimento resolvido (CA5)**
   - Cobre: CA5 (tarefas aprovadas mas PR não pode ser criado por indisponibilidade/falta de acesso → nenhum trabalho aprovado perdido; estado de falha persistido na Demanda; retry possível após o impedimento ser resolvido).
   - Teste primeiro: teste que simula falha na criação do PR (repositório indisponível/sem acesso), verifica que nenhum trabalho aprovado é perdido, que o estado de falha fica registrado na Demanda e que é possível retry após o impedimento ser resolvido. Falha antes do tratamento de erro existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts`, `demands.repository.ts` (campo de estado de falha), DTOs.

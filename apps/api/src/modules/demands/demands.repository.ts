@@ -236,7 +236,8 @@ export class DemandsRepository {
   }
 
   /**
-   * Persiste a referência do Pull Request (número e URL) na Demanda.
+   * Persiste a referência do Pull Request (número e URL) na Demanda
+   * e limpa qualquer estado de falha previamente registrado.
    * Retorna a Demanda atualizada.
    */
   async updateDemandPrReference(
@@ -249,6 +250,21 @@ export class DemandsRepository {
       data: {
         githubPrNumber,
         githubPrUrl,
+        prFailureReason: null,
+      },
+    });
+  }
+
+  /**
+   * Persiste o estado de falha da criação do Pull Request na Demanda,
+   * preenchendo o campo `prFailureReason` com o motivo do erro.
+   * Retorna a Demanda atualizada.
+   */
+  async updateDemandPrFailure(demandId: string, failureReason: string) {
+    return this.prisma.demand.update({
+      where: { id: demandId },
+      data: {
+        prFailureReason: failureReason,
       },
     });
   }

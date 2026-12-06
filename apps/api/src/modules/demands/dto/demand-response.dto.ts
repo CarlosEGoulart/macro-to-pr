@@ -113,6 +113,17 @@ export class DemandResponseDto {
   @IsString()
   githubPrUrl?: string | null;
 
+  /**
+   * Motivo da falha ao criar o Pull Request, quando aplicável (US10 — CA5).
+   * Preenchido quando a criação falha por indisponibilidade/falta de acesso
+   * ao Repositório; limpo (`null`) quando o PR é criado com sucesso ou ainda
+   * não houve tentativa.
+   */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  prFailureReason?: string | null;
+
   @ApiProperty()
   @IsDate()
   createdAt: Date;

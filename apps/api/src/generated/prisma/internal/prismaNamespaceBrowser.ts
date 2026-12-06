@@ -95,7 +95,8 @@ export const DemandScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   githubPrNumber: 'githubPrNumber',
-  githubPrUrl: 'githubPrUrl'
+  githubPrUrl: 'githubPrUrl',
+  prFailureReason: 'prFailureReason'
 } as const
 
 export type DemandScalarFieldEnum = (typeof DemandScalarFieldEnum)[keyof typeof DemandScalarFieldEnum]

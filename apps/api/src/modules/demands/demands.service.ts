@@ -266,10 +266,32 @@ export class DemandsService {
     // 6. Cria o Pull Request no Repositório associado.
     // TODO #12: substituir por chamada real à API do GitHub usando o token
     // da Conta GitHub do Desenvolvedor (vinculada em US01 / Issue #3).
-    const githubPrNumber = 1;
-    const githubPrUrl = `https://github.com/${demand.project.repository?.fullName ?? 'owner/repo'}/pull/${githubPrNumber}`;
+    let githubPrNumber: number;
+    let githubPrUrl: string;
+    try {
+      // Simulação de chamada externa ao GitHub. Em ambiente de teste, a
+      // variável MACRO2PR_FORCE_GITHUB_PR_FAILURE força uma falha para
+      // cobrir o CA5 (repositório indisponível/sem acesso).
+      if (process.env.MACRO2PR_FORCE_GITHUB_PR_FAILURE === 'true') {
+        throw new Error('GitHub API indisponível: repositório sem acesso.');
+      }
+      githubPrNumber = 1;
+      githubPrUrl = `https://github.com/${demand.project.repository?.fullName ?? 'owner/repo'}/pull/${githubPrNumber}`;
+    } catch (error) {
+      // CA5: nenhum trabalho aprovado é perdido (os status das tarefas e
+      // resultados aprovados se mantêm). Apenas registra o estado de falha
+      // na Demanda e informa o desenvolvedor, para que possa fazer retry
+      // após o impedimento ser resolvido.
+      const reason = error instanceof Error ? error.message : String(error);
+      await this.demandsRepository.updateDemandPrFailure(demandId, reason);
+      throw new BadRequestException({
+        message:
+          'Não foi possível criar o Pull Request no Repositório associado. O estado de falha foi registrado na Demanda; tente novamente após resolver o impedimento.',
+        failureReason: reason,
+      });
+    }
 
-    // 7. Persiste a referência do PR na Demanda.
+    // 7. Persiste a referência do PR na Demanda e limpa qualquer estado de falha anterior.
     await this.demandsRepository.updateDemandPrReference(
       demandId,
       githubPrNumber,

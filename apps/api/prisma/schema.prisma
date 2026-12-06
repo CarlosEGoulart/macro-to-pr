@@ -82,6 +82,7 @@ model Demand {
   tasks       Task[]
   githubPrNumber  Int?
   githubPrUrl     String?
+  prFailureReason String?
 }
 
 model TaskPlan {
