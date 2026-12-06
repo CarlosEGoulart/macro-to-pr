@@ -266,3 +266,80 @@ describe('apiService — Plano de Tarefas (generatePlan, getPlans, approvePlan, 
     });
   });
 });
+
+describe('apiService — generatePullRequestFinal (US10)', () => {
+  beforeEach(() => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ data: { githubPrNumber: 42, githubPrUrl: 'https://github.com/owner/repo/pull/42' } }), { status: 201 }),
+    );
+    localStorage.setItem('token', 'token-gerar-pr-1');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('chama POST /demands/:id/gerar-pr com Authorization: Bearer <token>', async () => {
+    const fetchMock = vi.mocked(globalThis.fetch);
+
+    await apiService.generatePullRequestFinal('dem-1');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE_URL}/demands/dem-1/gerar-pr`);
+    const init = fetchMock.mock.calls[0][1];
+    expect(init?.method).toBe('POST');
+    expect(authorizationDe(init)).toBe('Bearer token-gerar-pr-1');
+    expect((init?.headers as Headers | undefined)?.get('content-type')).toBe('application/json');
+  });
+
+  it('retorna { githubPrNumber, githubPrUrl } quando a criação tem sucesso (CA1/CA3)', async () => {
+    const result = await apiService.generatePullRequestFinal('dem-1');
+    expect(result).toEqual({ githubPrNumber: 42, githubPrUrl: 'https://github.com/owner/repo/pull/42' });
+  });
+
+  it('lança ApiError com status 403 quando a demanda não pertence ao desenvolvedor (CA6)', async () => {
+    const fetchMock = vi.mocked(globalThis.fetch);
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ message: 'Você não tem permissão para gerar o PR desta demanda.' }), { status: 403 })
+    );
+
+    const err = await apiService.generatePullRequestFinal('dem-2').catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(403);
+  });
+
+  it('lança ApiError com status 400 e lista tarefasImpedidoras quando há tarefas sem resultado aprovado (CA2)', async () => {
+    const fetchMock = vi.mocked(globalThis.fetch);
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          message: 'Não é possível gerar o Pull Request: existem tarefas sem resultado de execução aprovado.',
+          tarefasImpedidoras: [{ id: 'task-1', title: 'Tarefa 1' }, { id: 'task-3', title: 'Tarefa 3' }],
+        }),
+        { status: 400 }
+      )
+    );
+
+    const err = await apiService.generatePullRequestFinal('dem-1').catch((e) => e) as ApiError;
+    expect(err.status).toBe(400);
+    expect(err.message).toContain('tarefas sem resultado');
+  });
+
+  it('lança ApiError com status 400 e failureReason quando o repositório está indisponível (CA5)', async () => {
+    const fetchMock = vi.mocked(globalThis.fetch);
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          message: 'Não foi possível criar o Pull Request no Repositório associado.',
+          failureReason: 'GitHub API indisponível: repositório sem acesso.',
+        }),
+        { status: 400 }
+      )
+    );
+
+    const err = await apiService.generatePullRequestFinal('dem-1').catch((e) => e) as ApiError;
+    expect(err.status).toBe(400);
+    expect(err.message).toContain('Não foi possível criar o Pull Request');
+  });
+});

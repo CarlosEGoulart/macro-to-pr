@@ -46,7 +46,7 @@
   - Teste primeiro: teste de integração que chama `POST /demandas/:id/gerar-pr` com token de outro desenvolvedor, espera 403/404. Falha antes da verificação de dono existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts` (verificação de dono da demanda).
 
-- [ ] **Tarefa 7 — Frontend: Correções gerais + telas faltantes + Geração de PR final da demanda (CA1–CA6)**
+- [x] **Tarefa 7 — Frontend: Correções gerais + telas faltantes + Geração de PR final da demanda (CA1–CA6)**
   - Motivo da revisão: a tela de PR final (US10) depende de todo o ciclo anterior estar funcionando no front-end (sidebar, exibição da demanda criada, detalhe da demanda, revisão de resultados, créditos & faturamento). O escopo foi ampliado para cobrir todas as incoerências do front-end sem deixar nenhuma para trás.
   - Referências visuais (Figma, fileKey `edq6lzgx0DPXApm2WZLpxT`): nó `163-2683` (Detalhe da Demanda, frame `2:8107`), nó `163-2686` (Revisão de Resultado, frame `2:7874`), nó `163-2689` (Créditos & Faturamento, frame `2:7599`). Prints no vault `Figma-Referencias/` e notas `03-Detalhe-da-Demanda.md`, `04-Revisao-de-Resultado.md`, `05-Creditos-e-Faturamento.md`, `Sidebar.md`, `Task-7-Revisada.md`.
   - O sistema deve seguir exatamente o design do Figma: layout, posição dos elementos, tamanhos, cores, funções e fluxo.

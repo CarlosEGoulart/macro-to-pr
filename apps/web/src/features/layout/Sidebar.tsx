@@ -238,16 +238,16 @@ export const defaultSidebarSections: SidebarSection[] = [
     items: [
       { label: 'Início / Acesso', icon: <IconInicio />, to: '/', matchPath: '/' },
       { label: 'Workspace', icon: <IconWorkspace />, to: '/projects', matchPath: '/projects' },
-      { label: 'Detalhe da Demanda', icon: <IconDemanda />, matchPath: '/demands' },
-      { label: 'Revisão de Resultados', icon: <IconRevisao /> },
+      { label: 'Detalhe da Demanda', icon: <IconDemanda />, to: '/demands', matchPath: '/demands' },
+      { label: 'Revisão de Resultados', icon: <IconRevisao />, to: '/revisao-resultado', matchPath: '/revisao-resultado' },
     ],
   },
   {
     title: 'FINANCEIRO',
-    items: [{ label: 'Créditos & Faturamento', icon: <IconCreditos /> }],
+    items: [{ label: 'Créditos & Faturamento', icon: <IconCreditos />, to: '/creditos-faturamento', matchPath: '/creditos-faturamento' }],
   },
   {
     title: 'GESTÃO',
-    items: [{ label: 'Contas de Desenvolvedores', icon: <IconContas /> }],
+    items: [{ label: 'Contas de Desenvolvedores', icon: <IconContas />, to: '/contas-desenvolvedores', matchPath: '/contas-desenvolvedores' }],
   },
 ];

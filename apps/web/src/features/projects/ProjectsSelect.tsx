@@ -498,6 +498,34 @@ export function ProjectsSelect({ onProjectSelect, demands: initialDemands, navig
     };
   }, []);
 
+  // Tarefa 7: escuta evento de demanda criada para atualizar a listagem local.
+  useEffect(() => {
+    let cancelled = false;
+
+    const handleDemandCreated = (event: CustomEvent) => {
+      const { id, title, projectId } = event.detail as {
+        id: string;
+        title: string;
+        projectId: string;
+      };
+      if (!id || !title) return;
+      setDemands((prev) => [
+        ...prev,
+        { id, title, status: 'Draft', taskCount: 0 },
+      ]);
+      // Seleciona o projeto da demanda criada, se ainda não houver seleção.
+      if (!selectedId && projectId) {
+        setSelectedId(projectId);
+      }
+    };
+
+    window.addEventListener('demand-created', handleDemandCreated as EventListener);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('demand-created', handleDemandCreated as EventListener);
+    };
+  }, []);
+
   const handleSelect = (project: Project) => {
     setSelectedId(project.id);
     onProjectSelect?.(project);
@@ -899,9 +927,7 @@ export function ProjectsSelect({ onProjectSelect, demands: initialDemands, navig
       </div>
 
       {openDemandModal && (
-        <CreateDemandModal
-          onClose={() => setOpenDemandModal(false)}
-        />
+        <CreateDemandModal onClose={() => setOpenDemandModal(false)} />
       )}
       {openProjectModal && (
         <CreateProjectModal
