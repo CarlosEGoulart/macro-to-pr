@@ -1,6 +1,6 @@
 ---
 issue: 16
-status: rascunho   # rascunho | aprovada
+status: aprovada   # rascunho | aprovada
 ---
 
 # US14 — Consultar contas de Desenvolvedores
