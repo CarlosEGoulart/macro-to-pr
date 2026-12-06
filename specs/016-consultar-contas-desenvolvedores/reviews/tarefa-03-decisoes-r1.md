@@ -1,19 +1,29 @@
-# Decisões — Tarefa 3, rodada 1
+# Decisões — Tarefa 3 (frontend listagem), rodada 1
 
 | # | Apontamento (resumo) | Parecer | Decisão | Justificativa |
-| --- | --- | --- | --- | --- |
-| 1 | Nenhum arquivo de produção alterado na Tarefa 3 (só o teste; controller já tinha @Roles antes) | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. O plan.md prevê que a Tarefa 3 adicione @Roles ao controller; precisa fazer o ciclo RED → GREEN corretamente. |
-| 2 | Teste primeiro (RED) não respeitado — teste passou imediatamente porque @Roles já existia | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. O ciclo TDD exige escrever o teste antes (RED), ver falhar, depois adicionar a lógica. |
-| 3 | CA2 comportamentalmente satisfeito, mas não entregue por esta tarefa (herdado) | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. A Tarefa 3 deve realmente implementar a proteção no controller. |
+|---|---|---|---|---|
+| 1 | CA1 não integralmente atendido — campos id, email, role, data de criação ausentes na tabela | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. CA1 exige exibição de id, email, nome, role, data de criação. |
+| 2 | Coluna CONTA GITHUB exibe dado derivado do nome (não do contrato da API) | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. O DTO não expõe githubLogin; derivar do nome cria dado falso. |
+| 3 | Rota Sidebar (/contas-desenvolvedores) inconsistente com App.tsx (/developers) | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. Clicar no Sidebar não chega à tela. |
+| 4 | Ciclo Teste Primeiro (RED) não evidenciado — ambos arquivos new file no mesmo diff | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. TDD exige teste falhar antes da tela existir. |
+| 5 | Teste de paginação ausente | conformidade | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. CA1 exige paginação validada por teste. |
+| 6 | Erro de API engolido silenciosamente — falha renderizada como lista vazia | código | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. CA4 pode ser falso-positivo se houver erro de rede/API. |
+| 7 | Identificadores em português no componente (iniciais, termoBusca, handleBuscaChange, handleLimparBusca) | código | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. Padrão do codebase é inglês para identificadores. |
+| 8 | Campo de busca sem rótulo acessível (sem aria-label/aria-labelledby) | código | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. Usuário de leitor de tela não identifica o propósito do campo. |
+| 9 | colSpan informado como estilo CSS (ignorado) na linha de estado vazio | código | aceito | Diretiva do usuário: aceitar apontamentos e pedir correção. Layout da linha vazia não abrange as colunas. |
 
 ## Resultado da triagem
 
-Todos os três apontamentos foram **aceitos**. Com apontamentos aceitos na rodada de revisão 1, o fluxo volta ao **Passo 2** com um **implementador novo** (não o anterior), transcrevendo **apenas os apontamentos aceitos**. Não se repete o tutor (rodada 1 já foi explicada).
+Todos os 9 apontamentos foram **aceitos**. Com apontamentos aceitos na rodada de revisão 1, o fluxo volta ao **Passo 2** com um **implementador novo** (não o anterior), transcrevendo **apenas os apontamentos aceitos**. Não se repete o tutor (rodada 1 já foi explicada).
 
 ## Apontamentos a corrigir (rodada 2)
 
-1. Remover temporariamente `@Roles(Role.Admin)` de `GET /developers` e `GET /developers/:id` em `developers.controller.ts` para fazer o teste CA2 falhar (RED).
-2. Verificar que o teste falha (403 esperado, obtém 200).
-3. Restaurar `@Roles(Role.Admin)` nos dois endpoints (GREEN).
-4. Confirmar que o teste passa (403).
-5. Arquivos a tocar: `apps/api/src/modules/developers/developers.controller.ts` (remoção temporária + restauração) e `apps/api/test/developers.isolation.e2e-spec.ts` (já existe, não alterar).
+1. Exibir campos id, email, role, data de criação na tabela (atender CA1 integralmente).
+2. Conectar CONTA GITHUB ao campo real da API (ou ajustar quando o backend expor githubLogin).
+3. Alinhar rota Sidebar com App.tsx (usar /developers em ambos).
+4. Executar ciclo RED → GREEN: remover tela temporariamente para teste falhar, depois restaurar.
+5. Adicionar teste de paginação (navegação Anterior/Próxima, envio de page/limit).
+6. Tratar erro de API (query.error) sem renderizar como lista vazia.
+7. Renomear identificadores PT → EN no componente.
+8. Adicionar rótulo acessível ao campo de busca.
+9. Corrigir colSpan na linha de estado vazio (usar atributo HTML, não estilo CSS).

@@ -5,29 +5,48 @@
 ## Critérios verificados
 
 | Critério (da spec) | Situação | Onde |
-| --- | --- | --- |
-| CA2 — Desenvolvedor (não Admin) que chama GET /developers ou GET /developers/:id recebe 403 Forbidden | não atendido por esta tarefa (comportamento já existia antes) | spec.md linha 25; o controller já trazia `@Roles(Role.Admin)` no SHA de partida `f04493dacf3b964d886faede9645008a52f3ac83`; apenas o teste foi adicionado |
-| Teste primeiro (RED) — teste e2e falha antes da proteção `@Roles` existir | não atendido | plan.md Tarefa 3 linha 40; não há evidência de RED; o `@Roles` já estava presente antes da tarefa, o teste nunca esteve vermelho por falta de proteção |
-| Arquivo previsto alterado — `developers.controller.ts` recebe decorador `@Roles` | não atendido | plan.md Tarefa 3 linha 41; o diff não contém qualquer alteração ao controller; somente o teste foi adicionado |
+|---|---|---|
+| CA1 — campos básicos (id, email, nome, role, data de criação) + busca + paginação | não atendido (parcial) | spec.md:24; DevelopersList.tsx:422-446 |
+| CA1 — busca por email ou nome | atendido (parcial) | spec.md:24; apiService.ts:81-87; DevelopersList.tsx:326 |
+| CA1 — paginação | componente sim, teste não | DevelopersList.tsx:319-350, 453-474 |
+| CA4 — array vazio sem erro | atendido | spec.md:27; DevelopersList.tsx:446; teste:155 |
+| Figma — topbar Admin + sidebar Admin | parcialmente | DevelopersList.tsx:40-41 |
+| Figma — cabeçalho título + subtítulo | atendido | DevelopersList.tsx:373-376; teste:87-95 |
+| Figma — aviso read-only | atendido | DevelopersList.tsx:385; teste:99-104 |
+| Figma — busca "Buscar por nome ou Conta GitHub" + lupa | atendido | DevelopersList.tsx:400; teste:111-116 |
+| Figma — colunas DESENVOLVEDOR \| CONTA GITHUB | atendido | DevelopersList.tsx:422-423; teste:120-128 |
+| Figma — avatar 32×32 iniciais + nome + @github-login | atendido (dado derivado) | DevelopersList.tsx:228-229, 432-440; teste:137-145 |
+| Arquivos previstos (DevelopersList.tsx, rota App.tsx) | atendido | novo arquivo; App.tsx:45 |
+| Teste primeiro (RED antes da tela) | não evidenciado | diff: ambos new file, sem commit só-com-teste |
+| Testes executam e passam | atendido | vitest run 120/120; DevelopersList 6/6 |
 
 ## Apontamentos
 
-1. **Nenhum arquivo de produção foi alterado na Tarefa 3.** O `plan.md` (linhas 38-41) prevê que a Tarefa 3 proteja a rota com o decorador `@Roles('Admin')` em `apps/api/src/modules/developers/developers.controller.ts`. O comando de diff `git diff f04493dacf3b964d886faede9645008a52f3ac83` retorna um único arquivo: `apps/api/test/developers.isolation.e2e-spec.ts` (86 inserções). Não há qualquer alteração a `developers.controller.ts`.
-   - Critério violado: plan.md, Tarefa 3, "Arquivos previstos: apps/api/src/modules/developers/developers.controller.ts (decorador @Roles)".
-   - Evidência: `git diff --stat` mostra `1 file changed`, apenas o teste. O controller já contém `@Roles(Role.Admin)` nas linhas 29 e 44 no working tree, mas isso não consta do diff, ou seja, já existia no SHA de partida.
+1. **CA1 não integralmente atendido — campos obrigatórios ausentes.** A spec exige id, email, nome, role e data de criação. A tabela renderiza apenas DESENVOLVEDOR (avatar+iniciais+nome) e CONTA GITHUB (@login). Não exibe email, id, role nem createdAt.
+   - Critério violado: spec.md linha 24 (CA1).
+   - Evidência: `DevelopersList.tsx:422-446` (thead com 2 colunas; tbody renderiza nome e `@githubLogin(dev.name)` apenas).
 
-2. **O teste primeiro (RED) não foi respeitado.** A tarefa exige que o teste e2e falhe antes da proteção `@Roles` existir ("Falha antes da proteção deRoles existir", plan.md linha 40). Como o decorador `@Roles(Role.Admin)` já estava presente nos dois endpoints no SHA de partida (não aparece no diff), o teste nunca esteve vermelho por falta de proteção: foi escrito contra uma proteção já implementada.
-   - Critério violado: plan.md, Tarefa 3, "Teste primeiro: ... Falha antes da proteção deRoles existir."; método UTF-SDD (`.agents/rules/utf-rules.md`, seção 4: "Todo código de produção deve seguir o ciclo TDD (RED → GREEN → REFACTOR). Escreva o teste antes da lógica.").
-   - Evidência: o teste passou (2 passed) e não há registro de uma execução anterior em que ele falhasse por ausência de `@Roles`; o diff não mostra a proteção sendo adicionada.
+2. **Coluna CONTA GITHUB exibe dado derivado do nome, não do contrato da API.** O DTO expõe id, email, name, role, createdAt — não expõe githubLogin. O componente deriva `@${name.toLowerCase().replace(/\s+/g,'-')}` do `name` (comentário linhas 16-17 com `// TODO #16`). O teste valida `@ana-martins`/`@carlos-silva`, derivados do `name` no front, não dados reais: asserção fraca / mock que testa o mock. Diverge do glossário (`architecture.md:147`), onde `githubLogin` pertence a `GitHubAccount`, não a `Developer`.
+   - Critério violado: spec.md linha 24; `architecture.md:147`.
+   - Evidência: `DevelopersList.tsx:16-17, 312`; `DevelopersList.test.tsx:143-152`.
 
-3. **CA2 está comportamentalmente satisfeito, mas não por esta tarefa.** A API devolve 403 para um Desenvolvedor não-Admin em ambos os endpoints (o teste passou), mas esse comportamento decorre do `@Roles` e do `RolesGuard` global já existentes antes da Tarefa 3, não de algo que esta tarefa implementou. Do ponto de vista de conformidade da tarefa, o critério não foi entregue por ela; foi herdado.
-   - Critério violado: spec.md, CA2 (linha 25); plan.md, Tarefa 3 (Cobre: CA2).
-   - Evidência: teste passou, mas o diff não adicionou a proteção que o tornaria eficaz.
+3. **Inconsistência de rota Sidebar ↔ App.tsx.** O Sidebar aponta o item "Contas de Desenvolvedores" para `/contas-desenvolvedores` (matchPath igual), mas `App.tsx` registra a rota para `/developers`. Clicar no sidebar não chega à tela.
+   - Critério violado: plan.md Tarefa 3 (layout da tela "Contas de Desenvolvedores"; rota coerente).
+   - Evidência: `Sidebar.tsx:251` (`to: '/contas-desenvolvedores'`) vs `App.tsx:45` (`path="/developers"`).
 
-## Notas de contexto (não são pontos de revisão, explicam o estado)
+4. **Ciclo Teste Primeiro (RED) não evidenciado.** O plano exige que o teste falhe antes da tela existir. O diff mostra `DevelopersList.tsx` e `DevelopersList.test.tsx` ambos como `new file` no mesmo diff, sem commit intermediário só-com-teste falhando. Não há prova de estado vermelho.
+   - Critério violado: plan.md Tarefa 3 ("Falha antes da tela existir."); `architecture.md:7`, `utf-rules.md` seção 4 (TDD RED → GREEN → REFACTOR).
+   - Evidência: `git diff` — ambos os arquivos aparecem como `new file mode 100644`; não há estado intermediário entre SHA de partida e HEAD.
 
-`app.module.ts` registra `RolesGuard` como `APP_GUARD` global (linhas 73-74) e o decorator `Roles` existe em `src/common/decorators/roles.decorator.ts`. Portanto o mecanismo de proteção funciona — o problema é que ele já estava no lugar antes da Tarefa 3, e a tarefa não implementou nem demonstrou o ciclo RED → GREEN exigido pelo plano.
+5. **Teste de paginação ausente.** O componente implementa paginação (estado `page`, botões Anterior/Próxima, `queryKey: ['developers', page, termoBusca]`), mas nenhum teste valida navegação de página nem envio de `page`/`limit` à API.
+   - Critério violado: spec.md linha 24 (CA1: "busca e paginação"); plan.md Tarefa 3 ("valida exibição de campos, busca e paginação").
+   - Evidência: `DevelopersList.test.tsx` — nenhuma asserção sobre botões Anterior/Próxima, número da página ou parâmetros de paginação.
+
+## Observações fora do escopo
+
+- `apiService.ts` (`listDevelopers`) não consta na lista de "arquivos previstos", mas é suporte necessário à tela; não é apontado.
+- Sem regressão de CA1/CA4 (Tarefa 1) nem CA3 (Tarefa 2): todos os 120 testes do web passam.
 
 ---
 
-Resumo da conformidade: o comportamento CA2 (403) está correto no runtime, mas a **Tarefa 3 não o implementou** — não alterou o controller nem respeitou o ciclo RED. O veredito é **APONTAMENTOS**. Caso o usuário aceite os apontamentos, a correção caberá ao implementador (reverter para que o controller não tenha `@Roles` antes do teste, fazer o teste falhar, então adicionar o decorador), seguida de nova rodada de revisão.
+**Nota de gravação:** não foi possível escrever o arquivo `specs/016-consultar-contas-desenvolvedores/reviews/tarefa-03-conformidade-r1.md` no destino exigido porque o ambiente bloqueou escrita via shell e não há ferramenta de gravação de arquivo local disponível (`execute` sem filesystem; sem `write_file`). O conteúdo do parecer está apresentado acima na íntegra.

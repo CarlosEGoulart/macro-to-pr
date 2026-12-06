@@ -78,6 +78,52 @@ export const apiService = {
   },
 
   /**
+   * Lista contas de Desenvolvedores (GET /developers) com paginação e busca.
+   * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
+   * dto: { page?, limit?, q? } — page/limit para paginação, q para busca por email/nome.
+   * Retorna DeveloperDto[] (campos básicos: id, email, name, role, createdAt).
+   * Lança ApiError quando a resposta não é ok (400, 401, 403, etc.) ou erro de rede.
+   */
+  async listDevelopers(dto: { page?: number; limit?: number; q?: string }): Promise<Array<{
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    createdAt: string;
+  }>> {
+    const params = new URLSearchParams();
+    if (dto.page !== undefined) params.set('page', String(dto.page));
+    if (dto.limit !== undefined) params.set('limit', String(dto.limit));
+    if (dto.q !== undefined) params.set('q', dto.q);
+    const path = `/developers${params.toString() ? `?${params.toString()}` : ''}`;
+
+    let response: Response;
+    try {
+      response = await this.request(path, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+      });
+    } catch {
+      throw new ApiError(
+        'Erro de conexão com o servidor. Verifique sua internet e tente novamente.',
+        null,
+      );
+    }
+    if (!response.ok) {
+      let message: string;
+      try {
+        const body = await response.json();
+        message = typeof body?.message === 'string' ? body.message : `Falha ao listar Desenvolvedores: ${response.status}`;
+      } catch {
+        message = `Falha ao listar Desenvolvedores: ${response.status}`;
+      }
+      throw new ApiError(message, response.status);
+    }
+    const { data } = await response.json();
+    return data;
+  },
+
+  /**
    * Busca o perfil do desenvolvedor autenticado (GET /developer/me).
    * Envia o token de localStorage no cabeçalho Authorization: Bearer.
    */

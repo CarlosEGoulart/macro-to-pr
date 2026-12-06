@@ -25,7 +25,7 @@ function renderSidebar(path: string) {
         <Route path="/demands/:id" element={<div data-testid="demand-detail-page" />} />
         <Route path="/revisao-resultado" element={<div data-testid="revisao-page" />} />
         <Route path="/creditos-faturamento" element={<div data-testid="creditos-page" />} />
-        <Route path="/contas-desenvolvedores" element={<div data-testid="contas-page" />} />
+        <Route path="/developers" element={<div data-testid="developers-page" />} />
         <Route path="/" element={<div data-testid="root-page" />} />
       </Routes>
       <Sidebar sections={defaultSidebarSections} />
@@ -59,7 +59,7 @@ describe('Sidebar — itens com to e matchPath (Tarefa 7)', () => {
     // Créditos & Faturamento
     expect(itens.find((i) => i.label === 'Créditos & Faturamento')).toMatchObject({ to: '/creditos-faturamento', matchPath: '/creditos-faturamento' });
     // Contas de Desenvolvedores
-    expect(itens.find((i) => i.label === 'Contas de Desenvolvedores')).toMatchObject({ to: '/contas-desenvolvedores', matchPath: '/contas-desenvolvedores' });
+    expect(itens.find((i) => i.label === 'Contas de Desenvolvedores')).toMatchObject({ to: '/developers', matchPath: '/developers' });
   });
 
   it('clicar em "Revisão de Resultados" navega para /revisao-resultado', () => {
@@ -74,10 +74,10 @@ describe('Sidebar — itens com to e matchPath (Tarefa 7)', () => {
     expect(screen.getByTestId('creditos-page')).toBeInTheDocument();
   });
 
-  it('clicar em "Contas de Desenvolvedores" navega para /contas-desenvolvedores', () => {
+  it('clicar em "Contas de Desenvolvedores" navega para /developers', () => {
     renderSidebar('/projects');
     fireEvent.click(screen.getByText('Contas de Desenvolvedores'));
-    expect(screen.getByTestId('contas-page')).toBeInTheDocument();
+    expect(screen.getByTestId('developers-page')).toBeInTheDocument();
   });
 
   it('destaque de rota ativa: "Revisão de Resultados" em /revisao-resultado', () => {
@@ -94,8 +94,8 @@ describe('Sidebar — itens com to e matchPath (Tarefa 7)', () => {
     expect(item).toHaveStyle('color: rgb(97, 100, 241)');
   });
 
-  it('destaque de rota ativa: "Contas de Desenvolvedores" em /contas-desenvolvedores', () => {
-    renderSidebar('/contas-desenvolvedores');
+  it('destaque de rota ativa: "Contas de Desenvolvedores" em /developers', () => {
+    renderSidebar('/developers');
     const item = screen.getByText('Contas de Desenvolvedores').closest('a');
     expect(item).toHaveStyle('background-color: rgba(97, 100, 241, 0.1)');
     expect(item).toHaveStyle('color: rgb(97, 100, 241)');

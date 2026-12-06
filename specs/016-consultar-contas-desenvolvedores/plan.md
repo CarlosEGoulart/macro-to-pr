@@ -35,7 +35,7 @@
   - Teste primeiro: teste e2e que chama GET /developers/:id com token de Admin, espera 200 com campos básicos e sem campos sensíveis. Falha antes da rota existir.
   - Arquivos previstos: apps/api/src/modules/developers/developers.controller.ts, developers.service.ts, developers.repository.ts.
 
-- [ ] **Tarefa 3 — Frontend: tela de listagem de Desenvolvedores seguindo Figma nó 163-2692 (CA1, CA4)**
+- [x] **Tarefa 3 — Frontend: tela de listagem de Desenvolvedores seguindo Figma nó 163-2692 (CA1, CA4)**
   - Cobre: CA1 (tela exibe lista com paginação e busca por email/nome, campos básicos) e CA4 (lista vazia exibe array vazio sem erro).
   - **Design (Figma nó 163-2692):** seguir exatamente o layout da tela "Contas de Desenvolvedores": topbar Admin, sidebar Admin, cabeçalho com título "Contas de Desenvolvedores" + subtítulo, aviso informativo read-only "Esta área é somente para consulta", área de busca com input "Buscar por nome ou Conta GitHub" (ícone lupa), tabela read-only com colunas DESENVOLVEDOR | CONTA GITHUB e linhas com avatar (32×32, iniciais) + nome + @github-login.
   - Teste primeiro: teste de componente que renderiza a listagem seguindo o design do Figma, valida exibição de campos, busca e paginação. Falha antes da tela existir.
