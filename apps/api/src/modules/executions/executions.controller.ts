@@ -1,6 +1,7 @@
 import {
   Controller,
   Post,
+  Patch,
   Param,
   UseGuards,
   HttpCode,
@@ -15,6 +16,7 @@ import { ExecutionAttemptResponseDto } from './dto/execution-attempt.response.dt
 import { FinalizarFalhaDto } from './dto/finalizar-falha.dto.js';
 import { FinalizarSucessoDto } from './dto/finalizar-sucesso.dto.js';
 import { RegenerarTarefaDto } from './dto/regenerar-tarefa.dto.js';
+import { RejeitarResultadoDto } from './dto/rejeitar-resultado.dto.js';
 
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -95,5 +97,38 @@ export class ExecutionsController {
     @CurrentUser() developerId: string,
   ): Promise<ExecutionAttemptResponseDto> {
     return this.executionsService.regenerarComoSucesso(id, developerId);
+  }
+
+  @Patch(':id/resultados/aprovar')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Aprova o Resultado de execução de uma Tarefa' })
+  @ApiResponse({
+    status: 200,
+    description: 'Resultado aprovado e Tarefa marcada como concluída (Approved).',
+  })
+  async aprovarResultado(
+    @Param('id') id: string,
+    @CurrentUser() developerId: string,
+  ) {
+    return this.executionsService.aprovarResultado(id, developerId);
+  }
+
+  @Patch(':id/resultados/rejeitar')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Rejeita o Resultado de execução de uma Tarefa' })
+  @ApiResponse({
+    status: 200,
+    description: 'Resultado rejeitado e Tarefa marcada como Rejected.',
+  })
+  async rejeitarResultado(
+    @Param('id') id: string,
+    @Body() dto: RejeitarResultadoDto,
+    @CurrentUser() developerId: string,
+  ) {
+    return this.executionsService.rejeitarResultado(
+      id,
+      developerId,
+      dto.motivo,
+    );
   }
 }
