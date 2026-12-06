@@ -46,10 +46,29 @@
   - Teste primeiro: teste de integração que chama `POST /demandas/:id/gerar-pr` com token de outro desenvolvedor, espera 403/404. Falha antes da verificação de dono existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts` (verificação de dono da demanda).
 
-- [ ] **Tarefa 7 — Frontend: tela de geração de PR final da demanda (CA1–CA6)**
-  - Cobre: interface do usuário para solicitar geração de PR final de uma Demanda, exibição de erro quando há tarefas pendentes (CA2), exibição da referência do PR (CA3), redirecionamento quando já existe (CA4), estado de falha e botão de retry (CA5), erro de permissão (CA6). O design deve seguir o protótipo do Figma com foco em acessibilidade (contraste, teclado, leitor de tela, labels claros).
-  - Teste primeiro: teste de componente/integração do front-end que chama o endpoint `POST /demandas/:id/gerar-pr` e valida a resposta e o estado da interface.
-  - Arquivos previstos: `apps/web/src/features/demands/`, `apps/web/src/features/auth/apiService.ts`.
+- [ ] **Tarefa 7 — Frontend: Correções gerais + telas faltantes + Geração de PR final da demanda (CA1–CA6)**
+  - Motivo da revisão: a tela de PR final (US10) depende de todo o ciclo anterior estar funcionando no front-end (sidebar, exibição da demanda criada, detalhe da demanda, revisão de resultados, créditos & faturamento). O escopo foi ampliado para cobrir todas as incoerências do front-end sem deixar nenhuma para trás.
+  - Referências visuais (Figma, fileKey `edq6lzgx0DPXApm2WZLpxT`): nó `163-2683` (Detalhe da Demanda, frame `2:8107`), nó `163-2686` (Revisão de Resultado, frame `2:7874`), nó `163-2689` (Créditos & Faturamento, frame `2:7599`). Prints no vault `Figma-Referencias/` e notas `03-Detalhe-da-Demanda.md`, `04-Revisao-de-Resultado.md`, `05-Creditos-e-Faturamento.md`, `Sidebar.md`, `Task-7-Revisada.md`.
+  - O sistema deve seguir exatamente o design do Figma: layout, posição dos elementos, tamanhos, cores, funções e fluxo.
+  - Correções a aplicar (sem deixar nenhuma para trás):
+    1. **Sidebar não funcionando** (`Sidebar.tsx`): adicionar `to`/`matchPath` a todos os itens (Detalhe da Demanda, Revisão de Resultados, Créditos & Faturamento, Contas de Desenvolvedores) para que naveguem; destaque de rota ativa.
+    2. **Front-end não apresenta a demanda criada** (`ProjectsSelect.tsx`): após criar demanda via `+ Nova Demanda`, ela deve aparecer na listagem do projeto selecionado.
+    3. **Detalhe da Demanda** (`DemandDetail.tsx` + `App.tsx`): completar carregamento de tarefas, planos e referência do PR; ativar aba Pull Request; conectar rota `/demands/:id` à sidebar.
+    4. **Revisão de Resultado** (faltante): criar rota + tela `RevisaoResultado.tsx` seguindo Figma nó `163-2686` (back link, header com badge/meta chips, separação de papéis, grid resultado+revisão com diff, decisão aprovar/rejeitar, histórico da tarefa).
+    5. **Créditos & Faturamento** (faltante): criar rota + tela `CreditosFaturamento.tsx` seguindo Figma nó `163-2689` (saldo disponível, pedido atual com status sem amarelo/amber, botão continuar para pagamento, tabela histórico de movimentações DATA/DESCRIÇÃO/CRÉDITOS/SALDO/STATUS).
+    6. **Geração de PR final** (CA1–CA6): tela/ação para gerar PR final da demanda; erro quando há tarefas pendentes (CA2); exibição da referência do PR (CA3); redirecionamento quando já existe (CA4); estado de falha + retry (CA5); erro de permissão (CA6).
+  - Acessibilidade: contraste, teclado, leitor de tela, labels claros (design tokens modo claro).
+  - Teste primeiro: teste de componente/integração do front-end que chama o endpoint `POST /demandas/:id/gerar-pr` e valida a resposta e o estado da interface; testes para cada nova tela/correção.
+  - Arquivos previstos:
+    - `apps/web/src/features/layout/Sidebar.tsx` (correção to/matchPath)
+    - `apps/web/src/features/projects/ProjectsSelect.tsx` (atualizar lista de demandas após criação)
+    - `apps/web/src/features/demands/DemandDetail.tsx` (completar tarefas/planos/PR; ativar aba Pull Request)
+    - `apps/web/src/features/demands/RevisaoResultado.tsx` (NOVO)
+    - `apps/web/src/features/credits/CreditosFaturamento.tsx` (NOVO)
+    - `apps/web/src/features/demands/GerarPrFinal.tsx` (NOVO, ou integrado ao DemandDetail)
+    - `apps/web/src/features/auth/apiService.ts` (métodos faltantes: getDemands, gerarPullRequestFinal, etc.)
+    - `App.tsx` (novas rotas)
+    - Testes: `*.test.tsx` para cada nova tela/correção.
 
 ## Critérios sem tarefa
 
