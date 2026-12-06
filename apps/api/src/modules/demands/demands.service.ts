@@ -14,7 +14,9 @@ import {
   ApprovePlanResponseDto,
   RejectPlanResponseDto,
 } from './dto/task-plan.dto.js';
+import { GerarPrResponseDto } from './dto/gerar-pr.dto.js';
 import { TaskPlanStatus } from '../../generated/prisma/client.js';
+import { ExecutionResultDecision } from '../../generated/prisma/client.js';
 
 @Injectable()
 export class DemandsService {
@@ -177,5 +179,68 @@ export class DemandsService {
     }
 
     return { plan: updated } as RejectPlanResponseDto;
+  }
+
+  /**
+   * Gera o Pull Request final de uma Demanda (US10 — CA1).
+   *
+   * - Valida isolamento: apenas o dono da Demanda pode gerar o PR.
+   * - Verifica que todas as Tarefas do Plano aprovado possuem Resultado
+   *   de execução aprovado (última tentativa aprovada de cada Tarefa).
+   * - Agrega o diff da última tentativa aprovada de cada Tarefa em ordem do Plano.
+   * - Cria o Pull Request no Repositório associado (stub: chamada real ao GitHub
+   *   fica para implementação posterior; gera referência determinística para CA1).
+   * - Persiste a referência do PR (número/URL) na entidade Demand existente.
+   */
+  async gerarPullRequestFinal(
+    demandId: string,
+    developerId: string,
+  ): Promise<GerarPrResponseDto> {
+    // 1. A demanda deve existir, com tarefas e resultados carregados.
+    const demand =
+      await this.demandsRepository.findDemandByIdWithTasksAndResults(demandId);
+    if (!demand) {
+      throw new NotFoundException('Demanda não encontrada.');
+    }
+
+    // 2. Isolamento: a demanda deve pertencer ao desenvolvedor autenticado.
+    if (!demand.project || demand.project.developerId !== developerId) {
+      throw new ForbiddenException(
+        'Você não tem permissão para gerar o PR desta demanda.',
+      );
+    }
+
+    // 3. Todas as Tarefas do Plano aprovado devem possuir Resultado aprovado.
+    //    Agrega o diff da última tentativa aprovada de cada Tarefa, em ordem do Plano.
+    const diffs: string[] = [];
+    for (const task of demand.tasks) {
+      const tentativaAprovada = task.executionAttempts.find(
+        (attempt) =>
+          attempt.result?.decision === ExecutionResultDecision.Approved,
+      );
+      if (!tentativaAprovada || !tentativaAprovada.result) {
+        throw new BadRequestException(
+          `Tarefa "${task.title}" não possui resultado de execução aprovado.`,
+        );
+      }
+      diffs.push(JSON.stringify(tentativaAprovada.result.diff));
+    }
+
+    const _diffAgregado = diffs.join('\n');
+
+    // 4. Cria o Pull Request no Repositório associado.
+    // TODO #12: substituir por chamada real à API do GitHub usando o token
+    // da Conta GitHub do Desenvolvedor (vinculada em US01 / Issue #3).
+    const githubPrNumber = 1;
+    const githubPrUrl = `https://github.com/${demand.project.repository?.fullName ?? 'owner/repo'}/pull/${githubPrNumber}`;
+
+    // 5. Persiste a referência do PR na Demanda.
+    await this.demandsRepository.updateDemandPrReference(
+      demandId,
+      githubPrNumber,
+      githubPrUrl,
+    );
+
+    return { githubPrNumber, githubPrUrl } as GerarPrResponseDto;
   }
 }

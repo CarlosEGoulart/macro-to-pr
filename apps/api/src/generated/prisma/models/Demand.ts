@@ -20,8 +20,18 @@ export type DemandModel = runtime.Types.Result.DefaultSelection<Prisma.$DemandPa
 
 export type AggregateDemand = {
   _count: DemandCountAggregateOutputType | null
+  _avg: DemandAvgAggregateOutputType | null
+  _sum: DemandSumAggregateOutputType | null
   _min: DemandMinAggregateOutputType | null
   _max: DemandMaxAggregateOutputType | null
+}
+
+export type DemandAvgAggregateOutputType = {
+  githubPrNumber: number | null
+}
+
+export type DemandSumAggregateOutputType = {
+  githubPrNumber: number | null
 }
 
 export type DemandMinAggregateOutputType = {
@@ -34,6 +44,8 @@ export type DemandMinAggregateOutputType = {
   status: $Enums.DemandStatus | null
   createdAt: Date | null
   updatedAt: Date | null
+  githubPrNumber: number | null
+  githubPrUrl: string | null
 }
 
 export type DemandMaxAggregateOutputType = {
@@ -46,6 +58,8 @@ export type DemandMaxAggregateOutputType = {
   status: $Enums.DemandStatus | null
   createdAt: Date | null
   updatedAt: Date | null
+  githubPrNumber: number | null
+  githubPrUrl: string | null
 }
 
 export type DemandCountAggregateOutputType = {
@@ -58,9 +72,19 @@ export type DemandCountAggregateOutputType = {
   status: number
   createdAt: number
   updatedAt: number
+  githubPrNumber: number
+  githubPrUrl: number
   _all: number
 }
 
+
+export type DemandAvgAggregateInputType = {
+  githubPrNumber?: true
+}
+
+export type DemandSumAggregateInputType = {
+  githubPrNumber?: true
+}
 
 export type DemandMinAggregateInputType = {
   id?: true
@@ -72,6 +96,8 @@ export type DemandMinAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  githubPrNumber?: true
+  githubPrUrl?: true
 }
 
 export type DemandMaxAggregateInputType = {
@@ -84,6 +110,8 @@ export type DemandMaxAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  githubPrNumber?: true
+  githubPrUrl?: true
 }
 
 export type DemandCountAggregateInputType = {
@@ -96,6 +124,8 @@ export type DemandCountAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  githubPrNumber?: true
+  githubPrUrl?: true
   _all?: true
 }
 
@@ -137,6 +167,18 @@ export type DemandAggregateArgs<ExtArgs extends runtime.Types.Extensions.Interna
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: DemandAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: DemandSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: DemandMinAggregateInputType
@@ -167,6 +209,8 @@ export type DemandGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   _count?: DemandCountAggregateInputType | true
+  _avg?: DemandAvgAggregateInputType
+  _sum?: DemandSumAggregateInputType
   _min?: DemandMinAggregateInputType
   _max?: DemandMaxAggregateInputType
 }
@@ -181,7 +225,11 @@ export type DemandGroupByOutputType = {
   status: $Enums.DemandStatus
   createdAt: Date
   updatedAt: Date
+  githubPrNumber: number | null
+  githubPrUrl: string | null
   _count: DemandCountAggregateOutputType | null
+  _avg: DemandAvgAggregateOutputType | null
+  _sum: DemandSumAggregateOutputType | null
   _min: DemandMinAggregateOutputType | null
   _max: DemandMaxAggregateOutputType | null
 }
@@ -214,6 +262,8 @@ export type DemandWhereInput = {
   status?: Prisma.EnumDemandStatusFilter<"Demand"> | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
+  githubPrNumber?: Prisma.IntNullableFilter<"Demand"> | number | null
+  githubPrUrl?: Prisma.StringNullableFilter<"Demand"> | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   taskPlans?: Prisma.TaskPlanListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -229,6 +279,8 @@ export type DemandOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubPrNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  githubPrUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   taskPlans?: Prisma.TaskPlanOrderByRelationAggregateInput
   tasks?: Prisma.TaskOrderByRelationAggregateInput
@@ -247,6 +299,8 @@ export type DemandWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumDemandStatusFilter<"Demand"> | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
+  githubPrNumber?: Prisma.IntNullableFilter<"Demand"> | number | null
+  githubPrUrl?: Prisma.StringNullableFilter<"Demand"> | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   taskPlans?: Prisma.TaskPlanListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -262,9 +316,13 @@ export type DemandOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubPrNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  githubPrUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DemandCountOrderByAggregateInput
+  _avg?: Prisma.DemandAvgOrderByAggregateInput
   _max?: Prisma.DemandMaxOrderByAggregateInput
   _min?: Prisma.DemandMinOrderByAggregateInput
+  _sum?: Prisma.DemandSumOrderByAggregateInput
 }
 
 export type DemandScalarWhereWithAggregatesInput = {
@@ -280,6 +338,8 @@ export type DemandScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumDemandStatusWithAggregatesFilter<"Demand"> | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Demand"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Demand"> | Date | string
+  githubPrNumber?: Prisma.IntNullableWithAggregatesFilter<"Demand"> | number | null
+  githubPrUrl?: Prisma.StringNullableWithAggregatesFilter<"Demand"> | string | null
 }
 
 export type DemandCreateInput = {
@@ -291,6 +351,8 @@ export type DemandCreateInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   project: Prisma.ProjectCreateNestedOneWithoutDemandsInput
   taskPlans?: Prisma.TaskPlanCreateNestedManyWithoutDemandInput
   tasks?: Prisma.TaskCreateNestedManyWithoutDemandInput
@@ -306,6 +368,8 @@ export type DemandUncheckedCreateInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   taskPlans?: Prisma.TaskPlanUncheckedCreateNestedManyWithoutDemandInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDemandInput
 }
@@ -319,6 +383,8 @@ export type DemandUpdateInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutDemandsNestedInput
   taskPlans?: Prisma.TaskPlanUpdateManyWithoutDemandNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutDemandNestedInput
@@ -334,6 +400,8 @@ export type DemandUncheckedUpdateInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskPlans?: Prisma.TaskPlanUncheckedUpdateManyWithoutDemandNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutDemandNestedInput
 }
@@ -348,6 +416,8 @@ export type DemandCreateManyInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
 }
 
 export type DemandUpdateManyMutationInput = {
@@ -359,6 +429,8 @@ export type DemandUpdateManyMutationInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DemandUncheckedUpdateManyInput = {
@@ -371,6 +443,8 @@ export type DemandUncheckedUpdateManyInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DemandCountOrderByAggregateInput = {
@@ -383,6 +457,12 @@ export type DemandCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubPrNumber?: Prisma.SortOrder
+  githubPrUrl?: Prisma.SortOrder
+}
+
+export type DemandAvgOrderByAggregateInput = {
+  githubPrNumber?: Prisma.SortOrder
 }
 
 export type DemandMaxOrderByAggregateInput = {
@@ -395,6 +475,8 @@ export type DemandMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubPrNumber?: Prisma.SortOrder
+  githubPrUrl?: Prisma.SortOrder
 }
 
 export type DemandMinOrderByAggregateInput = {
@@ -407,6 +489,12 @@ export type DemandMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubPrNumber?: Prisma.SortOrder
+  githubPrUrl?: Prisma.SortOrder
+}
+
+export type DemandSumOrderByAggregateInput = {
+  githubPrNumber?: Prisma.SortOrder
 }
 
 export type DemandScalarRelationFilter = {
@@ -442,6 +530,18 @@ export type EnumDemandStatusFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type DemandCreateNestedOneWithoutTaskPlansInput = {
@@ -523,6 +623,8 @@ export type DemandCreateWithoutTaskPlansInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   project: Prisma.ProjectCreateNestedOneWithoutDemandsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutDemandInput
 }
@@ -537,6 +639,8 @@ export type DemandUncheckedCreateWithoutTaskPlansInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDemandInput
 }
 
@@ -565,6 +669,8 @@ export type DemandUpdateWithoutTaskPlansInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutDemandsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutDemandNestedInput
 }
@@ -579,6 +685,8 @@ export type DemandUncheckedUpdateWithoutTaskPlansInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutDemandNestedInput
 }
 
@@ -591,6 +699,8 @@ export type DemandCreateWithoutTasksInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   project: Prisma.ProjectCreateNestedOneWithoutDemandsInput
   taskPlans?: Prisma.TaskPlanCreateNestedManyWithoutDemandInput
 }
@@ -605,6 +715,8 @@ export type DemandUncheckedCreateWithoutTasksInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   taskPlans?: Prisma.TaskPlanUncheckedCreateNestedManyWithoutDemandInput
 }
 
@@ -633,6 +745,8 @@ export type DemandUpdateWithoutTasksInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutDemandsNestedInput
   taskPlans?: Prisma.TaskPlanUpdateManyWithoutDemandNestedInput
 }
@@ -647,6 +761,8 @@ export type DemandUncheckedUpdateWithoutTasksInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskPlans?: Prisma.TaskPlanUncheckedUpdateManyWithoutDemandNestedInput
 }
 
@@ -659,6 +775,8 @@ export type DemandCreateWithoutProjectInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   taskPlans?: Prisma.TaskPlanCreateNestedManyWithoutDemandInput
   tasks?: Prisma.TaskCreateNestedManyWithoutDemandInput
 }
@@ -672,6 +790,8 @@ export type DemandUncheckedCreateWithoutProjectInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
   taskPlans?: Prisma.TaskPlanUncheckedCreateNestedManyWithoutDemandInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutDemandInput
 }
@@ -715,6 +835,8 @@ export type DemandScalarWhereInput = {
   status?: Prisma.EnumDemandStatusFilter<"Demand"> | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Demand"> | Date | string
+  githubPrNumber?: Prisma.IntNullableFilter<"Demand"> | number | null
+  githubPrUrl?: Prisma.StringNullableFilter<"Demand"> | string | null
 }
 
 export type DemandCreateManyProjectInput = {
@@ -726,6 +848,8 @@ export type DemandCreateManyProjectInput = {
   status?: $Enums.DemandStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubPrNumber?: number | null
+  githubPrUrl?: string | null
 }
 
 export type DemandUpdateWithoutProjectInput = {
@@ -737,6 +861,8 @@ export type DemandUpdateWithoutProjectInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskPlans?: Prisma.TaskPlanUpdateManyWithoutDemandNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutDemandNestedInput
 }
@@ -750,6 +876,8 @@ export type DemandUncheckedUpdateWithoutProjectInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskPlans?: Prisma.TaskPlanUncheckedUpdateManyWithoutDemandNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutDemandNestedInput
 }
@@ -763,6 +891,8 @@ export type DemandUncheckedUpdateManyWithoutProjectInput = {
   status?: Prisma.EnumDemandStatusFieldUpdateOperationsInput | $Enums.DemandStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubPrNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  githubPrUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -815,6 +945,8 @@ export type DemandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  githubPrNumber?: boolean
+  githubPrUrl?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   taskPlans?: boolean | Prisma.Demand$taskPlansArgs<ExtArgs>
   tasks?: boolean | Prisma.Demand$tasksArgs<ExtArgs>
@@ -831,6 +963,8 @@ export type DemandSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  githubPrNumber?: boolean
+  githubPrUrl?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["demand"]>
 
@@ -844,6 +978,8 @@ export type DemandSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  githubPrNumber?: boolean
+  githubPrUrl?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["demand"]>
 
@@ -857,9 +993,11 @@ export type DemandSelectScalar = {
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  githubPrNumber?: boolean
+  githubPrUrl?: boolean
 }
 
-export type DemandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "type" | "priority" | "projectId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["demand"]>
+export type DemandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "type" | "priority" | "projectId" | "status" | "createdAt" | "updatedAt" | "githubPrNumber" | "githubPrUrl", ExtArgs["result"]["demand"]>
 export type DemandInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   taskPlans?: boolean | Prisma.Demand$taskPlansArgs<ExtArgs>
@@ -890,6 +1028,8 @@ export type $DemandPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     status: $Enums.DemandStatus
     createdAt: Date
     updatedAt: Date
+    githubPrNumber: number | null
+    githubPrUrl: string | null
   }, ExtArgs["result"]["demand"]>
   composites: {}
 }
@@ -1325,6 +1465,8 @@ export interface DemandFieldRefs {
   readonly status: Prisma.FieldRef<"Demand", 'DemandStatus'>
   readonly createdAt: Prisma.FieldRef<"Demand", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Demand", 'DateTime'>
+  readonly githubPrNumber: Prisma.FieldRef<"Demand", 'Int'>
+  readonly githubPrUrl: Prisma.FieldRef<"Demand", 'String'>
 }
     
 
