@@ -1,0 +1,5 @@
+# Decisões — Tarefa 4, rodada 1
+
+| # | Apontamento (resumo) | Parecer | Decisão | Justificativa |
+|---|---|---|---|---|
+| 1 | Não há código-fonte da Tarefa 4 para revisar (diff vazio). CA4 não estaria coberta em código-fonte. | código | aceito | O apontamento é aceito quanto ao fato de que o commit da Tarefa 4 não incluiu alteração de código-fonte nos arquivos rastreados (diff vazio). No entanto, a regra de isolamento por desenvolvedor (`task.demand.project.developerId !== developerId`) já existia no código-fonte anterior nos métodos `aprovarResultado` e `rejeitarResultado` do `ExecutionsRepository`, convertida para `ForbiddenException` (403) pelo `ExecutionsService`, para ambos os endpoints (aprovar e rejeitar). O teste de integração `tarefa10-isolamento-outro-desenvolvedor.e2e-spec.ts` foi criado e passa (GREEN), cobrindo a CA4 para aprovar e rejeitar. Não há código-fonte novo para adicionar; a tarefa está completa com o teste e a regra já existente. |

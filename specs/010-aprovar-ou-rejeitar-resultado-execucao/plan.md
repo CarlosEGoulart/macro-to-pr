@@ -31,7 +31,7 @@
   - Teste primeiro: teste de integração que chama `PATCH /tarefas/:id/resultados/rejeitar` com motivo, espera 200 com `Task.status = 'Rejected'` e `ExecutionResult.decision = 'Rejected'`. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.controller.ts`, `executions.service.ts`.
 
-- [ ] **Tarefa 4 — Isolamento: não aprovar/rejeitar resultado de outro desenvolvedor (CA4)**
+- [x] **Tarefa 4 — Isolamento: não aprovar/rejeitar resultado de outro desenvolvedor (CA4)**
   - Cobre: CA4 (resultado pertencente a outro desenvolvedor → impedido, sem permissão).
   - Teste primeiro: teste de integração que chama `PATCH /tarefas/:id/resultados/aprovar` com token de outro desenvolvedor, espera 403. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/executions/executions.service.ts` (verificação de dono da tarefa).
