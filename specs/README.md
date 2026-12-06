@@ -15,5 +15,6 @@
 | #13 | `013-criar-pedido-de-creditos/spec.md` | `implementada` | US11 — Criar Pedido de Créditos |
 | #14 | `014-pagar-pedido-de-creditos/spec.md` | `implementada` | US12 — Pagar Pedido de Créditos e receber créditos |
 | #15 | `015-consultar-saldo-e-historico-de-movimentacoes/spec.md` | `implementada` | US13 — Consultar Saldo e Histórico de Movimentações |
+| #16 | `016-consultar-contas-desenvolvedores/spec.md` | `implementada` | US14 — Consultar contas de Desenvolvedores |
 
 Estados: `rascunho` · `aprovada` · `implementada` · `bloqueada`

@@ -248,6 +248,6 @@ export const defaultSidebarSections: SidebarSection[] = [
   },
   {
     title: 'GESTÃO',
-    items: [{ label: 'Contas de Desenvolvedores', icon: <IconContas />, to: '/contas-desenvolvedores', matchPath: '/contas-desenvolvedores' }],
+    items: [{ label: 'Contas de Desenvolvedores', icon: <IconContas />, to: '/developers', matchPath: '/developers' }],
   },
 ];
