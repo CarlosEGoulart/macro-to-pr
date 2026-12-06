@@ -80,6 +80,9 @@ model Demand {
   project     Project      @relation(fields: [projectId], references: [id])
   taskPlans   TaskPlan[]
   tasks       Task[]
+  githubPrNumber  Int?
+  githubPrUrl     String?
+  prFailureReason String?
 }
 
 model TaskPlan {

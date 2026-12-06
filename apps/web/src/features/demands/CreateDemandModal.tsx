@@ -320,6 +320,10 @@ export function CreateDemandModal({ onClose }: CreateDemandModalProps) {
       const demand = await apiService.createDemand(form);
       setSubmitting(false);
       setCreatedDemandId(demand.id);
+      // Tarefa 7: notifica listeners globais para que a demanda apareça na listagem do projeto.
+      window.dispatchEvent(
+        new CustomEvent('demand-created', { detail: { id: demand.id, title: demand.title, projectId: demand.projectId } }),
+      );
       onClose();
     } catch (err) {
       // NC-01: não fecha o modal em caso de erro HTTP (400, 403, 401, etc.) nem de rede.

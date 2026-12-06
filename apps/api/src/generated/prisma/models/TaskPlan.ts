@@ -441,10 +441,6 @@ export type EnumTaskPlanStatusFieldUpdateOperationsInput = {
   set?: $Enums.TaskPlanStatus
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }

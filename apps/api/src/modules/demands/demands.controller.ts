@@ -17,6 +17,8 @@ import {
   GeneratePlanResponseDto,
   TaskPlanResponseDto,
 } from './dto/task-plan.dto.js';
+import { GerarPrResponseDto } from './dto/gerar-pr.dto.js';
+import { DemandResponseDto } from './dto/demand-response.dto.js';
 
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -34,7 +36,13 @@ export class DemandsController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
+  @ApiOperation({ summary: 'Consulta uma Demanda pelo identificador' })
+  @ApiResponse({
+    status: 200,
+    description: 'Demanda encontrada, incluindo a referência do PR final.',
+    type: DemandResponseDto,
+  })
+  async findOne(@Param('id') id: string): Promise<DemandResponseDto> {
     return this.demandsService.findDemandById(id);
   }
 
@@ -67,5 +75,21 @@ export class DemandsController {
   ): Promise<TaskPlanResponseDto[]> {
     const developerId = userId;
     return this.demandsService.getPlansByDemand(id, developerId);
+  }
+
+  @Post(':id/gerar-pr')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Gera o Pull Request final de uma Demanda' })
+  @ApiResponse({
+    status: 201,
+    description: 'Pull Request criado com sucesso.',
+    type: GerarPrResponseDto,
+  })
+  async gerarPullRequestFinal(
+    @Param('id') id: string,
+    @CurrentUser() userId: string,
+  ): Promise<GerarPrResponseDto> {
+    const developerId = userId;
+    return this.demandsService.gerarPullRequestFinal(id, developerId);
   }
 }

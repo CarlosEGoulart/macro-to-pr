@@ -385,6 +385,46 @@ export const apiService = {
   },
 
   /**
+   * Gera o Pull Request final de uma Demanda (POST /demands/:id/gerar-pr) (US10 — CA1–CA6).
+   * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
+   * Retorna { githubPrNumber, githubPrUrl } em caso de sucesso.
+   * Lança ApiError quando a resposta não é ok:
+   *   - 403: demanda não pertence ao desenvolvedor (CA6)
+   *   - 400: tarefas sem resultado aprovado (CA2) ou falha do repositório (CA5)
+   *   - 404: demanda não encontrada
+   */
+  async generatePullRequestFinal(demandId: string): Promise<{
+    githubPrNumber: number;
+    githubPrUrl: string;
+  }> {
+    let response: Response;
+    try {
+      response = await this.request(`/demands/${demandId}/gerar-pr`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+    } catch {
+      throw new ApiError(
+        'Erro de conexão com o servidor. Verifique sua internet e tente novamente.',
+        null
+      );
+    }
+    if (!response.ok) {
+      let message: string;
+      try {
+        const body = await response.json();
+        message = typeof body?.message === 'string' ? body.message : `Falha ao gerar Pull Request final: ${response.status}`;
+      } catch {
+        message = `Falha ao gerar Pull Request final: ${response.status}`;
+      }
+      throw new ApiError(message, response.status);
+    }
+    const { data } = await response.json();
+    return data as { githubPrNumber: number; githubPrUrl: string };
+  },
+
+  /**
    * Rejeita um Plano de Tarefas (PATCH /plans/:id/reject).
    * Envia o token de localStorage no cabeçalho Authorization: Bearer via request().
    * O motivo da rejeição é obrigatório (RN02) e é enviado no corpo da requisição.

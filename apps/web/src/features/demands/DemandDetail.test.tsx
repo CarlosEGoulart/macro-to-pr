@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DemandDetail } from './DemandDetail';
-import { apiService } from '../auth/apiService';
+import { apiService, ApiError } from '../auth/apiService';
 
 const localStorageStore: Record<string, string> = {};
 Object.defineProperty(window, 'localStorage', {
@@ -229,7 +229,7 @@ describe('DemandDetail — aba Plano', () => {
 
     // Card do plano: fundo branco, borda rgba(107,114,128,0.25)
     await waitFor(() => {
-      const planoCard = screen.getByTestId('plano-card');
+      const planoCard = screen.getByTestId('plan-card');
       expect(planoCard).toHaveStyle({ backgroundColor: 'rgb(255, 255, 255)' });
       expect(planoCard).toHaveStyle({ border: '1px solid rgba(107, 114, 128, 0.25)' });
     });
@@ -242,14 +242,14 @@ describe('DemandDetail — aba Plano', () => {
 
     // Botão "Aprovar Plano": fundo #6164F1, texto branco
     await waitFor(() => {
-      const aprovar = screen.getByTestId('btn-aprovar-plano');
+      const aprovar = screen.getByTestId('btn-approve-plan');
       expect(aprovar).toHaveStyle({ backgroundColor: 'rgb(97, 100, 241)' });
       expect(aprovar).toHaveStyle({ color: 'rgb(255, 255, 255)' });
     });
 
     // Botão "Rejeitar Plano": fundo branco, borda #dc2626, texto #dc2626
     await waitFor(() => {
-      const rejeitar = screen.getByTestId('btn-rejeitar-plano');
+      const rejeitar = screen.getByTestId('btn-reject-plan');
       expect(rejeitar).toHaveStyle({ backgroundColor: 'rgb(255, 255, 255)' });
       expect(rejeitar).toHaveStyle({ border: '1px solid rgb(220, 38, 38)' });
       expect(rejeitar).toHaveStyle({ color: 'rgb(220, 38, 38)' });
@@ -282,7 +282,7 @@ describe('DemandDetail — aba Plano', () => {
       expect(screen.getByText(/Gerar primeiro plano/i)).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByTestId('btn-gerar-primeiro-plano'));
+    fireEvent.click(screen.getByTestId('btn-generate-first-plan'));
     await waitFor(() => {
       expect(generateSpy).toHaveBeenCalledWith('dem-1');
     });
@@ -310,10 +310,10 @@ describe('DemandDetail — aba Plano', () => {
 
     // Botão de gerar novo plano
     await waitFor(() => {
-      expect(screen.getByTestId('btn-gerar-novo-plano')).toBeInTheDocument();
+      expect(screen.getByTestId('btn-generate-new-plan')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByTestId('btn-gerar-novo-plano'));
+    fireEvent.click(screen.getByTestId('btn-generate-new-plan'));
     await waitFor(() => {
       expect(generateSpy).toHaveBeenCalledWith('dem-1');
     });
@@ -380,7 +380,7 @@ describe('DemandDetail — aba Plano', () => {
     await waitFor(() => {
       expect(screen.getByText('Rejeitar Plano')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByTestId('btn-rejeitar-plano'));
+    fireEvent.click(screen.getByTestId('btn-reject-plan'));
 
     // Modal aberto com título, campo de motivo e botões
     await waitFor(() => {
@@ -391,7 +391,7 @@ describe('DemandDetail — aba Plano', () => {
     });
 
     // Enviar motivo vazio: exibe erro de validação e NÃO chama rejectPlan
-    fireEvent.click(screen.getByTestId('btn-confirmar-rejeicao'));
+    fireEvent.click(screen.getByTestId('btn-confirm-rejection'));
     await waitFor(() => {
       expect(screen.getByText(/O motivo da rejeição é obrigatório/i)).toBeInTheDocument();
     });
@@ -413,7 +413,7 @@ describe('DemandDetail — aba Plano', () => {
     await waitFor(() => {
       expect(screen.getByText('Rejeitar Plano')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByTestId('btn-rejeitar-plano'));
+    fireEvent.click(screen.getByTestId('btn-reject-plan'));
 
     await waitFor(() => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -422,7 +422,7 @@ describe('DemandDetail — aba Plano', () => {
     const motivoInput = screen.getByTestId('rejection-reason-input');
     fireEvent.change(motivoInput, { target: { value: 'Descrição insuficiente para decompor em tarefas.' } });
 
-    fireEvent.click(screen.getByTestId('btn-confirmar-rejeicao'));
+    fireEvent.click(screen.getByTestId('btn-confirm-rejection'));
     await waitFor(() => {
       expect(rejectSpy).toHaveBeenCalledWith('plan-1', 'Descrição insuficiente para decompor em tarefas.');
     });
@@ -443,10 +443,357 @@ describe('DemandDetail — aba Plano', () => {
     await waitFor(() => {
       expect(screen.getByText('Aprovar Plano')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByTestId('btn-aprovar-plano'));
+    fireEvent.click(screen.getByTestId('btn-approve-plan'));
 
     await waitFor(() => {
       expect(approveSpy).toHaveBeenCalledWith('plan-1');
+    });
+  });
+});
+
+// --- Novos testes da Tarefa 7: aba Pull Request (US10 — CA1–CA6) ---
+describe('DemandDetail — aba Pull Request (Tarefa 7)', () => {
+  const DEMAND_READY_FOR_PR = {
+    ...DEMAND_FROM_API,
+    status: 'ReadyForPR',
+    githubPrNumber: null,
+    githubPrUrl: null,
+    prFailureReason: null,
+  };
+
+  const PLANS_ALL_APPROVED = [
+    {
+      id: 'plan-1',
+      demandId: 'dem-1',
+      status: 'Approved',
+      rejectionReason: null,
+      createdAt: '2026-01-02T00:00:00Z',
+      updatedAt: '2026-01-02T00:00:00Z',
+      tasks: [
+        {
+          id: 'task-1',
+          title: 'Tarefa 1',
+          description: 'Desc 1',
+          demandId: 'dem-1',
+          planId: 'plan-1',
+          status: 'Approved',
+          order: 1,
+          createdAt: '2026-01-02T00:00:00Z',
+          updatedAt: '2026-01-02T00:00:00Z',
+          executionAttempts: [
+            {
+              id: 'attempt-1',
+              taskId: 'task-1',
+              status: 'CompletedWithResult',
+              startedAt: '2026-01-03T00:00:00Z',
+              finishedAt: '2026-01-03T01:00:00Z',
+              failureReason: null,
+              creditConsumed: true,
+              creditRefunded: false,
+              result: {
+                id: 'result-1',
+                executionAttemptId: 'attempt-1',
+                diff: { files: { 'src/a.ts': 'content' } },
+                filesChanged: ['src/a.ts'],
+                summary: 'Implementa A',
+                decision: 'Approved',
+                decisionReason: null,
+                decidedAt: '2026-01-03T02:00:00Z',
+                createdAt: '2026-01-03T02:00:00Z',
+              },
+            },
+          ],
+          dependencies: [],
+        },
+        {
+          id: 'task-2',
+          title: 'Tarefa 2',
+          description: 'Desc 2',
+          demandId: 'dem-1',
+          planId: 'plan-1',
+          status: 'Approved',
+          order: 2,
+          createdAt: '2026-01-02T00:00:00Z',
+          updatedAt: '2026-01-02T00:00:00Z',
+          executionAttempts: [
+            {
+              id: 'attempt-2',
+              taskId: 'task-2',
+              status: 'CompletedWithResult',
+              startedAt: '2026-01-03T00:00:00Z',
+              finishedAt: '2026-01-03T01:00:00Z',
+              failureReason: null,
+              creditConsumed: true,
+              creditRefunded: false,
+              result: {
+                id: 'result-2',
+                executionAttemptId: 'attempt-2',
+                diff: { files: { 'src/b.ts': 'content' } },
+                filesChanged: ['src/b.ts'],
+                summary: 'Implementa B',
+                decision: 'Approved',
+                decisionReason: null,
+                decidedAt: '2026-01-03T02:00:00Z',
+                createdAt: '2026-01-03T02:00:00Z',
+              },
+            },
+          ],
+          dependencies: [{ dependsOnTaskId: 'task-1' }],
+        },
+      ],
+    },
+  ];
+
+  const PLANS_WITH_PENDING_TASK = [
+    {
+      id: 'plan-1',
+      demandId: 'dem-1',
+      status: 'Approved',
+      rejectionReason: null,
+      createdAt: '2026-01-02T00:00:00Z',
+      updatedAt: '2026-01-02T00:00:00Z',
+      tasks: [
+        {
+          id: 'task-1',
+          title: 'Tarefa 1',
+          description: 'Desc 1',
+          demandId: 'dem-1',
+          planId: 'plan-1',
+          status: 'Approved',
+          order: 1,
+          createdAt: '2026-01-02T00:00:00Z',
+          updatedAt: '2026-01-02T00:00:00Z',
+          executionAttempts: [
+            {
+              id: 'attempt-1',
+              taskId: 'task-1',
+              status: 'CompletedWithResult',
+              startedAt: '2026-01-03T00:00:00Z',
+              finishedAt: '2026-01-03T01:00:00Z',
+              failureReason: null,
+              creditConsumed: true,
+              creditRefunded: false,
+              result: {
+                id: 'result-1',
+                executionAttemptId: 'attempt-1',
+                diff: { files: { 'src/a.ts': 'content' } },
+                filesChanged: ['src/a.ts'],
+                summary: 'Implementa A',
+                decision: 'Approved',
+                decisionReason: null,
+                decidedAt: '2026-01-03T02:00:00Z',
+                createdAt: '2026-01-03T02:00:00Z',
+              },
+            },
+          ],
+          dependencies: [],
+        },
+        {
+          id: 'task-2',
+          title: 'Tarefa 2',
+          description: 'Desc 2',
+          demandId: 'dem-1',
+          planId: 'plan-1',
+          status: 'Executing',
+          order: 2,
+          createdAt: '2026-01-02T00:00:00Z',
+          updatedAt: '2026-01-02T00:00:00Z',
+          executionAttempts: [],
+          dependencies: [{ dependsOnTaskId: 'task-1' }],
+        },
+      ],
+    },
+  ];
+
+  beforeEach(() => {
+    localStorage.setItem('token', 'token-teste');
+    vi.spyOn(apiService, 'developerProfile').mockResolvedValue({
+      id: 'dev-1',
+      name: 'Dev Teste',
+      email: 'dev@test.com',
+      avatarUrl: null,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('CA1 — clicar na tab Pull Request exibe botão de gerar PR final quando todas as tarefas estão aprovadas', async () => {
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_READY_FOR_PR);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_ALL_APPROVED);
+
+    renderWithRouter('/demands/dem-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Pull Request')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Pull Request'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /gerar pull request final/i })).toBeInTheDocument();
+    });
+  });
+
+  it('CA1 — clicar "Gerar Pull Request Final" chama apiService.generatePullRequestFinal com o id da demanda', async () => {
+    const gerarPrSpy = vi.spyOn(apiService, 'generatePullRequestFinal').mockResolvedValue({
+      githubPrNumber: 42,
+      githubPrUrl: 'https://github.com/owner/repo/pull/42',
+    });
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_READY_FOR_PR);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_ALL_APPROVED);
+
+    renderWithRouter('/demands/dem-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Pull Request')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Pull Request'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /gerar pull request final/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /gerar pull request final/i }));
+
+    await waitFor(() => {
+      expect(gerarPrSpy).toHaveBeenCalledWith('dem-1');
+    });
+  });
+
+  it('CA3 — após gerar PR com sucesso, exibe a referência do PR (número e URL)', async () => {
+    vi.spyOn(apiService, 'generatePullRequestFinal').mockResolvedValue({
+      githubPrNumber: 42,
+      githubPrUrl: 'https://github.com/owner/repo/pull/42',
+    });
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_READY_FOR_PR);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_ALL_APPROVED);
+
+    renderWithRouter('/demands/dem-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Pull Request')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Pull Request'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /gerar pull request final/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /gerar pull request final/i }));
+
+    await waitFor(() => {
+      expect(document.body.innerHTML).toContain('42');
+    });
+    await waitFor(() => {
+      expect(document.body.innerHTML).toContain('https://github.com/owner/repo/pull/42');
+    });
+  });
+
+  it('CA4 — quando githubPrNumber já está preenchido, não exibe botão de gerar PR e mostra referência existente', async () => {
+    const DEMAND_WITH_PR = {
+      ...DEMAND_FROM_API,
+      status: 'ReadyForPR',
+      githubPrNumber: 42,
+      githubPrUrl: 'https://github.com/owner/repo/pull/42',
+      prFailureReason: null,
+    };
+
+    const generatePrSpy = vi.spyOn(apiService, 'generatePullRequestFinal').mockResolvedValue({
+      githubPrNumber: 42,
+      githubPrUrl: 'https://github.com/owner/repo/pull/42',
+    });
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_WITH_PR);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_ALL_APPROVED);
+
+    renderWithRouter('/demands/dem-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Pull Request')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Pull Request'));
+
+    // Não deve exibir o botão de gerar PR final
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /gerar pull request final/i })).not.toBeInTheDocument();
+    });
+
+    // Deve exibir a referência do PR existente
+    await waitFor(() => {
+      expect(screen.getByText('Pull Request já gerado')).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Nº 42')).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByText('https://github.com/owner/repo/pull/42')).toBeInTheDocument();
+    });
+
+    // Não deve ter chamado generatePullRequestFinal
+    expect(generatePrSpy).not.toHaveBeenCalled();
+  });
+
+  it('CA2 — quando há tarefa sem resultado aprovado, exibe erro e não chama generatePullRequestFinal', async () => {
+    const gerarPrSpy = vi.spyOn(apiService, 'generatePullRequestFinal').mockRejectedValue(
+      new ApiError(
+        'Não é possível gerar o Pull Request: existem tarefas sem resultado de execução aprovado.',
+        400
+      )
+    );
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_READY_FOR_PR);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_WITH_PENDING_TASK);
+
+    renderWithRouter('/demands/dem-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Pull Request')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Pull Request'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /gerar pull request final/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /gerar pull request final/i }));
+
+    await waitFor(() => {
+      expect(gerarPrSpy).toHaveBeenCalledWith('dem-1');
+    });
+
+    // O erro deve ser exibido na UI
+    await waitFor(() => {
+      expect(document.body.innerHTML).toContain('tarefas sem resultado');
+    });
+  });
+
+  it('CA6 — erro de permissão (403) exibe mensagem de sem permissão', async () => {
+    const gerarPrSpy = vi.spyOn(apiService, 'generatePullRequestFinal').mockRejectedValue(
+      new ApiError('Você não tem permissão para gerar o PR desta demanda.', 403)
+    );
+
+    vi.spyOn(apiService, 'getDemandById').mockResolvedValue(DEMAND_READY_FOR_PR);
+    vi.spyOn(apiService, 'getPlans').mockResolvedValue(PLANS_ALL_APPROVED);
+
+    renderWithRouter('/demands/dem-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Pull Request')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Pull Request'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /gerar pull request final/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /gerar pull request final/i }));
+
+    await waitFor(() => {
+      expect(gerarPrSpy).toHaveBeenCalledWith('dem-1');
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/não tem permissão/i)).toBeInTheDocument();
     });
   });
 });

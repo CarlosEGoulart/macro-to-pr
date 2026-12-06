@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ProjectsSelect } from './ProjectsSelect';
 import { apiService } from '../auth/apiService';
@@ -278,6 +278,97 @@ describe('ProjectsSelect — navegação e modais', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('create-demand-input-title')).toBeInTheDocument();
+    });
+  });
+
+  // Tarefa 7: após criar demanda, ela aparece na listagem do projeto selecionado
+  it('após criar demanda via "+ Nova Demanda", ela aparece na lista de demandas do projeto', async () => {
+    const createDemandSpy = vi.spyOn(apiService, 'createDemand').mockResolvedValue({
+      id: 'dem-nova',
+      title: 'Demanda Nova',
+      description: 'Descrição da nova demanda',
+      type: 'feature',
+      priority: 'high',
+      projectId: 'proj-1',
+    });
+
+    // Mock GET /projects para carregar projetos
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/projects') && !url.includes('/repositories') && !url.includes('/sync')) {
+        return new Response(JSON.stringify({ data: PROJECTS }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ data: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+
+    renderWithRouter('/projects');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('project-card-proj-1')).toBeInTheDocument();
+    });
+
+    // Seleciona o projeto
+    const selectButton = screen.getAllByRole('button', { name: /Selecionar/ })[0];
+    fireEvent.click(selectButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Projeto Alpha')).toBeInTheDocument();
+    });
+
+    // Abre o modal de nova demanda
+    fireEvent.click(screen.getByRole('button', { name: /\+ Nova Demanda/ }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('create-demand-input-title')).toBeInTheDocument();
+    });
+
+    // Espera o select de projeto carregar no modal
+    await waitFor(() => {
+      expect(screen.getByTestId('create-demand-select-project')).toBeInTheDocument();
+    });
+
+    // Preenche o formulário
+    fireEvent.change(screen.getByTestId('create-demand-input-title'), { target: { value: 'Demanda Nova' } });
+    fireEvent.change(screen.getByTestId('create-demand-input-description'), { target: { value: 'Descrição da nova demanda' } });
+
+    // Seleciona o projeto no modal
+    const projectSelect = screen.getByTestId('create-demand-select-project');
+    fireEvent.change(projectSelect, { target: { value: 'proj-1' } });
+
+    // Submete (act garante que todos os state updates sejam processados)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Criar Demanda/ }));
+    });
+
+    await waitFor(() => {
+      expect(createDemandSpy).toHaveBeenCalledTimes(1);
+    });
+
+    // A demanda criada deve aparecer na listagem
+    await waitFor(() => {
+      expect(document.body.innerHTML).toContain('Demanda Nova');
+    }, { timeout: 5000 });
+  });
+
+  // Tarefa 7: ProjectsSelect exibe demandas recebidas via prop demands (isola o comportamento de listagem)
+  it('exibe demandas passadas via prop demands após selecionar o projeto', async () => {
+    const DEMANDS = [{ id: 'dem-prop', title: 'Demanda da Prop', status: 'Draft', taskCount: 2 }];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+      new Response(JSON.stringify({ data: PROJECTS }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    );
+
+    renderWithRouter('/projects', DEMANDS);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('project-card-proj-1')).toBeInTheDocument();
+    });
+
+    const selectButton = screen.getAllByRole('button', { name: /Selecionar/ })[0];
+    fireEvent.click(selectButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Demanda da Prop')).toBeInTheDocument();
     });
   });
 

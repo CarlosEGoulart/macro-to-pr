@@ -17,7 +17,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Header } from '../layout/Header';
 import { Sidebar, defaultSidebarSections } from '../layout/Sidebar';
-import { apiService } from '../auth/apiService';
+import { apiService, ApiError } from '../auth/apiService';
 
 // --- Design tokens (modo claro) ---------------------------------------------
 const tokens = {
@@ -88,6 +88,9 @@ interface DemandView {
   repositoryName: string;
   taskCount: number;
   createdAt: string;
+  githubPrNumber: number | null;
+  githubPrUrl: string | null;
+  prFailureReason: string | null;
   tasks: DemandTask[];
 }
 
@@ -758,7 +761,7 @@ function PlanoTab({
         </p>
       </div>
 
-      <div style={planoCardStyle} data-testid="plano-card">
+      <div style={planoCardStyle} data-testid="plan-card">
         <div style={planoCardHeaderStyle}>
           <div>
             <p role="heading" style={planoNumberStyle}>
@@ -830,7 +833,7 @@ function PlanoTab({
               <button
                 type="button"
                 role="button"
-                data-testid="btn-rejeitar-plano"
+                data-testid="btn-reject-plan"
                 onClick={() => onOpenRejectionModal(latestPlan.id)}
                 style={btnRejeitarPlanoStyle}
               >
@@ -842,7 +845,7 @@ function PlanoTab({
               <button
                 type="button"
                 role="button"
-                data-testid="btn-aprovar-plano"
+                data-testid="btn-approve-plan"
                 onClick={() => onApprovePlan(latestPlan.id)}
                 style={btnAprovarPlanoStyle}
               >
@@ -857,7 +860,7 @@ function PlanoTab({
             <button
               type="button"
               role="button"
-              data-testid="btn-gerar-primeiro-plano"
+              data-testid="btn-generate-first-plan"
               onClick={() => void apiService.generatePlan(demand.id)}
               style={btnAprovarPlanoStyle}
             >
@@ -941,7 +944,7 @@ function PlanoTab({
               <button
                 type="button"
                 role="button"
-                data-testid="btn-confirmar-rejeicao"
+                data-testid="btn-confirm-rejection"
                 disabled={rejectionError !== null}
                 onClick={onSubmitRejection}
                 style={{
@@ -970,7 +973,7 @@ function PlanoTab({
           <button
             type="button"
             role="button"
-            data-testid="btn-gerar-novo-plano"
+            data-testid="btn-generate-new-plan"
             onClick={() => void apiService.generatePlan(demand.id)}
             style={btnAprovarPlanoStyle}
           >
@@ -1034,10 +1037,67 @@ export function DemandDetail() {
   const [demand, setDemand] = useState<DemandView | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'plano' | 'tarefas' | 'pull-request'>('tarefas');
+  const [tabFocusIndex, setTabFocusIndex] = useState(0);
+
+  const tabs: Array<{ id: 'plano' | 'tarefas' | 'pull-request'; label: string }> = [
+    { id: 'plano', label: 'Plano' },
+    { id: 'tarefas', label: 'Tarefas' },
+    { id: 'pull-request', label: 'Pull Request' },
+  ];
+
+  const handleTabKeyDown = (event: React.KeyboardEvent, index: number) => {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setTabFocusIndex((index + 1) % tabs.length);
+      setActiveTab(tabs[(index + 1) % tabs.length].id);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const prev = (index - 1 + tabs.length) % tabs.length;
+      setTabFocusIndex(prev);
+      setActiveTab(tabs[prev].id);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setTabFocusIndex(0);
+      setActiveTab(tabs[0].id);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setTabFocusIndex(tabs.length - 1);
+      setActiveTab(tabs[tabs.length - 1].id);
+    }
+  };
   const [rejectionModalOpen, setRejectionModalOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [rejectionError, setRejectionError] = useState<string | null>(null);
   const [rejectingPlanId, setRejectingPlanId] = useState<string | null>(null);
+
+  // Estado da geração de PR final (US10 — CA1–CA6)
+  const [generatingPr, setGeneratingPr] = useState(false);
+  const [prGenerationError, setPrGenerationError] = useState<string | null>(null);
+  const [prGenerationSuccess, setPrGenerationSuccess] = useState<{ githubPrNumber: number; githubPrUrl: string } | null>(null);
+
+  const handleGeneratePrFinal = async () => {
+    if (!id) return;
+    setGeneratingPr(true);
+    setPrGenerationError(null);
+    setPrGenerationSuccess(null);
+    try {
+      const result = await apiService.generatePullRequestFinal(id);
+      setGeneratingPr(false);
+      setPrGenerationSuccess(result);
+    } catch (err: unknown) {
+      const apiErr = err as ApiError;
+      setGeneratingPr(false);
+      if (apiErr.status === 403) {
+        setPrGenerationError('Você não tem permissão para gerar o PR desta demanda.');
+      } else if (apiErr.status === 400 && apiErr.message?.includes('tarefas sem resultado')) {
+        setPrGenerationError('Não é possível gerar o Pull Request: existem tarefas sem resultado de execução aprovado.');
+      } else if (apiErr.status === 400) {
+        setPrGenerationError('Não foi possível criar o Pull Request no Repositório associado. Tente novamente após resolver o impedimento.');
+      } else {
+        setPrGenerationError(apiErr.message || 'Não foi possível gerar o Pull Request. Tente novamente.');
+      }
+    }
+  };
 
   const handleOpenRejectionModal = (planId: string) => {
     setRejectingPlanId(planId);
@@ -1058,14 +1118,6 @@ export function DemandDetail() {
     if (rejectionError) setRejectionError(null);
   };
 
-  const handleSubmitRejection = async () => {
-    if (!rejectionReason.trim()) {
-      setRejectionError('O motivo da rejeição é obrigatório.');
-      return;
-    }
-    if (!rejectingPlanId) return;
-    setRejectionError(null);
-    try {
   const handleSubmitRejection = async () => {
     if (!rejectionReason.trim()) {
       setRejectionError('O motivo da rejeição é obrigatório.');
@@ -1132,6 +1184,9 @@ export function DemandDetail() {
             repositoryName: data.project.repository.name,
             taskCount: 0,
             createdAt: data.createdAt,
+            githubPrNumber: data.githubPrNumber ?? null,
+            githubPrUrl: data.githubPrUrl ?? null,
+            prFailureReason: data.prFailureReason ?? null,
             tasks: [],
           });
         }
@@ -1181,8 +1236,6 @@ export function DemandDetail() {
 
   const statusColor = statusColors[demand.status] || { bg: '#F3F4F6', fg: tokens.textoSuave };
 
-  const isPending = demand.status === 'Pendente';
-
   return (
     <section style={pageStyle}>
       {/* Header reutilizável (SEM "Voltar ao Workspace" aqui) */}
@@ -1198,8 +1251,11 @@ export function DemandDetail() {
             <section style={leftColumnStyle}>
               {/* Link "Voltar ao Workspace" — abaixo do header, não dentro */}
               <a
-                role="link"
-                onClick={() => navigate('/projects')}
+                href="/projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/projects');
+                }}
                 style={backLinkStyle}
               >
                 <span style={backArrowStyle} aria-hidden="true">
@@ -1262,56 +1318,79 @@ export function DemandDetail() {
               </div>
 
               {/* Tabs */}
-              <div style={tabsContainerStyle}>
-                <p
+              <div role="tablist" style={tabsContainerStyle} aria-label="Abas da Demanda">
+                <button
                   role="tab"
+                  id="tab-plano"
+                  aria-controls="panel-plano"
                   aria-selected={activeTab === 'plano'}
+                  tabIndex={tabFocusIndex === 0 ? 0 : -1}
+                  onClick={() => {
+                    setActiveTab('plano');
+                    setTabFocusIndex(0);
+                  }}
+                  onKeyDown={(e) => handleTabKeyDown(e, 0)}
                   style={activeTab === 'plano' ? tabActiveStyle : tabStyle}
-                  onClick={() => setActiveTab('plano')}
                 >
                   Plano
-                </p>
-                <p
+                </button>
+                <button
                   role="tab"
+                  id="tab-tarefas"
+                  aria-controls="panel-tarefas"
                   aria-selected={activeTab === 'tarefas'}
+                  tabIndex={tabFocusIndex === 1 ? 0 : -1}
+                  onClick={() => {
+                    setActiveTab('tarefas');
+                    setTabFocusIndex(1);
+                  }}
+                  onKeyDown={(e) => handleTabKeyDown(e, 1)}
                   style={activeTab === 'tarefas' ? tabActiveStyle : tabStyle}
-                  onClick={() => setActiveTab('tarefas')}
                 >
                   Tarefas
                   <span style={tabBadgeStyle}>{demand.taskCount}</span>
-                </p>
-                <p
+                </button>
+                <button
                   role="tab"
+                  id="tab-pull-request"
+                  aria-controls="panel-pull-request"
                   aria-selected={activeTab === 'pull-request'}
+                  tabIndex={tabFocusIndex === 2 ? 0 : -1}
+                  onClick={() => {
+                    setActiveTab('pull-request');
+                    setTabFocusIndex(2);
+                  }}
+                  onKeyDown={(e) => handleTabKeyDown(e, 2)}
                   style={activeTab === 'pull-request' ? tabActiveStyle : tabStyle}
-                  onClick={() => setActiveTab('pull-request')}
                 >
                   Pull Request
-                </p>
+                </button>
               </div>
 
               {/* Conteúdo da aba Plano */}
               {activeTab === 'plano' && (
-                <PlanoTab
-                  demand={demand}
-                  plans={plansQuery.data ?? []}
-                  isLoading={plansQuery.isLoading}
-                  error={plansQuery.error}
-                  rejectionModalOpen={rejectionModalOpen}
-                  rejectionReason={rejectionReason}
-                  rejectionError={rejectionError}
-                  rejectingPlanId={rejectingPlanId}
-                  onOpenRejectionModal={handleOpenRejectionModal}
-                  onCloseRejectionModal={handleCloseRejectionModal}
-                  onChangeRejectionReason={handleChangeRejectionReason}
-                  onSubmitRejection={handleSubmitRejection}
-                  onApprovePlan={handleApprovePlan}
-                />
+                <section role="tabpanel" id="panel-plano" aria-labelledby="tab-plano">
+                  <PlanoTab
+                    demand={demand}
+                    plans={plansQuery.data ?? []}
+                    isLoading={plansQuery.isLoading}
+                    error={plansQuery.error}
+                    rejectionModalOpen={rejectionModalOpen}
+                    rejectionReason={rejectionReason}
+                    rejectionError={rejectionError}
+                    rejectingPlanId={rejectingPlanId}
+                    onOpenRejectionModal={handleOpenRejectionModal}
+                    onCloseRejectionModal={handleCloseRejectionModal}
+                    onChangeRejectionReason={handleChangeRejectionReason}
+                    onSubmitRejection={handleSubmitRejection}
+                    onApprovePlan={handleApprovePlan}
+                  />
+                </section>
               )}
 
               {/* Seção de Tarefas */}
               {activeTab === 'tarefas' && (
-                <div>
+                <section role="tabpanel" id="panel-tarefas" aria-labelledby="tab-tarefas">
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: tokens.md, marginBottom: tokens.lg }}>
                   <h2 role="heading" style={sectionTitleStyle}>
                     Tarefas
@@ -1489,7 +1568,187 @@ export function DemandDetail() {
                     </div>
                   );
                 })}
-              </div>
+                </section>
+              )}
+
+              {/* Conteúdo da aba Pull Request (US10 — CA1–CA6) */}
+              {activeTab === 'pull-request' && (
+                <section role="tabpanel" id="panel-pull-request" aria-labelledby="tab-pull-request">
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: tokens.md, marginBottom: tokens.lg }}>
+                    <h2 role="heading" style={sectionTitleStyle}>
+                      Pull Request Final
+                    </h2>
+                    <p style={sectionDescriptionStyle}>
+                      Gere o Pull Request que agrega as alterações aprovadas da Demanda para o Repositório associado.
+                    </p>
+                  </div>
+
+                  {/* Referência do PR já existente (CA3 / CA4) */}
+                  {demand.githubPrNumber && demand.githubPrUrl && (
+                    <div
+                      style={{
+                        backgroundColor: 'rgba(22, 163, 74, 0.08)',
+                        border: `1px solid rgba(22, 163, 74, 0.2)`,
+                        borderRadius: 8,
+                        padding: '13px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: tokens.md,
+                        marginBottom: tokens.lg,
+                      }}
+                    >
+                      <span style={{ width: 20, height: 20, flexShrink: 0 }} aria-hidden="true">
+                        ✅
+                      </span>
+                      <div>
+                        <p style={sectionTitleStyle}>Pull Request já gerado</p>
+                        <p style={{ margin: 0, fontFamily: tokens.font, fontSize: 12, color: tokens.textoSuave }}>
+                          Nº {demand.githubPrNumber}
+                        </p>
+                        <a
+                          href={demand.githubPrUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            color: tokens.primaria,
+                            fontFamily: tokens.font,
+                            fontSize: 13,
+                            fontWeight: '500',
+                            textDecoration: 'underline',
+                          }}
+                        >
+                          {demand.githubPrUrl}
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Estado de falha persistido (CA5) */}
+                  {demand.prFailureReason && !demand.githubPrNumber && (
+                    <div
+                      style={{
+                        backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                        border: `1px solid rgba(220, 38, 38, 0.2)`,
+                        borderRadius: 8,
+                        padding: '13px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: tokens.md,
+                        marginBottom: tokens.lg,
+                      }}
+                    >
+                      <span style={{ width: 20, height: 20, flexShrink: 0 }} aria-hidden="true">
+                        ⚠️
+                      </span>
+                      <div>
+                        <p style={sectionTitleStyle}>Falha ao gerar Pull Request</p>
+                        <p style={{ margin: 0, fontFamily: tokens.font, fontSize: 12, color: tokens.textoSuave }}>
+                          {demand.prFailureReason}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="button"
+                        onClick={handleGeneratePrFinal}
+                        disabled={generatingPr}
+                        style={{
+                          ...actionButtonStyle(tokens.primaria, '#FFFFFF'),
+                          height: 40,
+                          borderRadius: 8,
+                          marginLeft: 'auto',
+                        }}
+                      >
+                        {generatingPr ? 'Tentando novamente…' : 'Tentar novamente'}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Ação de geração de PR */}
+                  {!demand.githubPrNumber && !demand.prFailureReason && (
+                    <div>
+                      <button
+                        type="button"
+                        role="button"
+                        data-testid="btn-generate-pr-final"
+                        onClick={handleGeneratePrFinal}
+                        disabled={generatingPr}
+                        style={{
+                          ...actionButtonStyle(tokens.primaria, '#FFFFFF'),
+                          height: 44,
+                          borderRadius: 8,
+                          width: '100%',
+                        }}
+                      >
+                        {generatingPr
+                          ? 'Gerando Pull Request…'
+                          : 'Gerar Pull Request Final'}
+                      </button>
+
+                      {/* Erro da geração (CA2 / CA5 / CA6) */}
+                      {prGenerationError && (
+                        <div
+                          style={{
+                            backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                            border: `1px solid rgba(220, 38, 38, 0.2)`,
+                            borderRadius: 8,
+                            padding: '13px',
+                            marginTop: tokens.md,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: tokens.md,
+                          }}
+                        >
+                          <span style={{ width: 20, height: 20, flexShrink: 0 }} aria-hidden="true">
+                            ⚠️
+                          </span>
+                          <p style={{ margin: 0, fontFamily: tokens.font, fontSize: 12, color: tokens.perigo }}>
+                            {prGenerationError}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Sucesso da geração (CA1 / CA3) */}
+                      {prGenerationSuccess && (
+                        <div
+                          style={{
+                            backgroundColor: 'rgba(22, 163, 74, 0.08)',
+                            border: `1px solid rgba(22, 163, 74, 0.2)`,
+                            borderRadius: 8,
+                            padding: '13px',
+                            marginTop: tokens.md,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: tokens.md,
+                          }}
+                        >
+                          <span style={{ width: 20, height: 20, flexShrink: 0 }} aria-hidden="true">
+                            ✅
+                          </span>
+                          <div>
+                            <p style={sectionTitleStyle}>Pull Request criado com sucesso</p>
+                            <p style={{ margin: 0, fontFamily: tokens.font, fontSize: 12, color: tokens.textoSuave }}>
+                              Nº {prGenerationSuccess.githubPrNumber}
+                            </p>
+                            <a
+                              href={prGenerationSuccess.githubPrUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{
+                                color: tokens.primaria,
+                                fontFamily: tokens.font,
+                                fontSize: 13,
+                                fontWeight: '500',
+                                textDecoration: 'underline',
+                              }}
+                            >
+                              {prGenerationSuccess.githubPrUrl}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
               )}
             </section>
 

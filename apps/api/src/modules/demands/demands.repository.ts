@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   DemandStatus,
+  ExecutionAttemptStatus,
   PriorityDemand,
   TaskPlanStatus,
   TaskStatus,
@@ -184,6 +185,87 @@ export class DemandsRepository {
     return this.prisma.demand.update({
       where: { id },
       data: { status },
+    });
+  }
+
+  /**
+   * Busca a Demanda pelo id, incluindo o projeto (para isolamento de propriedade)
+   * e as Tarefas ordenadas por `order` com suas Tentativas de execução
+   * concluídas e respectivos Resultados de execução.
+   * Retorna null quando a demanda não existe.
+   */
+  async findDemandByIdWithTasksAndResults(demandId: string) {
+    return this.prisma.demand.findUnique({
+      where: { id: demandId },
+      include: {
+        project: { include: { repository: true } },
+        tasks: {
+          orderBy: { order: 'asc' },
+          include: {
+            executionAttempts: {
+              where: { status: ExecutionAttemptStatus.CompletedWithResult },
+              include: { result: true },
+              orderBy: { startedAt: 'desc' },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  /**
+   * Busca a referência do Pull Request final já existente para a Demanda.
+   * Retorna { githubPrNumber, githubPrUrl } quando há um PR já persistido,
+   * ou null quando ainda não existe nenhum PR para esta demanda.
+   */
+  async findPrReferenceByDemandId(demandId: string) {
+    const demand = await this.prisma.demand.findUnique({
+      where: { id: demandId },
+      select: { githubPrNumber: true, githubPrUrl: true },
+    });
+    if (!demand) {
+      return null;
+    }
+    if (demand.githubPrNumber === null || demand.githubPrUrl === null) {
+      return null;
+    }
+    return {
+      githubPrNumber: demand.githubPrNumber,
+      githubPrUrl: demand.githubPrUrl,
+    };
+  }
+
+  /**
+   * Persiste a referência do Pull Request (número e URL) na Demanda
+   * e limpa qualquer estado de falha previamente registrado.
+   * Retorna a Demanda atualizada.
+   */
+  async updateDemandPrReference(
+    demandId: string,
+    githubPrNumber: number,
+    githubPrUrl: string,
+  ) {
+    return this.prisma.demand.update({
+      where: { id: demandId },
+      data: {
+        githubPrNumber,
+        githubPrUrl,
+        prFailureReason: null,
+      },
+    });
+  }
+
+  /**
+   * Persiste o estado de falha da criação do Pull Request na Demanda,
+   * preenchendo o campo `prFailureReason` com o motivo do erro.
+   * Retorna a Demanda atualizada.
+   */
+  async updateDemandPrFailure(demandId: string, failureReason: string) {
+    return this.prisma.demand.update({
+      where: { id: demandId },
+      data: {
+        prFailureReason: failureReason,
+      },
     });
   }
 
