@@ -25,7 +25,7 @@
      Mais de 10 tarefas: a história é grande demais, divida em duas Issues.
      Toda tarefa começa pelo teste (RED), então toda tarefa cita o critério que prova. -->
 
-- [ ] **Tarefa 1 — Backend: endpoint GET /developers (listagem com paginação e busca) (CA1, CA4)**
+- [x] **Tarefa 1 — Backend: endpoint GET /developers (listagem com paginação e busca) (CA1, CA4)**
   - Cobre: CA1 (Admin consulta listagem com paginação e busca por email/nome, visualiza campos básicos) e CA4 (lista vazia retorna array vazio sem erro).
   - Teste primeiro: teste e2e que chama GET /developers com token de Admin, espera 200 com array de desenvolvedores (ou array vazio quando não há nenhum), com campos id, email, nome, role, createdAt. Falha antes da rota existir.
   - Arquivos previstos: apps/api/src/modules/developers/developers.controller.ts, developers.service.ts, developers.repository.ts, DTOs (DeveloperListDto, DeveloperDto).
