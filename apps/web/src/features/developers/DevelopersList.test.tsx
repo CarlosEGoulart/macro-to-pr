@@ -4,6 +4,12 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DevelopersList } from './DevelopersList';
 import { apiService } from '../auth/apiService';
+import App from '../../App.tsx';
+import { useAuth } from '../../main.tsx';
+
+vi.mock('../../main.tsx', () => ({
+  useAuth: vi.fn(),
+}));
 
 const localStorageStore: Record<string, string> = {};
 Object.defineProperty(window, 'localStorage', {
@@ -278,6 +284,83 @@ describe('DevelopersList — tela de listagem de Desenvolvedores (Tarefa 3)', ()
 
     await waitFor(() => {
       expect(screen.getByText('Falha ao listar Desenvolvedores: 500')).toBeInTheDocument();
+    });
+  });
+});
+
+function navigateTo(path: string) {
+  window.history.pushState({}, '', path);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
+function renderApp() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <App />
+    </QueryClientProvider>
+  );
+}
+
+// --- Proteção de rota (Tarefa 5 — CA2) ----------------------------------------
+describe('App — proteção de rota /developers apenas para Admin (Tarefa 5)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(apiService, 'listDevelopers').mockResolvedValue(DEVELOPERS_FROM_API.data);
+    vi.mocked(useAuth).mockReturnValue({
+      role: 'Admin',
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('Admin consegue acessar /developers e vê a listagem', async () => {
+    localStorage.setItem('token', 'token-teste');
+    renderApp();
+    navigateTo('/developers');
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Contas de Desenvolvedores' })).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Ana Martins')).toBeInTheDocument();
+    });
+  });
+
+  it('Desenvolvedor (não-Admin) é impedido de acessar /developers', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      role: 'Developer',
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    localStorage.setItem('token', 'token-teste');
+    renderApp();
+    navigateTo('/developers');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Contas de Desenvolvedores' })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByText('Ana Martins')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText(/Acesso negado/)).toBeInTheDocument();
+  });
+
+  it('sem role não exibe a listagem de desenvolvedores', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      role: null,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    renderApp();
+    navigateTo('/developers');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Contas de Desenvolvedores' })).not.toBeInTheDocument();
     });
   });
 });

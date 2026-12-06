@@ -46,7 +46,7 @@
   - Teste primeiro: teste de componente que renderiza o detalhe, valida que campos sensíveis não aparecem. Falha antes da tela existir.
   - Arquivos previstos: apps/web/src/features/developers/DeveloperDetail.tsx, rota no App.tsx.
 
-- [ ] **Tarefa 5 — Frontend: proteção de rota /developers apenas para Admin (CA2)**
+- [x] **Tarefa 5 — Frontend: proteção de rota /developers apenas para Admin (CA2)**
   - Cobre: CA2 (Desenvolvedor tenta acessar a tela de listagem/detalhe, recebe 403 ou é impedido).
   - Teste primeiro: teste de componente/integração que valida o bloqueio para não-Admin. Falha antes da proteção existir.
   - Arquivos previstos: apps/web/src/App.tsx (rota protegida), componentes de listagem/detalhe.
