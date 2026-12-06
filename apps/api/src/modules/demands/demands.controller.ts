@@ -18,6 +18,7 @@ import {
   TaskPlanResponseDto,
 } from './dto/task-plan.dto.js';
 import { GerarPrResponseDto } from './dto/gerar-pr.dto.js';
+import { DemandResponseDto } from './dto/demand-response.dto.js';
 
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -35,7 +36,13 @@ export class DemandsController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
+  @ApiOperation({ summary: 'Consulta uma Demanda pelo identificador' })
+  @ApiResponse({
+    status: 200,
+    description: 'Demanda encontrada, incluindo a referência do PR final.',
+    type: DemandResponseDto,
+  })
+  async findOne(@Param('id') id: string): Promise<DemandResponseDto> {
     return this.demandsService.findDemandById(id);
   }
 

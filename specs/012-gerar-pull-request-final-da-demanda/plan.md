@@ -26,7 +26,7 @@
   - Teste primeiro: teste de integração que chama `POST /demandas/:id/gerar-pr` com pelo menos uma tarefa sem resultado aprovado, espera 400 com a lista das tarefas impedidoras. Falha antes da regra existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts` (verificação de resultados aprovados por tarefa).
 
-- [ ] **Tarefa 3 — Referência do PR persistida na demanda e acessível na consulta (CA3)**
+- [x] **Tarefa 3 — Referência do PR persistida na demanda e acessível na consulta (CA3)**
   - Cobre: CA3 (PR criado com sucesso → ao consultar a Demanda, a referência do PR correspondente está acessível).
   - Teste primeiro: teste que verifica que, após criar o PR com sucesso, ao consultar a Demanda (`GET /demandas/:id`), a referência do PR (número/URL) está presente. Falha antes do campo de referência existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts`, `demands.repository.ts`, DTO de resposta da Demanda.
