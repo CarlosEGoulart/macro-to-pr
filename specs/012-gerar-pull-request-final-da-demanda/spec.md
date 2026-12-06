@@ -1,6 +1,6 @@
 ---
 issue: 12
-status: rascunho   # rascunho | aprovada
+status: aprovada   # rascunho | aprovada
 ---
 
 # US10 — Gerar Pull Request final da Demanda
