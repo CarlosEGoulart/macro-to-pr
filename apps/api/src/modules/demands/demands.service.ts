@@ -210,7 +210,17 @@ export class DemandsService {
       );
     }
 
-    // 3. Todas as Tarefas do Plano aprovado devem possuir Resultado aprovado.
+    // 3 (CA4 — Idempotência): se já existe um Pull Request final para esta
+    //    Demanda, não cria um segundo PR nem chama o GitHub. Redireciona o
+    //    desenvolvedor ao PR já existente.
+    const prExistente = await this.demandsRepository.findPrReferenceByDemandId(
+      demandId,
+    );
+    if (prExistente) {
+      return prExistente as GerarPrResponseDto;
+    }
+
+    // 4. Todas as Tarefas do Plano aprovado devem possuir Resultado aprovado.
     //    Percorre TODAS as tarefas e coleta as que não possuem Resultado de
     //    execução aprovado. Se houver impedidoras, lança um único
     //    BadRequestException com a lista (CA2). Só agrega os diffs quando
@@ -234,7 +244,7 @@ export class DemandsService {
       });
     }
 
-    // 3 (cont.). Agrega o diff da última tentativa aprovada de cada Tarefa,
+    // 5. Agrega o diff da última tentativa aprovada de cada Tarefa,
     //    em ordem do Plano (alcançado apenas quando não há tarefas impedidoras).
     const diffs: string[] = demand.tasks.map((task) => {
       const tentativaAprovada = task.executionAttempts.find(
@@ -253,13 +263,13 @@ export class DemandsService {
 
     const _diffAgregado = diffs.join('\n');
 
-    // 4. Cria o Pull Request no Repositório associado.
+    // 6. Cria o Pull Request no Repositório associado.
     // TODO #12: substituir por chamada real à API do GitHub usando o token
     // da Conta GitHub do Desenvolvedor (vinculada em US01 / Issue #3).
     const githubPrNumber = 1;
     const githubPrUrl = `https://github.com/${demand.project.repository?.fullName ?? 'owner/repo'}/pull/${githubPrNumber}`;
 
-    // 5. Persiste a referência do PR na Demanda.
+    // 7. Persiste a referência do PR na Demanda.
     await this.demandsRepository.updateDemandPrReference(
       demandId,
       githubPrNumber,

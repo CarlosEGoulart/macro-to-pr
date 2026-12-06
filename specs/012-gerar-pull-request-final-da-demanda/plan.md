@@ -31,7 +31,7 @@
   - Teste primeiro: teste que verifica que, após criar o PR com sucesso, ao consultar a Demanda (`GET /demandas/:id`), a referência do PR (número/URL) está presente. Falha antes do campo de referência existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts`, `demands.repository.ts`, DTO de resposta da Demanda.
 
-- [ ] **Tarefa 4 — PR já existe: não cria segundo PR, redireciona ao existente (CA4)**
+- [x] **Tarefa 4 — PR já existe: não cria segundo PR, redireciona ao existente (CA4)**
   - Cobre: CA4 (já existe um PR final para a Demanda → segundo PR não é criado e o desenvolvedor é direcionado ao PR já existente).
   - Teste primeiro: teste que chama o endpoint duas vezes em uma Demanda com PR existente, verifica que apenas um PR é criado e a segunda resposta aponta para o PR existente (redirecionamento automático). Falha antes da regra de idempotência existir.
   - Arquivos previstos: `apps/api/src/modules/demands/demands.service.ts`, `demands.repository.ts`.

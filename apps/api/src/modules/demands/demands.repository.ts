@@ -214,6 +214,28 @@ export class DemandsRepository {
   }
 
   /**
+   * Busca a referência do Pull Request final já existente para a Demanda.
+   * Retorna { githubPrNumber, githubPrUrl } quando há um PR já persistido,
+   * ou null quando ainda não existe nenhum PR para esta demanda.
+   */
+  async findPrReferenceByDemandId(demandId: string) {
+    const demand = await this.prisma.demand.findUnique({
+      where: { id: demandId },
+      select: { githubPrNumber: true, githubPrUrl: true },
+    });
+    if (!demand) {
+      return null;
+    }
+    if (demand.githubPrNumber === null || demand.githubPrUrl === null) {
+      return null;
+    }
+    return {
+      githubPrNumber: demand.githubPrNumber,
+      githubPrUrl: demand.githubPrUrl,
+    };
+  }
+
+  /**
    * Persiste a referência do Pull Request (número e URL) na Demanda.
    * Retorna a Demanda atualizada.
    */
