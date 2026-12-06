@@ -41,7 +41,7 @@
   - Teste primeiro: teste de componente que renderiza a listagem seguindo o design do Figma, valida exibição de campos, busca e paginação. Falha antes da tela existir.
   - Arquivos previstos: `apps/web/src/features/developers/DevelopersList.tsx`, rotas no App.tsx.
 
-- [ ] **Tarefa 4 — Frontend: tela de detalhe do Desenvolvedor sem campos sensíveis (CA3)**
+- [x] **Tarefa 4 — Frontend: tela de detalhe do Desenvolvedor sem campos sensíveis (CA3)**
   - Cobre: CA3 (tela de detalhe exibe id, email, nome, role, createdAt; NÃO exibe access token, githubAccountId, repositórios, demandas).
   - Teste primeiro: teste de componente que renderiza o detalhe, valida que campos sensíveis não aparecem. Falha antes da tela existir.
   - Arquivos previstos: apps/web/src/features/developers/DeveloperDetail.tsx, rota no App.tsx.

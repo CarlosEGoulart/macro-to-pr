@@ -6,6 +6,7 @@ import { ReviewResult } from './features/demands/ReviewResult';
 import { CreditsBilling } from './features/credits/CreditsBilling';
 import { Sidebar, defaultSidebarSections } from './features/layout/Sidebar';
 import { DevelopersList } from './features/developers/DevelopersList';
+import { DeveloperDetail } from './features/developers/DeveloperDetail';
 
 /**
  * Shell da aplicação com roteamento (React Router v6).
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="/revisao-resultado/:demandId/:taskId" element={<AuthLayout><ReviewResult /></AuthLayout>} />
             <Route path="/creditos-faturamento" element={<AuthLayout><CreditsBilling /></AuthLayout>} />
             <Route path="/developers" element={<AuthLayout><DevelopersList /></AuthLayout>} />
+            <Route path="/developers/:id" element={<AuthLayout><DeveloperDetail /></AuthLayout>} />
             <Route path="/" element={<Navigate to="/projects" replace />} />
           </>
         )}

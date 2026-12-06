@@ -2,6 +2,19 @@ export const API_BASE_URL = 'http://localhost:3000';
 
 export type ApiInit = RequestInit;
 
+/**
+ * DTO de uma conta de Desenvolvedor (campos básicos de identificação).
+ * Compartilhado entre o detalhe (DeveloperDetail) e a listagem (DevelopersList).
+ * Não expõe access token, githubAccountId, repositórios nem demandas (CA3).
+ */
+export type DeveloperDto = {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  createdAt: string;
+};
+
 // ID do cliente GitHub OAuth (configurado no backend). Usado para iniciar o fluxo de autorização.
 export const GITHUB_CLIENT_ID = import.meta.env.VITE_GITHUB_CLIENT_ID ?? '';
 
@@ -84,13 +97,7 @@ export const apiService = {
    * Retorna DeveloperDto[] (campos básicos: id, email, name, role, createdAt).
    * Lança ApiError quando a resposta não é ok (400, 401, 403, etc.) ou erro de rede.
    */
-  async listDevelopers(dto: { page?: number; limit?: number; q?: string }): Promise<Array<{
-    id: string;
-    email: string;
-    name: string;
-    role: string;
-    createdAt: string;
-  }>> {
+  async listDevelopers(dto: { page?: number; limit?: number; q?: string }): Promise<DeveloperDto[]> {
     const params = new URLSearchParams();
     if (dto.page !== undefined) params.set('page', String(dto.page));
     if (dto.limit !== undefined) params.set('limit', String(dto.limit));
@@ -116,6 +123,36 @@ export const apiService = {
         message = typeof body?.message === 'string' ? body.message : `Falha ao listar Desenvolvedores: ${response.status}`;
       } catch {
         message = `Falha ao listar Desenvolvedores: ${response.status}`;
+      }
+      throw new ApiError(message, response.status);
+    }
+    const { data } = await response.json();
+    return data;
+  },
+
+  /**
+   * Busca uma conta específica de Desenvolvedor (GET /developers/:id).
+   * Retorna apenas campos básicos (id, email, name, role, createdAt).
+   * NÃO expõe access token, githubAccountId, repositórios nem demandas (CA3).
+   * Lança ApiError quando a resposta não é ok (400, 401, 403, 404, etc.) ou erro de rede.
+   */
+  async getDeveloperById(id: string): Promise<DeveloperDto> {
+    let response: Response;
+    try {
+      response = await this.request(`/developers/${id}`);
+    } catch {
+      throw new ApiError(
+        'Erro de conexão com o servidor. Verifique sua internet e tente novamente.',
+        null,
+      );
+    }
+    if (!response.ok) {
+      let message: string;
+      try {
+        const body = await response.json();
+        message = typeof body?.message === 'string' ? body.message : `Falha ao buscar Desenvolvedor: ${response.status}`;
+      } catch {
+        message = `Falha ao buscar Desenvolvedor: ${response.status}`;
       }
       throw new ApiError(message, response.status);
     }
