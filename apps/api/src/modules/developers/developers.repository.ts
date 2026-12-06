@@ -28,6 +28,19 @@ export class DevelopersRepository {
     });
   }
 
+  async findDeveloperById(id: string) {
+    return this.prisma.developer.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+  }
+
   private buildWhere(q?: string) {
     if (!q) {
       return {};

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DevelopersRepository } from './developers.repository.js';
 import { DeveloperListDto } from './dto/developer-list.dto.js';
 import { DeveloperDto } from './dto/developer.dto.js';
@@ -23,6 +23,14 @@ export class DevelopersService {
     );
 
     return data.map((dev) => this.toDto(dev));
+  }
+
+  async getDeveloperById(id: string): Promise<DeveloperDto> {
+    const dev = await this.developersRepository.findDeveloperById(id);
+    if (!dev) {
+      throw new NotFoundException(`Desenvolvedor com id ${id} não encontrado.`);
+    }
+    return this.toDto(dev);
   }
 
   private toDto(dev: {

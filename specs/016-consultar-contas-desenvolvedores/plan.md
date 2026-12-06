@@ -30,7 +30,7 @@
   - Teste primeiro: teste e2e que chama GET /developers com token de Admin, espera 200 com array de desenvolvedores (ou array vazio quando não há nenhum), com campos id, email, nome, role, createdAt. Falha antes da rota existir.
   - Arquivos previstos: apps/api/src/modules/developers/developers.controller.ts, developers.service.ts, developers.repository.ts, DTOs (DeveloperListDto, DeveloperDto).
 
-- [ ] **Tarefa 2 — Backend: endpoint GET /developers/:id (detalhe sem campos sensíveis) (CA3)**
+- [x] **Tarefa 2 — Backend: endpoint GET /developers/:id (detalhe sem campos sensíveis) (CA3)**
   - Cobre: CA3 (Admin consulta conta específica e recebe apenas campos básicos; NÃO recebe access token, githubAccountId, repositórios, demandas).
   - Teste primeiro: teste e2e que chama GET /developers/:id com token de Admin, espera 200 com campos básicos e sem campos sensíveis. Falha antes da rota existir.
   - Arquivos previstos: apps/api/src/modules/developers/developers.controller.ts, developers.service.ts, developers.repository.ts.
