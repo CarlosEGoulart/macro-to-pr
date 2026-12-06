@@ -35,28 +35,23 @@
   - Teste primeiro: teste e2e que chama GET /developers/:id com token de Admin, espera 200 com campos básicos e sem campos sensíveis. Falha antes da rota existir.
   - Arquivos previstos: apps/api/src/modules/developers/developers.controller.ts, developers.service.ts, developers.repository.ts.
 
-- [ ] **Tarefa 3 — Backend: proteção de rota com RolesGuard @Roles('Admin') (CA2)**
-  - Cobre: CA2 (Desenvolvedor não-Admin chama GET /developers ou GET /developers/:id, recebe 403 Forbidden).
-  - Teste primeiro: teste e2e que chama GET /developers com token de Desenvolvedor (não-Admin), espera 403. Falha antes da proteção deRoles existir.
-  - Arquivos previstos: apps/api/src/modules/developers/developers.controller.ts (decorador @Roles).
-
-- [ ] **Tarefa 4 — Frontend: tela de listagem de Desenvolvedores seguindo Figma nó 163-2692 (CA1, CA4)**
+- [ ] **Tarefa 3 — Frontend: tela de listagem de Desenvolvedores seguindo Figma nó 163-2692 (CA1, CA4)**
   - Cobre: CA1 (tela exibe lista com paginação e busca por email/nome, campos básicos) e CA4 (lista vazia exibe array vazio sem erro).
   - **Design (Figma nó 163-2692):** seguir exatamente o layout da tela "Contas de Desenvolvedores": topbar Admin, sidebar Admin, cabeçalho com título "Contas de Desenvolvedores" + subtítulo, aviso informativo read-only "Esta área é somente para consulta", área de busca com input "Buscar por nome ou Conta GitHub" (ícone lupa), tabela read-only com colunas DESENVOLVEDOR | CONTA GITHUB e linhas com avatar (32×32, iniciais) + nome + @github-login.
   - Teste primeiro: teste de componente que renderiza a listagem seguindo o design do Figma, valida exibição de campos, busca e paginação. Falha antes da tela existir.
   - Arquivos previstos: `apps/web/src/features/developers/DevelopersList.tsx`, rotas no App.tsx.
 
-- [ ] **Tarefa 5 — Frontend: tela de detalhe do Desenvolvedor sem campos sensíveis (CA3)**
+- [ ] **Tarefa 4 — Frontend: tela de detalhe do Desenvolvedor sem campos sensíveis (CA3)**
   - Cobre: CA3 (tela de detalhe exibe id, email, nome, role, createdAt; NÃO exibe access token, githubAccountId, repositórios, demandas).
   - Teste primeiro: teste de componente que renderiza o detalhe, valida que campos sensíveis não aparecem. Falha antes da tela existir.
   - Arquivos previstos: apps/web/src/features/developers/DeveloperDetail.tsx, rota no App.tsx.
 
-- [ ] **Tarefa 6 — Frontend: proteção de rota /developers apenas para Admin (CA2)**
+- [ ] **Tarefa 5 — Frontend: proteção de rota /developers apenas para Admin (CA2)**
   - Cobre: CA2 (Desenvolvedor tenta acessar a tela de listagem/detalhe, recebe 403 ou é impedido).
   - Teste primeiro: teste de componente/integração que valida o bloqueio para não-Admin. Falha antes da proteção existir.
   - Arquivos previstos: apps/web/src/App.tsx (rota protegida), componentes de listagem/detalhe.
 
-- [ ] **Tarefa 7 — Testes e2e: todos os CA (CA1–CA6) passando sem regressão**
+- [ ] **Tarefa 6 — Testes e2e: todos os CA (CA1–CA4) passando sem regressão**
   - Cobre: todos os critérios CA1–CA4 integrados.
   - Teste primeiro: suíte e2e completa valida listagem, detalhe, busca, paginação, lista vazia, 403 para não-Admin, ausência de campos sensíveis.
   - Arquivos previstos: apps/api/test/developers.e2e-spec.ts, apps/web/src/features/developers/*.test.tsx.
